@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Sakhi",
+    "slug": "sakhi",
+    "scheme": "sakhi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FBF7FA",
+    "primaryColor": "#E0407B",
+    "description": "Sakhi: your society, your sisterhood, your business. A women-only community and business app for gated communities.",
+    "ios": {
+      "bundleIdentifier": "in.sakhi.app",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Sakhi uses the camera for the one-time face check that keeps the community women-only, and to photograph items you sell.",
+        "NSPhotoLibraryUsageDescription": "Choose photos of the items you want to sell in the Bazaar.",
+        "NSLocationWhenInUseUsageDescription": "Your location helps us find the gated communities around you. It is never shown to other members."
+      }
+    },
+    "android": {
+      "package": "in.sakhi.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#E0407B",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["com.android.vending.BILLING"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#E0407B"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}

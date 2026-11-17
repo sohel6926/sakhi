@@ -1,0 +1,50 @@
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SessionProvider, useSession } from "@/lib/session";
+import { colors } from "@/lib/theme";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function Root() {
+  const { ready } = useSession();
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+  if (!ready) return null;
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.bg },
+        headerTintColor: colors.pink,
+        headerTitleStyle: { color: colors.ink, fontWeight: "700" },
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: colors.bg },
+      }}
+    >
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="plans" options={{ presentation: "modal" }} />
+      <Stack.Screen name="leaderboard" options={{ headerShown: true, title: "Sakhi of the Week" }} />
+      <Stack.Screen name="new-post" options={{ presentation: "modal", headerShown: true, title: "New post" }} />
+      <Stack.Screen name="new-listing" options={{ presentation: "modal", headerShown: true, title: "Sell something" }} />
+      <Stack.Screen name="urgent-new" options={{ presentation: "modal", headerShown: true, title: "Ask for urgent help" }} />
+      <Stack.Screen name="kitty" options={{ headerShown: true, title: "Kitty pot" }} />
+      <Stack.Screen name="settings" options={{ headerShown: true, title: "Account & privacy" }} />
+    </Stack>
+  );
+}
+
+export default function Layout() {
+  return (
+    <SafeAreaProvider>
+      <SessionProvider>
+        <StatusBar style="dark" />
+        <Root />
+      </SessionProvider>
+    </SafeAreaProvider>
+  );
+}

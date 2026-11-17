@@ -1,0 +1,135 @@
+import { router } from "expo-router";
+import { Pressable, Share, Text, View } from "react-native";
+import { Avatar, Badge, Button, Card, GradientCard, H1, Row, Screen, SectionHeader, Small } from "@/components/ui";
+import { useSession } from "@/lib/session";
+import { colors, gradients, rupees } from "@/lib/theme";
+import { useApi } from "@/lib/useApi";
+
+type ScoreDetail = { thisWeek: { action: string; count: number; points: number }[] };
+
+const ACTION_LABEL: Record<string, string> = {
+  URGENT_HELP_CONFIRMED: "🆘 Urgent helps",
+  REFERRAL_VERIFIED: "💬 Referrals",
+  HOSTED_EVENT: "🎉 Hosted events",
+  WELCOMED_NEWCOMER: "👋 Welcomed newcomers",
+  COURSE_COMPLETED: "📚 Courses",
+  ORDER_RATED_4PLUS: "🛍️ Orders rated 4★+",
+  ATTENDED_EVENT: "🎊 Events attended",
+  SERVICE_REVIEWED: "🧵 Services reviewed",
+  POST: "💬 Posts",
+  NO_SHOW: "⚠️ No-shows",
+  LATE_RETURN: "⚠️ Late returns",
+};
+
+const TIERS = ["🌱", "🥉", "🥈", "🥇", "💎"];
+
+export default function MeTab() {
+  const { me, refresh } = useSession();
+  const detail = useApi<ScoreDetail>("/me/score");
+  if (!me) return null;
+  const weekTotal = detail.data?.thisWeek.reduce((n, r) => n + r.points, 0) ?? 0;
+
+  return (
+    <Screen onRefresh={() => (refresh(), detail.reload())}>
+      <Row gap={12}>
+        <Avatar name={me.name} size={60} />
+        <View style={{ flex: 1 }}>
+          <H1 style={{ fontSize: 20 }}>{me.name}</H1>
+          <Small>
+            {me.occupation ? `${me.occupation} · ` : ""}
+            {me.community?.name}
+          </Small>
+          <Row style={{ marginTop: 4 }}>
+            <Badge label={`${me.score.tier.emoji} ${me.score.tier.name} · ${me.score.score.toLocaleString("en-IN")} pts`} tone="amber" />
+            {me.verification === "VERIFIED" ? <Badge label="✔ Verified" tone="green" /> : <Badge label="⏳ Verifying" tone="grey" />}
+          </Row>
+        </View>
+      </Row>
+
+      <GradientCard colors={me.plan.tier === "FREE" ? gradients.brand : gradients.gold} onPress={() => router.push("/plans")}>
+        <Row style={{ justifyContent: "space-between" }}>
+          <View>
+            <Text style={{ color: "#fff", fontSize: 12, fontWeight: "700" }}>YOUR PLAN</Text>
+            <Text style={{ color: "#fff", fontSize: 20, fontWeight: "800" }}>
+              {me.plan.tier === "PRO" ? "💎 " : me.plan.tier === "PLUS" ? "✨ " : "🌸 "}
+              {me.plan.name}
+            </Text>
+            <Text style={{ color: "#fff" }}>
+              {me.plan.tier === "FREE"
+                ? "Free forever for community. Upgrade when you start selling."
+                : `${me.plan.period === "YEARLY" ? "Yearly" : "Monthly"}${me.plan.expiresAt ? ` · renews ${new Date(me.plan.expiresAt).toLocaleDateString("en-IN")}` : ""}`}
+            </Text>
+          </View>
+          <Text style={{ color: "#fff", fontSize: 22 }}>›</Text>
+        </Row>
+      </GradientCard>
+
+      <Card>
+        <Small>SAKHI SCORE · rolling 90 days</Small>
+        <Text style={{ fontSize: 34, fontWeight: "900", color: colors.pink }}>{me.score.score.toLocaleString("en-IN")}</Text>
+        <Row style={{ justifyContent: "space-between" }}>
+          {TIERS.map((t) => (
+            <Text key={t} style={{ fontSize: 20, opacity: t === me.score.tier.emoji ? 1 : 0.35 }}>
+              {t}
+            </Text>
+          ))}
+        </Row>
+        {me.score.next ? (
+          <Small>
+            {me.score.next.pointsAway} pts to {me.score.next.emoji} {me.score.next.name}
+          </Small>
+        ) : (
+          <Small>Top tier. Thank you for holding your society together 💎</Small>
+        )}
+      </Card>
+
+      <SectionHeader title={`This week +${weekTotal}`} action="Leaderboard 🏆" onAction={() => router.push("/leaderboard")} />
+      <Card>
+        {detail.data?.thisWeek.length ? (
+          detail.data.thisWeek.map((r) => (
+            <Row key={r.action} style={{ justifyContent: "space-between" }}>
+              <Text>
+                {ACTION_LABEL[r.action] ?? r.action} × {r.count}
+              </Text>
+              <Text style={{ fontWeight: "700", color: r.points < 0 ? colors.red : colors.green }}>
+                {r.points > 0 ? "+" : ""}
+                {r.points}
+              </Text>
+            </Row>
+          ))
+        ) : (
+          <Small>No points yet this week. Answering one urgent request is worth +50.</Small>
+        )}
+      </Card>
+
+      <Card>
+        <Small>EARNED ON SAKHI THIS MONTH</Small>
+        <Text style={{ fontSize: 28, fontWeight: "900", color: colors.green }}>{rupees(me.earningsThisMonth.amount)}</Text>
+        <Small>{me.earningsThisMonth.orders} orders · 0% commission</Small>
+        <Button title="＋ Add something to sell" small kind="secondary" style={{ alignSelf: "flex-start" }} onPress={() => router.push("/new-listing")} />
+      </Card>
+
+      <Card>
+        <Row style={{ justifyContent: "space-between" }}>
+          <Text style={{ fontWeight: "700" }}>🎁 Rewards wallet</Text>
+          <Text style={{ fontWeight: "800", color: colors.pink }}>{me.coins.toLocaleString("en-IN")} coins</Text>
+        </Row>
+        <Small>Redeem at local salons, cafés and boutiques.</Small>
+      </Card>
+
+      {[
+        { label: "💬 Invite a neighbour · earn 40 pts", onPress: () => Share.share({ message: "Join me on Sakhi, the women-only app for our society 🌸 https://sakhi.in/app" }) },
+        { label: "🛡️ Account, privacy & safety", onPress: () => router.push("/settings") },
+      ].map((i) => (
+        <Pressable key={i.label} onPress={i.onPress}>
+          <Card>
+            <Row style={{ justifyContent: "space-between" }}>
+              <Text style={{ fontWeight: "600" }}>{i.label}</Text>
+              <Text style={{ color: colors.muted }}>›</Text>
+            </Row>
+          </Card>
+        </Pressable>
+      ))}
+    </Screen>
+  );
+}

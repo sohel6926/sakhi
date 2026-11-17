@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: sakhi
+      POSTGRES_PASSWORD: sakhi
+      POSTGRES_DB: sakhi
+    ports: ["5432:5432"]
+    volumes: [sakhi-db:/var/lib/postgresql/data]
+volumes:
+  sakhi-db:

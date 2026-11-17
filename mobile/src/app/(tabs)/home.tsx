@@ -1,0 +1,174 @@
+import { router } from "expo-router";
+import { Alert, Pressable, Share, Text, View } from "react-native";
+import { Avatar, Badge, Button, Card, GradientCard, H1, Note, P, Row, Screen, SectionHeader, Small } from "@/components/ui";
+import { api } from "@/lib/api";
+import { useSession } from "@/lib/session";
+import { colors, eventDate, gradients, rupees, timeAgo } from "@/lib/theme";
+import type { EventItem, Post, Urgent } from "@/lib/types";
+import { handleError, useApi } from "@/lib/useApi";
+
+const QUICK = [
+  { emoji: "🎉", label: "Kitty", to: "/events" },
+  { emoji: "🌤️", label: "Weekend", to: "/events?tab=weekend" },
+  { emoji: "🛍️", label: "Bazaar", to: "/bazaar" },
+  { emoji: "🧵", label: "Services", to: "/help" },
+  { emoji: "🆘", label: "Urgent", to: "/help?tab=urgent" },
+  { emoji: "🤖", label: "AI Studio", to: "/ai" },
+  { emoji: "🏆", label: "Leaderboard", to: "/leaderboard" },
+  { emoji: "💎", label: "Plans", to: "/plans" },
+];
+
+const URGENT_EMOJI: Record<string, string> = { GAS: "🔥", MEDICINE: "💊", RIDE: "🚗", ESSENTIALS: "🥛", POWER: "🔌", CHILD: "👶", BLOOD: "🩸", PET: "🐕", OTHER: "🆘" };
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning 🌸" : h < 17 ? "Good afternoon ☀️" : "Good evening 🌙";
+}
+
+export default function Home() {
+  const { me } = useSession();
+  const feed = useApi<Post[]>("/feed");
+  const events = useApi<EventItem[]>("/events");
+  const urgent = useApi<Urgent[]>("/urgent");
+  const live = urgent.data?.find((u) => u.status === "OPEN" && !u.mine);
+  const nextEvent = events.data?.[0];
+
+  async function like(p: Post) {
+    feed.setData((d) => d?.map((x) => (x.id === p.id ? { ...x, likedByMe: !x.likedByMe, likes: x.likes + (x.likedByMe ? -1 : 1) } : x)) ?? d);
+    api(`/posts/${p.id}/like`, { method: "POST" }).catch(() => feed.reload());
+  }
+
+  async function help(u: Urgent) {
+    try {
+      await api(`/urgent/${u.id}/respond`, { method: "POST" });
+      urgent.reload();
+      Alert.alert("Thank you 💛", `${u.requester.name?.split(" ")[0]} will see you're coming. Her flat number is shared once she accepts.`);
+    } catch (e) {
+      handleError(e);
+    }
+  }
+
+  return (
+    <Screen onRefresh={() => (feed.reload(), events.reload(), urgent.reload())} refreshing={feed.loading && !!feed.data}>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Row gap={10}>
+          <Avatar name={me?.name} size={44} />
+          <View>
+            <Small>{greeting()}</Small>
+            <H1 style={{ fontSize: 20 }}>{me?.name}</H1>
+          </View>
+        </Row>
+        <Pressable onPress={() => router.push("/new-post")} style={{ backgroundColor: colors.pink, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 }}>
+          <Text style={{ color: "#fff", fontWeight: "700" }}>＋ Post</Text>
+        </Pressable>
+      </Row>
+
+      <Note tone="pink">📍 {me?.community?.name}, {me?.community?.area} · {me?.community?.sakhis} sakhis</Note>
+
+      {me?.verification !== "VERIFIED" ? (
+        <Note tone="amber">⏳ Verification in progress. Selling, hosting and urgent help unlock when it's done.</Note>
+      ) : null}
+
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+        {QUICK.map((q) => (
+          <Pressable key={q.label} onPress={() => router.push(q.to as any)} style={{ width: "22.6%", alignItems: "center", gap: 4, backgroundColor: "#fff", borderRadius: 16, paddingVertical: 12, borderWidth: 1, borderColor: colors.line }}>
+            <Text style={{ fontSize: 24 }}>{q.emoji}</Text>
+            <Text style={{ fontSize: 11, fontWeight: "600", color: colors.ink }}>{q.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {live ? (
+        <Card style={{ borderColor: colors.red, borderWidth: 1.5 }}>
+          <Badge label={`🔴 LIVE · ${timeAgo(live.createdAt)}`} tone="red" />
+          <Text style={{ fontWeight: "700", fontSize: 15 }}>
+            {live.requester.name} (Tower {live.requester.tower}) needs help {URGENT_EMOJI[live.category]}
+          </Text>
+          <P muted>"{live.note}"</P>
+          <Row>
+            <Button title="I can help" small onPress={() => help(live)} />
+            <Small>{live.responders} responding</Small>
+          </Row>
+        </Card>
+      ) : (
+        <GradientCard colors={gradients.urgent} onPress={() => router.push("/help?tab=urgent")}>
+          <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>🆘 Need something urgently?</Text>
+          <Text style={{ color: "#fff" }}>Gas cylinder · Medicine · Ride · Milk · Inverter</Text>
+        </GradientCard>
+      )}
+
+      <GradientCard colors={gradients.gold} onPress={() => router.push("/leaderboard")}>
+        <Text style={{ color: "#fff", fontWeight: "700", fontSize: 12 }}>🏆 SAKHI OF THE WEEK · {me?.community?.city?.toUpperCase()}</Text>
+        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>₹5,000 to the most helpful woman in your city</Text>
+        <Text style={{ color: "#fff" }}>
+          Your score: {me?.score.score} · {me?.score.tier.emoji} {me?.score.tier.name}. See the leaderboard ›
+        </Text>
+      </GradientCard>
+
+      <GradientCard onPress={() => router.push("/bazaar")}>
+        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Your first ₹10,000 from home 💰</Text>
+        <Text style={{ color: "#fff" }}>AI writes your catalogue and posts. Find your first customers in your own society.</Text>
+        <Button title="Open my shop →" kind="white" small style={{ alignSelf: "flex-start" }} onPress={() => router.push("/new-listing")} />
+      </GradientCard>
+
+      {nextEvent ? (
+        <>
+          <SectionHeader title="Happening in your society" action="See all" onAction={() => router.push("/events")} />
+          <Card onPress={() => router.push("/events")}>
+            <Row gap={12}>
+              <View style={{ backgroundColor: colors.pinkSoft, borderRadius: 12, padding: 8, alignItems: "center", width: 54 }}>
+                <Text style={{ fontWeight: "800", fontSize: 18, color: colors.pink }}>{eventDate(nextEvent.startsAt).day}</Text>
+                <Text style={{ fontSize: 11, fontWeight: "700", color: colors.pink }}>{eventDate(nextEvent.startsAt).month}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: "700", fontSize: 15 }}>
+                  {nextEvent.title} {nextEvent.emoji}
+                </Text>
+                <Small>
+                  {nextEvent.venue} · {eventDate(nextEvent.startsAt).time} · {nextEvent.pricePerHead ? `${rupees(nextEvent.pricePerHead)}/head` : "Free"}
+                </Small>
+                <Small style={{ color: colors.green }}>
+                  {nextEvent.going} going · {nextEvent.seatsLeft} seats left
+                </Small>
+              </View>
+            </Row>
+          </Card>
+        </>
+      ) : null}
+
+      <SectionHeader title="From your neighbours" />
+      {feed.data?.map((p) => (
+        <Card key={p.id}>
+          <Row>
+            <Avatar name={p.author.name} size={36} tone="purple" />
+            <View style={{ flex: 1 }}>
+              <Row gap={6}>
+                <Text style={{ fontWeight: "700" }}>{p.author.name}</Text>
+                {p.kind === "SELL" ? <Badge label="Seller" /> : null}
+                {p.author.verified ? <Text style={{ color: colors.green }}>✔</Text> : null}
+              </Row>
+              <Small>
+                {p.author.tower ? `Tower ${p.author.tower} · ` : ""}
+                {timeAgo(p.createdAt)}
+              </Small>
+            </View>
+          </Row>
+          <P>{p.text}</P>
+          {p.emoji ? <Text style={{ fontSize: 48, textAlign: "center", backgroundColor: colors.amberSoft, borderRadius: 14, paddingVertical: 14 }}>{p.emoji}</Text> : null}
+          <Row gap={16}>
+            <Pressable onPress={() => like(p)} hitSlop={8}>
+              <Text>
+                {p.likedByMe ? "❤️" : "🤍"} {p.likes}
+              </Text>
+            </Pressable>
+            <Text>💬 {p.comments}</Text>
+            {p.price ? <Text style={{ color: colors.pink, fontWeight: "700" }}>🛍️ {rupees(p.price)}</Text> : null}
+            <Pressable onPress={() => Share.share({ message: `${p.author.name} on Sakhi: ${p.text}` })} hitSlop={8} style={{ marginLeft: "auto" }}>
+              <Text>↗ Share</Text>
+            </Pressable>
+          </Row>
+        </Card>
+      ))}
+    </Screen>
+  );
+}

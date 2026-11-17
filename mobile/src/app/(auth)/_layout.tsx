@@ -1,0 +1,21 @@
+import { Stack } from "expo-router";
+import { colors } from "@/lib/theme";
+
+export default function AuthLayout() {
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: true,
+        headerTitle: "",
+        headerShadowVisible: false,
+        headerTintColor: colors.pink,
+        headerStyle: { backgroundColor: colors.bg },
+        contentStyle: { backgroundColor: colors.bg },
+      }}
+    >
+      <Stack.Screen name="welcome" options={{ headerShown: false }} />
+      <Stack.Screen name="verify" options={{ headerBackVisible: false }} />
+      <Stack.Screen name="pending" options={{ headerShown: false }} />
+    </Stack>
+  );
+}

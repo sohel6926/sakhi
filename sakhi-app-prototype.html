@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sakhi — Women's Community & Business Super App (Prototype)</title>
+<style>
+  :root{
+    --pink:#E0407B; --pink-d:#C22C63; --purple:#7B3FA0; --amber:#F5A623;
+    --ink:#1E1B26; --muted:#7A7486; --line:#EFE9F1; --bg:#FBF7FA;
+    --grad:linear-gradient(135deg,#E0407B 0%,#9B3FA8 100%);
+    --grad2:linear-gradient(135deg,#FF8A5B 0%,#E0407B 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Segoe UI',system-ui,-apple-system,'Noto Sans',sans-serif;background:#F2EDF5;color:var(--ink);
+       display:flex;flex-direction:column;align-items:center;padding:28px 16px 60px;min-height:100vh}
+
+  /* ---------- page header ---------- */
+  .page-head{text-align:center;max-width:760px;margin-bottom:26px}
+  .page-head h1{font-size:26px;letter-spacing:-.5px}
+  .page-head h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .page-head p{color:#655F72;font-size:14px;margin-top:8px;line-height:1.6}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .chip{background:#fff;border:1px solid #E4DCE9;border-radius:20px;padding:6px 13px;font-size:12px;color:#5C556B}
+
+  /* ---------- phone ---------- */
+  .stage{display:flex;gap:34px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+  .phone{width:378px;height:790px;background:#111;border-radius:44px;padding:11px;
+         box-shadow:0 30px 70px rgba(60,20,70,.30);position:relative;flex:none}
+  .screen{width:100%;height:100%;background:var(--bg);border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#111;border-radius:0 0 16px 16px;z-index:60}
+  .statusbar{height:34px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;
+             padding:0 20px 4px;font-size:11px;font-weight:600;color:#fff;z-index:50;position:relative}
+  .statusbar.dark{color:var(--ink)}
+
+  .view{flex:1;overflow-y:auto;overflow-x:hidden;display:none;scrollbar-width:none}
+  .view::-webkit-scrollbar{display:none}
+  .view.on{display:block}
+  .pad{padding:0 16px 100px}
+
+  /* ---------- app header ---------- */
+  .apphead{background:var(--grad);padding:0 16px 20px;color:#fff;border-radius:0 0 26px 26px;margin-top:-34px;padding-top:38px}
+  .apphead .row{display:flex;align-items:center;gap:11px}
+  .ava{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--pink);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+  .hi{font-size:12px;opacity:.85}
+  .nm{font-size:16px;font-weight:700;line-height:1.3}
+  .bell{margin-left:auto;position:relative;font-size:18px}
+  .dot{position:absolute;top:-1px;right:-1px;width:8px;height:8px;background:var(--amber);border-radius:50%;border:1.5px solid #C22C63}
+  .search{margin-top:14px;background:rgba(255,255,255,.22);border-radius:12px;padding:10px 13px;font-size:13px;display:flex;gap:8px;align-items:center}
+  .loc{margin-top:10px;font-size:11.5px;opacity:.9;display:flex;align-items:center;gap:5px}
+
+  /* segmented control */
+  .seg{display:flex;background:rgba(255,255,255,.22);border-radius:11px;padding:3px;margin-top:13px}
+  .sg{flex:1;text-align:center;padding:8px 0;font-size:12px;font-weight:600;border-radius:9px;cursor:pointer;color:#fff;opacity:.85}
+  .sg.on{background:#fff;color:var(--pink-d);opacity:1}
+
+  /* ---------- generic ---------- */
+  h2.sec{font-size:14.5px;font-weight:700;margin:20px 0 10px;display:flex;align-items:center;justify-content:space-between}
+  h2.sec a{font-size:11.5px;color:var(--pink);font-weight:600;text-decoration:none}
+  .card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(70,30,80,.05);margin-bottom:11px}
+  .small{font-size:11.5px;color:var(--muted)}
+  .tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;background:#FDECF2;color:var(--pink-d)}
+  .tag.g{background:#E7F7EE;color:#1F8A54}.tag.b{background:#EAF0FE;color:#2E5AAC}.tag.y{background:#FEF3E0;color:#B47611}
+  .btn{background:var(--grad);color:#fff;border:0;border-radius:11px;padding:10px 14px;font-size:12.5px;font-weight:600;width:100%;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:#fff;color:var(--pink);border:1.4px solid #F3D3E0}
+  .btn.sm{padding:7px 12px;font-size:11.5px;width:auto}
+
+  /* quick actions */
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:16px}
+  .q{background:#fff;border-radius:15px;padding:11px 5px;text-align:center;box-shadow:0 2px 8px rgba(70,30,80,.05);cursor:pointer}
+  .q .ic{font-size:20px}
+  .q div.t{font-size:9.5px;margin-top:5px;font-weight:600;color:#4A4455;line-height:1.25}
+
+  /* SOS */
+  .sosbar{display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#E8434F,#C2185B);color:#fff;
+          border-radius:15px;padding:12px 14px;margin:14px 0 11px;cursor:pointer;box-shadow:0 4px 14px rgba(226,60,90,.28)}
+  .sosgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .sq{background:#fff;border-radius:14px;padding:12px 5px;text-align:center;box-shadow:0 2px 8px rgba(70,30,80,.06);cursor:pointer;border:1px solid #F2E4EA}
+  .sq .ic{font-size:21px}
+  .sq .t{font-size:10px;font-weight:600;margin-top:5px;color:#4A4455;line-height:1.25}
+  .helper{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .helper:last-child{border:0}
+  .dotg{width:8px;height:8px;border-radius:50%;background:#22A05B;flex:none}
+
+  /* hero banner */
+  .hero{background:var(--grad2);border-radius:18px;padding:16px;color:#fff;margin-top:16px;position:relative;overflow:hidden}
+  .hero h3{font-size:15px;line-height:1.35}
+  .hero p{font-size:11.5px;opacity:.92;margin-top:5px;line-height:1.5}
+  .hero .cta{margin-top:11px;background:#fff;color:#E0407B;border:0;border-radius:9px;padding:7px 14px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .blob{position:absolute;right:-24px;top:-24px;width:110px;height:110px;background:rgba(255,255,255,.16);border-radius:50%}
+
+  /* feed post */
+  .post .ph{display:flex;gap:10px;align-items:center}
+  .pav{width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+  .ptxt{font-size:13px;line-height:1.55;margin-top:10px;color:#38333F}
+  .pimg{height:120px;border-radius:12px;margin-top:10px;display:grid;place-items:center;font-size:34px}
+  .pact{display:flex;gap:16px;margin-top:11px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:9px}
+
+  /* events */
+  .ev{display:flex;gap:12px;align-items:flex-start}
+  .evdate{width:48px;flex:none;text-align:center;background:#FDECF2;border-radius:11px;padding:7px 0}
+  .evdate .d{font-size:17px;font-weight:800;color:var(--pink-d);line-height:1}
+  .evdate .m{font-size:9.5px;color:var(--pink-d);font-weight:600;margin-top:2px}
+  .avstack{display:flex;margin-top:8px}
+  .avstack span{width:22px;height:22px;border-radius:50%;background:var(--grad);border:2px solid #fff;margin-left:-7px;
+                display:grid;place-items:center;font-size:8.5px;color:#fff;font-weight:700}
+  .avstack span:first-child{margin-left:0}
+
+  /* marketplace */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .prod{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 2px 10px rgba(70,30,80,.05)}
+  .prod .im{height:96px;display:grid;place-items:center;font-size:36px}
+  .prod .in{padding:9px 10px 11px}
+  .prod .nm2{font-size:12px;font-weight:600;line-height:1.35}
+  .prod .pr{font-size:13px;font-weight:800;color:var(--pink-d);margin-top:4px}
+  .prod .sl{font-size:9.5px;color:var(--muted);margin-top:3px}
+  .scroller{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .scroller::-webkit-scrollbar{display:none}
+  .pill{flex:none;background:#fff;border:1px solid #EBE2F0;border-radius:20px;padding:7px 13px;font-size:11.5px;color:#5A5468;cursor:pointer}
+  .pill.on{background:var(--grad);color:#fff;border-color:transparent}
+
+  /* AI studio */
+  .aitool{display:flex;gap:12px;align-items:center;cursor:pointer}
+  .aiic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:19px;flex:none}
+  .chatbox{background:#fff;border-radius:16px;padding:13px;margin-top:11px}
+  .bub{padding:10px 12px;border-radius:13px;font-size:12px;line-height:1.55;margin-bottom:8px;max-width:88%}
+  .bub.u{background:var(--grad);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+  .bub.a{background:#F5F0F8;color:#3B3646;border-bottom-left-radius:4px}
+  .inputbar{display:flex;gap:8px;align-items:center;background:#F5F0F8;border-radius:11px;padding:9px 12px;font-size:12px;color:#9A93A6;margin-top:4px}
+
+  /* profile */
+  .phead{background:var(--grad);padding:26px 16px 46px;color:#fff;text-align:center;margin-top:-34px;padding-top:50px}
+  .pav-lg{width:74px;height:74px;border-radius:50%;background:#fff;color:var(--pink);display:grid;place-items:center;
+          font-size:26px;font-weight:800;margin:0 auto 10px;border:3px solid rgba(255,255,255,.5)}
+  .stats{display:flex;background:#fff;border-radius:16px;margin:-32px 16px 0;padding:14px 0;box-shadow:0 4px 16px rgba(70,30,80,.09);position:relative}
+  .st{flex:1;text-align:center}
+  .st b{display:block;font-size:16px;color:var(--pink-d)}
+  .st span{font-size:10px;color:var(--muted)}
+  .menu{background:#fff;border-radius:16px;margin-top:14px;overflow:hidden}
+  .mi{display:flex;align-items:center;gap:12px;padding:14px 15px;border-bottom:1px solid var(--line);font-size:13px}
+  .mi:last-child{border:0}
+  .mi .ar{margin-left:auto;color:#C9C2D2;font-size:15px}
+  .earn{background:linear-gradient(135deg,#1F8A54,#34B673);border-radius:16px;padding:15px;color:#fff;margin-top:14px}
+
+  /* onboarding */
+  .ob{display:none;flex:1;overflow-y:auto;scrollbar-width:none}
+  .ob::-webkit-scrollbar{display:none}
+  .ob.on{display:block}
+  .obpad{padding:6px 22px 30px}
+  .obback{font-size:20px;color:var(--muted);cursor:pointer;padding:4px 0}
+  .obh{font-size:20px;font-weight:800;letter-spacing:-.3px;margin-top:10px;line-height:1.3}
+  .obs{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+  .lbl{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:16px 0 6px}
+  .fld{border:1.6px solid #E7DFEE;border-radius:12px;padding:12px 13px;font-size:14px;display:flex;align-items:center;gap:9px;background:#fff}
+  .fld.act{border-color:var(--pink);box-shadow:0 0 0 3px rgba(224,64,123,.10)}
+  .fld .ph2{color:#B8B1C2}
+  .cur{display:inline-block;width:1.5px;height:16px;background:var(--pink);animation:bl 1s steps(2) infinite;vertical-align:-3px}
+  @keyframes bl{0%,50%{opacity:1}51%,100%{opacity:0}}
+  .otpr{display:flex;gap:8px;margin-top:6px}
+  .otpb{flex:1;height:50px;border:1.6px solid #E7DFEE;border-radius:12px;display:grid;place-items:center;font-size:19px;font-weight:800;background:#fff}
+  .otpb.f{border-color:var(--pink);background:#FDF6F9}
+  .note2{font-size:11.5px;color:#5C556B;background:#F5F0F8;border-radius:11px;padding:10px 12px;line-height:1.65;margin-top:12px}
+  .note2.g{background:#E9F8F0;color:#186B43}
+  .note2.y{background:#FFF6E6;color:#8A6314}
+  .opt{border:1.6px solid #E7DFEE;border-radius:14px;padding:12px;margin-bottom:9px;cursor:pointer;background:#fff;display:flex;gap:11px;align-items:flex-start}
+  .opt.on{border-color:var(--pink);background:#FDF3F7}
+  .opt.dim{opacity:.62}
+  .rd{width:19px;height:19px;border-radius:50%;border:2px solid #D8CEE0;flex:none;margin-top:2px;position:relative;background:#fff}
+  .opt.on .rd{border-color:var(--pink)}
+  .opt.on .rd:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--pink)}
+  .dots{display:flex;gap:5px;justify-content:center;padding:10px 0 4px}
+  .dt{width:6px;height:6px;border-radius:50%;background:#DED6E5}
+  .dt.on{background:var(--pink);width:18px;border-radius:4px}
+  .obnav{display:flex;align-items:center;gap:10px;width:378px;margin-top:12px}
+  .obnav button{flex:1;background:#fff;border:1px solid #E4DCE9;border-radius:11px;padding:9px;font-size:12px;font-weight:600;
+                color:#5C556B;cursor:pointer;font-family:inherit}
+  .obnav .cnt{font-size:11.5px;color:#8A8296;min-width:66px;text-align:center}
+  .cam{width:172px;height:214px;margin:16px auto 0;border-radius:50%/44%;background:linear-gradient(160deg,#33263C,#1B1424);
+       position:relative;display:grid;place-items:center;box-shadow:0 0 0 4px #FDECF2,0 0 0 6px var(--pink)}
+  .cam .fc{font-size:66px;filter:grayscale(.15)}
+  .cam .sc{position:absolute;left:6%;right:6%;height:3px;background:linear-gradient(90deg,transparent,#FF7BAA,transparent);
+           border-radius:3px;animation:scan 2.2s ease-in-out infinite}
+  @keyframes scan{0%,100%{top:22%}50%{top:74%}}
+  .stp{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:12px;color:#5C556B}
+  .stp .bx{width:19px;height:19px;border-radius:50%;border:2px solid #D8CEE0;flex:none;display:grid;place-items:center;font-size:10px;color:#fff}
+  .stp.dn .bx{background:#22A05B;border-color:#22A05B}
+  .stp.dn .bx:after{content:"✓"}
+  .stp.now{color:#C22C63;font-weight:700}
+  .stp.now .bx{border-color:var(--pink);animation:pl 1.1s infinite}
+  @keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(224,64,123,.5)}70%{box-shadow:0 0 0 7px rgba(224,64,123,0)}}
+  .idg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .idc{border:1.6px solid #E7DFEE;border-radius:13px;padding:11px 8px;text-align:center;cursor:pointer;background:#fff}
+  .idc.on{border-color:var(--pink);background:#FDF3F7}
+  .idc .t{font-size:11px;font-weight:700;margin-top:5px;color:#3E3849}
+  .idc .s{font-size:9px;color:var(--muted);margin-top:2px}
+
+  /* network reach selector + switches */
+  .reach{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .reach4{grid-template-columns:repeat(4,1fr);gap:6px}
+  .reach4 .rc{padding:9px 2px}
+  .cm{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .cm:last-child{border:0}
+  .ck{width:20px;height:20px;border-radius:6px;border:1.8px solid #D8CEE0;flex:none;margin-top:2px;cursor:pointer;position:relative;background:#fff}
+  .ck.on{background:var(--grad);border-color:transparent}
+  .ck.on:after{content:"✓";position:absolute;inset:0;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+  .rc{border:1.6px solid #EDE4F2;border-radius:13px;padding:10px 4px;text-align:center;cursor:pointer;background:#fff}
+  .rc.on{border-color:#E0407B;background:#FDF0F5;box-shadow:0 2px 10px rgba(224,64,123,.14)}
+  .rc .rt{font-size:10.5px;font-weight:700;margin-top:5px;color:#3E3849}
+  .rc .rs{font-size:9px;color:var(--muted);margin-top:2px}
+  .sw{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;color:#453F51}
+  .tg{width:38px;height:22px;border-radius:20px;background:#DED6E5;position:relative;flex:none;transition:.2s;cursor:pointer}
+  .tg i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .tg.on{background:#34B673}
+  .tg.on i{left:18px}
+
+  /* score + leaderboard */
+  .ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;margin:0 auto;
+        background:conic-gradient(#F5A623 0turn .61turn,#EFE7F3 .61turn 1turn)}
+  .ring i{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;line-height:1.15}
+  .tier{display:flex;gap:5px;margin-top:12px}
+  .tr{flex:1;text-align:center;font-size:8.5px;padding:6px 2px;border-radius:8px;background:#F5F0F8;color:#8A8296;font-weight:600}
+  .tr.on{background:linear-gradient(135deg,#F5A623,#E0407B);color:#fff}
+  .pt{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .pt:last-child{border:0}
+  .pt b{margin-left:auto;color:#1F8A54;font-size:12px}
+  .lbrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .lbrow:last-child{border:0}
+  .rank{width:24px;text-align:center;font-weight:800;font-size:13px;color:#A9A2B4;flex:none}
+  .lbrow.me{background:#FDF0F5;border-radius:12px;padding:10px;border:1.4px solid #F3D3E0;margin-top:6px}
+  .win{background:linear-gradient(135deg,#F5A623,#E0407B);border-radius:18px;padding:16px;color:#fff;position:relative;overflow:hidden}
+
+  /* bottom nav */
+  .nav{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 0 12px;
+       position:absolute;bottom:0;left:0;right:0;border-radius:0 0 34px 34px;z-index:40}
+  .nv{flex:1;text-align:center;cursor:pointer;color:#A9A2B4}
+  .nv .ic{font-size:18px;display:block}
+  .nv .lb{font-size:8.5px;margin-top:2px;font-weight:600}
+  .nv.on{color:var(--pink)}
+  .fab{position:absolute;bottom:74px;right:16px;width:50px;height:50px;border-radius:50%;background:var(--grad);
+       color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 8px 20px rgba(224,64,123,.45);z-index:45;cursor:pointer}
+
+  /* side notes */
+  .notes{width:330px;flex:none}
+  .note{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 4px 16px rgba(70,30,80,.07)}
+  .note h4{font-size:13px;margin-bottom:7px;color:var(--pink-d)}
+  .note p,.note li{font-size:12px;color:#5C556B;line-height:1.65}
+  .note ul{padding-left:16px}
+  .kb{display:inline-block;background:#F5F0F8;border-radius:6px;padding:1px 6px;font-size:11px;color:var(--purple);font-weight:600}
+  @media(max-width:800px){.notes{width:378px}}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>सखी <span>Sakhi</span></h1>
+  <p><b>India's First AI-Powered Women's Community &amp; Business Super App</b><br>
+  Built for the woman in the metro apartment — connect with her tower, host the kitty, sell her craft, grow a business.</p>
+  <div class="chips">
+    <span class="chip">👭 Community</span><span class="chip">🎉 Kitty &amp; Events</span><span class="chip">🛍️ Bazaar</span>
+    <span class="chip">🤖 AI Studio</span><span class="chip">📚 Learn</span><span class="chip">💰 Earn</span><span class="chip">🎁 Rewards</span>
+  </div>
+</div>
+
+<div class="stage">
+
+<!-- ============ ONBOARDING PHONE ============ -->
+<div style="flex:none;display:flex;flex-direction:column;align-items:center">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="screen">
+
+    <!-- 1 SPLASH -->
+    <div class="ob on" id="ob1" style="background:var(--grad);color:#fff">
+      <div class="statusbar"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div style="padding:60px 26px 30px;text-align:center;height:100%;display:flex;flex-direction:column">
+        <div style="font-size:44px;font-weight:800;letter-spacing:-1px">सखी</div>
+        <div style="font-size:26px;font-weight:800;margin-top:-4px">Sakhi</div>
+        <div style="font-size:12.5px;opacity:.92;margin-top:12px;line-height:1.65">
+          India's first AI-powered<br>women's community &amp; business super app</div>
+        <div style="margin-top:26px;display:flex;flex-direction:column;gap:9px;font-size:12px;opacity:.95;text-align:left">
+          <div>👭 &nbsp;Meet the women in your own apartment</div>
+          <div>🎉 &nbsp;Kitty parties, events &amp; weekend plans</div>
+          <div>🛍️ &nbsp;Buy &amp; sell inside your gate</div>
+          <div>🆘 &nbsp;Urgent help in minutes</div>
+          <div>🤖 &nbsp;AI that runs your business for you</div>
+        </div>
+        <div style="margin-top:auto;padding-bottom:22px">
+          <button class="cta" style="width:100%;padding:13px;font-size:13.5px;border-radius:12px" onclick="obgo(2)">Continue with mobile number</button>
+          <div style="font-size:10px;opacity:.85;margin-top:12px;line-height:1.6">
+            Women-only community. By continuing you agree to our<br>Terms &amp; Privacy Policy.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 PHONE NUMBER -->
+    <div class="ob" id="ob2">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(1)">‹</div>
+        <div class="obh">Your mobile number</div>
+        <div class="obs">We'll send a 6-digit code to confirm it's you.</div>
+        <div class="lbl">Mobile number</div>
+        <div class="fld act"><b style="color:#3E3849">🇮🇳 +91</b><span style="color:#D8CEE0">|</span>
+          <span style="font-weight:600;letter-spacing:.5px">98490 12345</span><span class="cur"></span></div>
+        <div class="note2">🔒 Your number is <b>never shown</b> to anyone in the app — not to neighbours, not to buyers. Calls go through in-app masking.</div>
+        <div class="note2 y">👩 Sakhi is a <b>women-only</b> space. Every account is checked before it can post, sell or message.</div>
+        <button class="btn" style="margin-top:16px;padding:13px" onclick="obgo(3)">Send OTP</button>
+        <div class="obs" style="text-align:center;font-size:11px;margin-top:12px">Trouble? Sign in with WhatsApp instead</div>
+      </div>
+    </div>
+
+    <!-- 3 OTP -->
+    <div class="ob" id="ob3">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(2)">‹</div>
+        <div class="obh">Enter the code</div>
+        <div class="obs">Sent to <b>+91 98490 12345</b> · <span style="color:var(--pink)">Change</span></div>
+        <div class="otpr" style="margin-top:22px">
+          <div class="otpb f">4</div><div class="otpb f">8</div><div class="otpb f">2</div>
+          <div class="otpb f">9</div><div class="otpb f">1</div><div class="otpb"><span class="cur"></span></div>
+        </div>
+        <div class="note2 g">📩 Reading your SMS automatically…</div>
+        <div class="obs" style="text-align:center;margin-top:14px">Resend code in <b>00:24</b></div>
+        <button class="btn" style="margin-top:16px;padding:13px" onclick="obgo(4)">Verify</button>
+      </div>
+    </div>
+
+    <!-- 4 NAME -->
+    <div class="ob" id="ob4">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(3)">‹</div>
+        <div class="obh">What should we call you?</div>
+        <div class="obs">This is how your neighbours will see you.</div>
+        <div class="lbl">Full name</div>
+        <div class="fld act">Priya Sharma<span class="cur"></span></div>
+        <div class="lbl">What do you do? <span style="text-transform:none;font-weight:500">(optional)</span></div>
+        <div class="fld"><span class="ph2">Home baker, tailor, tutor, homemaker…</span></div>
+        <div class="lbl">Profile photo <span style="text-transform:none;font-weight:500">(optional)</span></div>
+        <div style="display:flex;gap:11px;align-items:center">
+          <div class="pav" style="width:52px;height:52px;font-size:17px">PS</div>
+          <button class="btn ghost sm">Add photo</button>
+        </div>
+        <div class="note2">You can stay photo-free. Many women do at first — your initials work fine.</div>
+        <button class="btn" style="margin-top:16px;padding:13px" onclick="obgo(5)">Continue</button>
+      </div>
+    </div>
+
+    <!-- 5 ADDRESS -->
+    <div class="ob" id="ob5">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(4)">‹</div>
+        <div class="obh">Where do you live?</div>
+        <div class="obs">Sakhi works apartment by apartment. We need your area to find your community.</div>
+        <button class="btn" style="margin-top:18px;padding:13px">📍 Use my current location</button>
+        <div style="text-align:center;font-size:11.5px;color:var(--muted);margin:12px 0">or</div>
+        <div class="lbl" style="margin-top:0">Area / PIN code</div>
+        <div class="fld act">Gachibowli, Hyderabad 500032<span class="cur"></span></div>
+        <div class="note2 g">✅ <b>Area detected.</b> We found <b>12 gated communities</b> around you.</div>
+        <div class="note2">🔒 We store your <b>community</b>, not your GPS trail. Location is used once, at signup.</div>
+        <button class="btn" style="margin-top:16px;padding:13px" onclick="obgo(6)">Find my apartment</button>
+      </div>
+    </div>
+
+    <!-- 6 PICK COMMUNITY -->
+    <div class="ob" id="ob6">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(5)">‹</div>
+        <div class="obh">Pick your apartment</div>
+        <div class="obs">Gachibowli, Hyderabad · 12 communities found</div>
+        <div class="fld" style="margin-top:14px">🔍 <span class="ph2">Search your community…</span></div>
+
+        <div class="opt on" style="margin-top:12px">
+          <div class="rd"></div>
+          <div style="flex:1"><b style="font-size:13px">My Home Bhooja</b>
+            <div class="small">Gachibowli · <b>You are here</b> · 900 flats</div>
+            <div style="margin-top:5px"><span class="tag g">✔ RWA partnered</span> <span class="tag">412 sakhis</span></div></div>
+        </div>
+        <div class="opt"><div class="rd"></div>
+          <div style="flex:1"><b style="font-size:13px">Sri Aditya Casa Grande</b>
+            <div class="small">Gachibowli · 0.7 km · 280 sakhis</div></div></div>
+        <div class="opt"><div class="rd"></div>
+          <div style="flex:1"><b style="font-size:13px">Aparna Cyber Life</b>
+            <div class="small">Nallagandla · 1.4 km · 610 sakhis</div></div></div>
+        <div class="opt"><div class="rd"></div>
+          <div style="flex:1"><b style="font-size:13px">Ramky One Galaxia</b>
+            <div class="small">Nallagandla · 2.1 km · 540 sakhis</div></div></div>
+
+        <div class="note2">Can't find yours? <b style="color:#C22C63">Add my community →</b> We'll set it up and invite your RWA. Takes about a day.</div>
+        <button class="btn" style="margin-top:14px;padding:13px" onclick="obgo(7)">Continue</button>
+      </div>
+    </div>
+
+    <!-- 7 FLAT DETAILS -->
+    <div class="ob" id="ob7">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(6)">‹</div>
+        <div class="obh">My Home Bhooja</div>
+        <div class="obs">Just for verification — so we know you really live here.</div>
+        <div style="display:flex;gap:9px">
+          <div style="flex:1"><div class="lbl">Tower</div><div class="fld">B <span style="margin-left:auto;color:#C9C2D2">▾</span></div></div>
+          <div style="flex:1"><div class="lbl">Flat no.</div><div class="fld act">1104<span class="cur"></span></div></div>
+        </div>
+        <div class="lbl">I am a</div>
+        <div style="display:flex;gap:9px">
+          <div class="opt on" style="flex:1;margin:0"><div class="rd"></div><b style="font-size:12.5px">Owner</b></div>
+          <div class="opt" style="flex:1;margin:0"><div class="rd"></div><b style="font-size:12.5px">Tenant</b></div>
+        </div>
+        <div class="note2">🔒 Your <b>flat number is never shown</b> to anyone — not on your profile, not to buyers, not on the leaderboard. It's used once, to verify you, and to route deliveries you approve.</div>
+        <div class="lbl">Confirm my address by</div>
+        <div class="opt on" style="padding:10px 12px"><div class="rd"></div>
+          <div style="flex:1"><b style="font-size:12px">MyGate / RWA register</b> <span class="tag g">⚡ Instant</span>
+          <div class="small">Your society is partnered</div></div></div>
+        <div class="opt" style="padding:10px 12px"><div class="rd"></div>
+          <div style="flex:1"><b style="font-size:12px">2 neighbours vouch</b> <span class="tag y">~2 hrs</span></div></div>
+        <div class="opt" style="padding:10px 12px"><div class="rd"></div>
+          <div style="flex:1"><b style="font-size:12px">Maintenance receipt / rent agreement</b></div></div>
+        <div class="note2 y">Neighbours will see you as<br><b>"Priya S. · Home Baker · My Home Bhooja"</b></div>
+        <button class="btn" style="margin-top:14px;padding:13px" onclick="obgo(8)">Continue</button>
+      </div>
+    </div>
+
+    <!-- 8 FACE / LIVENESS -->
+    <div class="ob" id="ob8">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(7)">‹</div>
+        <div class="obh">Face check 👩</div>
+        <div class="obs">Compulsory for everyone. This is what keeps men out of your society's feed — no exceptions, no skip.</div>
+
+        <div class="cam"><div class="fc">👩🏽</div><div class="sc"></div></div>
+
+        <div style="text-align:center;font-size:15px;font-weight:800;color:#C22C63;margin-top:14px">Blink slowly, twice 👁️</div>
+        <div class="obs" style="text-align:center;font-size:11.5px;margin-top:4px">Hold your phone at eye level, in good light</div>
+
+        <div style="margin-top:12px">
+          <div class="stp dn"><div class="bx"></div>Face detected</div>
+          <div class="stp dn"><div class="bx"></div>Look straight ahead</div>
+          <div class="stp now"><div class="bx"></div>Blink twice — 1 of 2 done</div>
+          <div class="stp"><div class="bx"></div>Turn your head slightly right</div>
+        </div>
+
+        <div class="note2 g">🔒 <b>Nothing is stored as video.</b> Frames stay on your phone; only a yes/no liveness result and one encrypted face-match token leave the device. Raw frames are deleted immediately.</div>
+        <div class="note2">👁️ <b>Why blink?</b> It proves a live person is holding the phone — a photo, a screenshot or a printed picture can't blink. Without it, anyone could sign up with a woman's photo.</div>
+        <div class="note2 y">Wearing a niqab, ghoonghat, or uncomfortable on camera? Choose <b>private review with an all-women trust officer</b> on a one-to-one video call instead.</div>
+        <button class="btn" style="margin-top:14px;padding:13px" onclick="obgo(9)">Continue</button>
+      </div>
+    </div>
+
+    <!-- 9 ID UPLOAD -->
+    <div class="ob" id="ob9">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(8)">‹</div>
+        <div class="obh">Upload any one ID</div>
+        <div class="obs">We match your face to the photo on it, and read only three things: <b>name, gender, age 18+</b>.</div>
+
+        <div class="idg" style="margin-top:14px">
+          <div class="idc on"><div style="font-size:20px">🪪</div><div class="t">Aadhaar</div><div class="s">via DigiLocker</div></div>
+          <div class="idc"><div style="font-size:20px">🗳️</div><div class="t">Voter ID</div><div class="s">Upload photo</div></div>
+          <div class="idc"><div style="font-size:20px">🚗</div><div class="t">Driving licence</div><div class="s">Upload photo</div></div>
+          <div class="idc"><div style="font-size:20px">🛂</div><div class="t">Passport</div><div class="s">Upload photo</div></div>
+        </div>
+
+        <div class="note2 g">✅ <b>DigiLocker is safest.</b> Government-signed, instant, and we never see or store your Aadhaar number — only your verified name, gender and photo.</div>
+
+        <div style="border:1.6px dashed #E0407B;border-radius:14px;padding:18px;text-align:center;margin-top:12px;background:#FDF6F9">
+          <div style="font-size:26px">📤</div>
+          <div style="font-size:12.5px;font-weight:700;margin-top:6px">Aadhaar_masked.pdf</div>
+          <div class="small" style="margin-top:3px">Fetched from DigiLocker · ✔ signature valid</div>
+        </div>
+
+        <div class="note2">🔒 If you upload a photo instead, <b>mask the first 8 digits</b> of your Aadhaar. We store a hash, never the number, and delete the image after review.</div>
+        <div class="note2 y">⏱️ Review completes in <b>2–4 hours</b>, at most <b>12</b>. You don't have to wait — keep going.</div>
+        <button class="btn" style="margin-top:14px;padding:13px" onclick="obgo(10)">Submit</button>
+      </div>
+    </div>
+
+    <!-- 10 CIRCLE CHOICE -->
+    <div class="ob" id="ob10">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(9)">‹</div>
+        <div class="obh">Who do you want to see?</div>
+        <div class="obs">You can change this any time in Settings.</div>
+
+        <div class="opt on" style="margin-top:14px">
+          <div class="rd"></div>
+          <div style="flex:1"><b style="font-size:13px">🏢 My community only</b>
+            <div class="small" style="margin-top:3px">The <b>412 verified sakhis</b> inside My Home Bhooja. Everyone is behind your gate.</div>
+            <div style="margin-top:6px"><span class="tag b">Recommended to start</span></div></div>
+        </div>
+
+        <div class="opt dim">
+          <div class="rd"></div>
+          <div style="flex:1"><b style="font-size:13px">🏘️ + Nearby communities</b>
+            <div class="small" style="margin-top:3px"><b>+2,768 sakhis</b> in 5 communities within 3 km — Casa Grande, Cyber Life, Galaxia, Vertex Panache, Sarovar Zenith.</div>
+            <div class="small" style="margin-top:5px;color:#B47611">Turn on any time — most women do in week 2, when they start selling.</div></div>
+        </div>
+
+        <div class="note2 y">💡 We keep you inside your own gate to begin with — it's the fastest way to actually meet people. When you search for something your community doesn't have, we'll ask if you want to look next door.</div>
+        <div class="note2">🆘 <b>Urgent help always stays in your own community</b>, whatever you choose here. A spare cylinder has to be walkable.</div>
+        <button class="btn" style="margin-top:14px;padding:13px" onclick="obgo(11)">Done</button>
+      </div>
+    </div>
+
+    <!-- 11 PROVISIONAL ACCESS -->
+    <div class="ob" id="ob11">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad" style="text-align:center">
+        <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#34B673,#1F8A54);
+                    display:grid;place-items:center;font-size:32px;margin:20px auto 0;color:#fff">✓</div>
+        <div class="obh">Welcome, Priya! 🌸</div>
+        <div class="obs">You're in <b>My Home Bhooja</b> with <b>412 sakhis</b>. Start looking around now.</div>
+
+        <div class="note2 y" style="text-align:left">⏳ <b>Verification in progress — 11 h 42 m left</b><br>
+          Face check ✓ passed · ID under review by our all-women trust team. Usually done in 2–4 hours.</div>
+
+        <div class="card" style="text-align:left;margin-top:12px">
+          <div style="font-size:12.5px;font-weight:700;color:#1F8A54">You can already ✓</div>
+          <div class="small" style="margin-top:6px;line-height:1.9">Browse your society feed<br>See events, kitty parties &amp; weekend plans<br>Look at the Bazaar and the tailor list<br>Comment and RSVP<br>Buy from verified sellers</div>
+        </div>
+        <div class="card" style="text-align:left">
+          <div style="font-size:12.5px;font-weight:700;color:#B47611">Unlocks when verified 🔒</div>
+          <div class="small" style="margin-top:6px;line-height:1.9">Message a neighbour privately<br>Sell &amp; open your shop<br>Post or answer urgent help<br>Host a kitty or event</div>
+        </div>
+        <div class="note2">These four stay locked on purpose. An unverified account with private messaging for 12 hours is exactly the harm the face check exists to stop.</div>
+        <button class="btn" style="margin-top:12px;padding:13px" onclick="obgo(1)">Explore My Home Bhooja →</button>
+        <div class="obs" style="font-size:11px;margin-top:10px">See what happens if a check fails → <b style="color:#C22C63;cursor:pointer" onclick="obgo(12)">Step 12</b></div>
+      </div>
+    </div>
+
+    <!-- 12 ON HOLD -->
+    <div class="ob" id="ob12">
+      <div class="statusbar dark"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="obpad">
+        <div class="obback" onclick="obgo(11)">‹</div>
+        <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#F5A623,#E8434F);
+                    display:grid;place-items:center;font-size:31px;margin:14px auto 0;color:#fff">!</div>
+        <div class="obh" style="text-align:center">Account on hold</div>
+        <div class="obs" style="text-align:center">Verification didn't complete within 12 hours. Nothing is lost — this is fixable.</div>
+
+        <div class="note2 y" style="margin-top:14px">📋 <b>What we found</b><br>
+          The photo on your ID was too blurred to match your face check. Everything else passed.</div>
+
+        <div class="card" style="margin-top:10px">
+          <div style="font-size:12.5px;font-weight:700">Fix it in one step</div>
+          <div style="margin-top:8px">
+            <div class="pt">📤 <span>Re-upload a clearer ID</span><b style="color:#C22C63">2 min</b></div>
+            <div class="pt">👩‍💼 <span>Video call an all-women trust officer</span><b style="color:#C22C63">Book</b></div>
+            <div class="pt">🏢 <span>Ask your RWA to confirm you</span><b style="color:#C22C63">Request</b></div>
+          </div>
+          <button class="btn" style="margin-top:11px">Try again</button>
+        </div>
+
+        <div class="note2 g">🔒 <b>Your account is paused, not deleted.</b> Nothing you wrote is public. Your data is kept for 30 days while you appeal, then removed if you don't.</div>
+        <div class="note2">We always tell you <b>the exact reason</b> and give you a way back. A silent permanent ban would punish women with old phones, poor light or damaged ID cards — the people least able to complain.</div>
+        <button class="btn ghost" style="margin-top:12px;padding:13px" onclick="obgo(1)">Start over</button>
+      </div>
+    </div>
+
+    <div class="dots" style="position:absolute;bottom:14px;left:0;right:0" id="obdots"></div>
+  </div>
+</div>
+<div class="obnav">
+  <button onclick="obstep(-1)">‹ Back</button>
+  <div class="cnt" id="obcnt">Step 1 / 10</div>
+  <button onclick="obstep(1)">Next ›</button>
+</div>
+</div>
+
+<!-- ============ PHONE ============ -->
+<div class="phone">
+  <div class="notch"></div>
+  <div class="screen">
+
+    <!-- ---------- HOME ---------- -->
+    <div class="view on" id="v-home">
+      <div class="statusbar"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="apphead">
+        <div class="row">
+          <div class="ava">PS</div>
+          <div><div class="hi">Good morning 🌸</div><div class="nm">Priya Sharma</div></div>
+          <div class="bell">🔔<span class="dot"></span></div>
+        </div>
+        <div class="search">🔍 <span style="opacity:.85">Search sakhis, events, products…</span></div>
+        <div class="loc">📍 My Home Bhooja, Gachibowli · <b>412 sakhis nearby</b></div>
+      </div>
+
+      <div class="pad">
+        <div class="quick">
+          <div class="q" onclick="go('events')"><div class="ic">🎉</div><div class="t">Kitty<br>Party</div></div>
+          <div class="q" onclick="go('events');tab('wk')"><div class="ic">🌤️</div><div class="t">Weekend<br>Plans</div></div>
+          <div class="q" onclick="go('bazaar')"><div class="ic">🛍️</div><div class="t">Bazaar</div></div>
+          <div class="q" onclick="go('help');tab2('sv')"><div class="ic">🧵</div><div class="t">Tailor &amp;<br>Services</div></div>
+          <div class="q" onclick="go('help');tab2('sos')"><div class="ic">🆘</div><div class="t">Urgent<br>Help</div></div>
+          <div class="q" onclick="go('ai')"><div class="ic">🤖</div><div class="t">AI<br>Studio</div></div>
+          <div class="q" onclick="go('bazaar')"><div class="ic">💼</div><div class="t">Start<br>Business</div></div>
+          <div class="q"><div class="ic">📢</div><div class="t">Promote</div></div>
+          <div class="q"><div class="ic">📚</div><div class="t">Learn</div></div>
+          <div class="q" onclick="go('net')"><div class="ic">🤝</div><div class="t">Network</div></div>
+          <div class="q" onclick="go('me');tab3('lb')"><div class="ic">🏆</div><div class="t">Leader<br>board</div></div>
+          <div class="q" onclick="go('me')"><div class="ic">🎁</div><div class="t">Rewards</div></div>
+        </div>
+
+        <div class="sosbar" onclick="go('help');tab2('sos')">
+          <div style="font-size:20px">🆘</div>
+          <div style="flex:1">
+            <div style="font-size:12.5px;font-weight:700">Need something urgently?</div>
+            <div style="font-size:10.5px;opacity:.92;margin-top:1px">Gas cylinder · Medicine · Ride · Milk · Inverter</div>
+          </div>
+          <div style="font-size:16px">›</div>
+        </div>
+
+        <div class="card" style="border-left:4px solid #E0407B">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="tag" style="background:#FDECF2">🔴 LIVE · 6 min ago</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;margin-top:8px">Nikita (Tower D, 704) needs a gas cylinder 🔥</div>
+          <div class="small" style="margin-top:4px">"Cylinder khatam mid-cooking, guests at 8. Anyone has a spare filled one? Will return tomorrow + refill cost."</div>
+          <div style="display:flex;gap:7px;margin-top:10px">
+            <button class="btn sm" style="flex:1" onclick="go('help');tab2('sos')">I can help</button>
+            <button class="btn ghost sm" style="flex:1">Share in my tower</button>
+          </div>
+        </div>
+
+        <div class="win" style="margin-top:11px;cursor:pointer" onclick="go('me');tab3('lb')">
+          <div style="position:absolute;right:-22px;top:-22px;width:96px;height:96px;background:rgba(255,255,255,.16);border-radius:50%"></div>
+          <div style="font-size:10.5px;opacity:.92;font-weight:600">🏆 SAKHI OF THE WEEK · HYDERABAD</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:9px">
+            <div style="width:40px;height:40px;border-radius:50%;background:#fff;color:#E0407B;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none">MR</div>
+            <div style="flex:1">
+              <div style="font-size:14px;font-weight:800">Meghana Reddy · ₹5,000 won</div>
+              <div style="font-size:10.5px;opacity:.92">Nallagandla · lent her cylinder 3×, hospital run at 2 AM</div>
+            </div>
+          </div>
+          <div style="background:rgba(255,255,255,.22);border-radius:10px;padding:8px 11px;margin-top:10px;font-size:11.5px">
+            You're <b>#4 in Hyderabad</b> — 65 pts from #1. Next winner Monday 8 PM ›</div>
+        </div>
+
+        <div class="hero">
+          <div class="blob"></div>
+          <h3>Your first ₹10,000 from home 💰</h3>
+          <p>21-day guided track. AI writes your catalogue, designs your posts, finds your first 50 customers in your own society.</p>
+          <button class="cta" onclick="go('ai')">Start free →</button>
+        </div>
+
+        <h2 class="sec">Happening in your society <a href="#" onclick="go('events');return false;">See all</a></h2>
+        <div class="card ev">
+          <div class="evdate"><div class="d">04</div><div class="m">AUG</div></div>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:700">Monsoon Tambola Kitty 🌧️</div>
+            <div class="small" style="margin-top:3px">Tower B Clubhouse · 4:00 PM · ₹500/head</div>
+            <div style="margin-top:7px"><span class="tag">18 going</span> <span class="tag y">3 seats left</span></div>
+            <div class="avstack"><span>R</span><span>M</span><span>S</span><span>A</span><span>+14</span></div>
+          </div>
+        </div>
+
+        <h2 class="sec">This weekend 🌤️ <a href="#" onclick="go('events');tab('wk');return false;">See all</a></h2>
+        <div class="card" style="background:linear-gradient(135deg,#EAF3FF,#F3EAFF)">
+          <div style="font-size:13px;font-weight:700">Free this Saturday? ✋</div>
+          <div class="small" style="margin-top:4px">Tap once. We'll match you with 4–6 neighbours who are also free, and suggest a plan.</div>
+          <div style="display:flex;gap:7px;margin-top:11px">
+            <button class="btn sm" style="flex:1" onclick="go('events');tab('wk')">I'm free Sat</button>
+            <button class="btn ghost sm" style="flex:1" onclick="go('events');tab('wk')">I'm free Sun</button>
+          </div>
+        </div>
+        <div class="scroller" style="margin-bottom:4px">
+          <div class="card" style="flex:none;width:172px;padding:0;overflow:hidden">
+            <div style="height:74px;background:linear-gradient(135deg,#BFE3FF,#8EC5F5);display:grid;place-items:center;font-size:30px">🌅</div>
+            <div style="padding:10px">
+              <div style="font-size:12px;font-weight:700;line-height:1.35">Durgam Cheruvu sunset walk</div>
+              <div class="small" style="margin-top:3px">Sat 5:30 PM · Free · 7 going</div>
+              <div style="margin-top:6px"><span class="tag g">Kids ok</span></div>
+            </div>
+          </div>
+          <div class="card" style="flex:none;width:172px;padding:0;overflow:hidden">
+            <div style="height:74px;background:linear-gradient(135deg,#FFE0C7,#FFBE95);display:grid;place-items:center;font-size:30px">🍳</div>
+            <div style="padding:10px">
+              <div style="font-size:12px;font-weight:700;line-height:1.35">Sunday brunch, Olive Bistro</div>
+              <div class="small" style="margin-top:3px">Sun 11 AM · ~₹900 · 4 going</div>
+              <div style="margin-top:6px"><span class="tag">Ladies only</span></div>
+            </div>
+          </div>
+          <div class="card" style="flex:none;width:172px;padding:0;overflow:hidden">
+            <div style="height:74px;background:linear-gradient(135deg,#D8F0D6,#A8DDA4);display:grid;place-items:center;font-size:30px">🏺</div>
+            <div style="padding:10px">
+              <div style="font-size:12px;font-weight:700;line-height:1.35">Shilparamam craft bazaar</div>
+              <div class="small" style="margin-top:3px">Sat 10 AM · ₹60 entry · 11 going</div>
+              <div style="margin-top:6px"><span class="tag b">Cab pool</span></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="sec">From your neighbours</h2>
+
+        <div class="card post">
+          <div class="ph">
+            <div class="pav">RN</div>
+            <div><div style="font-size:13px;font-weight:700">Reshma Nair <span class="tag g" style="margin-left:4px">Seller</span></div>
+            <div class="small">Tower C · 2h ago</div></div>
+          </div>
+          <div class="ptxt">Fresh batch of homemade ragi laddus ready 🙌 First 10 orders get free delivery inside the gate. Sugar-free option available!</div>
+          <div class="pimg" style="background:linear-gradient(135deg,#FFE9D6,#FFD1B3)">🍡</div>
+          <div class="pact"><span>❤️ 47</span><span>💬 12</span><span>🛍️ Order ₹350</span><span style="margin-left:auto">↗</span></div>
+        </div>
+
+        <div class="card post">
+          <div class="ph">
+            <div class="pav">AK</div>
+            <div><div style="font-size:13px;font-weight:700">Anjali Kulkarni <span class="tag b" style="margin-left:4px">Mentor</span></div>
+            <div class="small">Kondapur · 5h ago</div></div>
+          </div>
+          <div class="ptxt">Free workshop this Sunday: <b>"GST &amp; billing for home businesses"</b> — 45 min on Zoom, in Hindi + English. Comment INTERESTED 👇</div>
+          <div class="pact"><span>❤️ 128</span><span>💬 64</span><span>📅 Join</span><span style="margin-left:auto">↗</span></div>
+        </div>
+
+        <div class="card post">
+          <div class="ph">
+            <div class="pav">SV</div>
+            <div><div style="font-size:13px;font-weight:700">Sneha Varma</div><div class="small">Tower A · 1d ago</div></div>
+          </div>
+          <div class="ptxt">Anyone up for a 6 AM walking group in the community park? Looking for 4–5 ladies to keep each other accountable 🚶‍♀️</div>
+          <div class="pact"><span>❤️ 89</span><span>💬 31</span><span>🤝 Join group</span><span style="margin-left:auto">↗</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- EVENTS ---------- -->
+    <div class="view" id="v-events">
+      <div class="statusbar"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="apphead" style="border-radius:0 0 22px 22px;padding-bottom:16px">
+        <div style="font-size:19px;font-weight:800">Plans &amp; Events 🎉</div>
+        <div style="font-size:11.5px;opacity:.9;margin-top:4px">Host it, split it, remember it — without one WhatsApp fight</div>
+        <div class="seg">
+          <div class="sg on" id="sg-ev" onclick="tab('ev')">Kitty &amp; Events</div>
+          <div class="sg" id="sg-wk" onclick="tab('wk')">Weekend Plans</div>
+        </div>
+      </div>
+
+      <!-- === WEEKEND PLANS === -->
+      <div class="pad" id="ev-wk" style="display:none">
+        <div class="card" style="margin-top:14px;background:linear-gradient(135deg,#EAF3FF,#F7EAFF);border:1.6px solid #DCC8F0">
+          <div style="font-size:13.5px;font-weight:700">Say when you're free 🙋‍♀️</div>
+          <div class="small" style="margin-top:4px">No planning, no 40-message group chat. Mark your slots — Sakhi matches you with neighbours and suggests where to go.</div>
+          <div class="scroller" style="margin-top:11px">
+            <div class="pill on">Sat morning</div><div class="pill">Sat evening</div>
+            <div class="pill on">Sun brunch</div><div class="pill">Sun evening</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:11px">
+            <div class="avstack"><span>M</span><span>R</span><span>A</span><span>K</span><span>+9</span></div>
+            <div class="small" style="flex:1">13 sakhis free at the same time</div>
+          </div>
+          <button class="btn" style="margin-top:10px">Match me with a group →</button>
+        </div>
+
+        <h2 class="sec">Suggested for you this weekend</h2>
+
+        <div class="card">
+          <div style="display:flex;gap:11px">
+            <div style="width:58px;height:58px;flex:none;border-radius:13px;background:linear-gradient(135deg,#BFE3FF,#8EC5F5);display:grid;place-items:center;font-size:26px">🌅</div>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:700">Durgam Cheruvu sunset walk</div>
+              <div class="small" style="margin-top:3px">Sat 2 Aug · 5:30 PM · Cable bridge · Free</div>
+              <div style="margin-top:6px"><span class="tag g">Kids welcome</span> <span class="tag b">6 km · 12 min</span></div>
+            </div>
+          </div>
+          <div class="avstack" style="margin-top:9px"><span>S</span><span>N</span><span>P</span><span>+4</span></div>
+          <div style="display:flex;gap:7px;margin-top:10px">
+            <button class="btn sm" style="flex:1">I'm in</button>
+            <button class="btn ghost sm" style="flex:1">Invite a sakhi</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:11px">
+            <div style="width:58px;height:58px;flex:none;border-radius:13px;background:linear-gradient(135deg,#FFE0C7,#FFBE95);display:grid;place-items:center;font-size:26px">🍳</div>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:700">Sunday brunch — Olive Bistro</div>
+              <div class="small" style="margin-top:3px">Sun 3 Aug · 11 AM · Durgam Cheruvu · ~₹900 pp</div>
+              <div style="margin-top:6px"><span class="tag">Ladies only</span> <span class="tag y">2 seats left</span></div>
+            </div>
+          </div>
+          <div class="small" style="margin-top:9px;background:#F7F3FA;border-radius:10px;padding:8px 10px">
+            🚗 <b>Cab pool from Bhooja gate</b> — 4 sharing, ~₹120 each. Meghana is driving.</div>
+          <div style="display:flex;gap:7px;margin-top:10px">
+            <button class="btn sm" style="flex:1">Book my seat</button>
+            <button class="btn ghost sm">Split bill 💸</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:11px">
+            <div style="width:58px;height:58px;flex:none;border-radius:13px;background:linear-gradient(135deg,#D8F0D6,#A8DDA4);display:grid;place-items:center;font-size:26px">🏺</div>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:700">Shilparamam craft bazaar</div>
+              <div class="small" style="margin-top:3px">Sat 2 Aug · 10 AM · Madhapur · ₹60 entry</div>
+              <div style="margin-top:6px"><span class="tag g">Kids welcome</span> <span class="tag b">Cab pool</span> <span class="tag">11 going</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:11px">
+            <div style="width:58px;height:58px;flex:none;border-radius:13px;background:linear-gradient(135deg,#FFD9E4,#FFB3CA);display:grid;place-items:center;font-size:26px">🎬</div>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:700">Ladies matinee — AMB Cinemas</div>
+              <div class="small" style="margin-top:3px">Sun 3 Aug · 2:15 PM · Gachibowli · ₹280</div>
+              <div style="margin-top:6px"><span class="tag y">Group of 6 → 15% off</span></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="sec">Day trips — plan ahead</h2>
+        <div class="scroller">
+          <div class="card" style="flex:none;width:168px;padding:0;overflow:hidden">
+            <div style="height:78px;background:linear-gradient(135deg,#C9E8D0,#8FCFA3);display:grid;place-items:center;font-size:30px">⛰️</div>
+            <div style="padding:10px"><div style="font-size:12px;font-weight:700;line-height:1.35">Ananthagiri Hills drive</div>
+            <div class="small" style="margin-top:3px">Sat 9 Aug · ₹1,400 · Tempo traveller</div></div>
+          </div>
+          <div class="card" style="flex:none;width:168px;padding:0;overflow:hidden">
+            <div style="height:78px;background:linear-gradient(135deg,#E8D9C0,#D0B48C);display:grid;place-items:center;font-size:30px">🏰</div>
+            <div style="padding:10px"><div style="font-size:12px;font-weight:700;line-height:1.35">Golconda heritage walk</div>
+            <div class="small" style="margin-top:3px">Sun 10 Aug · ₹350 · Guided</div></div>
+          </div>
+          <div class="card" style="flex:none;width:168px;padding:0;overflow:hidden">
+            <div style="height:78px;background:linear-gradient(135deg,#FFE7B8,#F5C46A);display:grid;place-items:center;font-size:30px">🎢</div>
+            <div style="padding:10px"><div style="font-size:12px;font-weight:700;line-height:1.35">Wonderla — moms &amp; kids</div>
+            <div class="small" style="margin-top:3px">Sat 16 Aug · ₹1,199 · 14 families</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;background:#FFF8EC;border:1px solid #F2E0BE">
+          <div style="font-size:12.5px;font-weight:700">🛡️ Every outing is safer by default</div>
+          <div class="small" style="margin-top:5px;line-height:1.7">Verified residents only · live location shared with the group · "reached home" check-in · one-tap SOS to 3 society contacts.</div>
+        </div>
+
+        <button class="btn" style="margin-top:6px">＋ Propose your own plan</button>
+      </div>
+
+      <!-- === KITTY & EVENTS === -->
+      <div class="pad" id="ev-ev">
+        <div class="scroller" style="margin-top:14px">
+          <div class="pill on">All</div><div class="pill">My kitty</div><div class="pill">Nearby</div>
+          <div class="pill">Workshops</div><div class="pill">Festivals</div><div class="pill">Kids</div>
+        </div>
+
+        <div class="card" style="margin-top:14px;border:1.6px solid #F3D3E0">
+          <div style="display:flex;align-items:center;gap:9px">
+            <div style="font-size:22px">👑</div>
+            <div><div style="font-size:13.5px;font-weight:700">Bhooja Ladies Kitty — Aug round</div>
+            <div class="small">You are the host this month</div></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;text-align:center">
+            <div style="flex:1;background:#FDECF2;border-radius:11px;padding:9px"><b style="font-size:15px;color:#C22C63">₹12,000</b><div class="small">Pot collected</div></div>
+            <div style="flex:1;background:#E7F7EE;border-radius:11px;padding:9px"><b style="font-size:15px;color:#1F8A54">18/24</b><div class="small">Paid</div></div>
+            <div style="flex:1;background:#FEF3E0;border-radius:11px;padding:9px"><b style="font-size:15px;color:#B47611">6</b><div class="small">Pending</div></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn sm" style="flex:1">Send UPI reminder</button>
+            <button class="btn ghost sm" style="flex:1">Draw winner 🎲</button>
+          </div>
+        </div>
+
+        <h2 class="sec">Upcoming near you</h2>
+
+        <div class="card ev">
+          <div class="evdate"><div class="d">04</div><div class="m">AUG</div></div>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:700">Monsoon Tambola Kitty 🌧️</div>
+            <div class="small" style="margin-top:3px">Tower B Clubhouse · 4–7 PM · ₹500</div>
+            <div class="small">Theme: Retro Bollywood · Potluck</div>
+            <div style="margin-top:8px;display:flex;gap:7px"><button class="btn sm" style="flex:1">RSVP</button><button class="btn ghost sm">Split bill</button></div>
+          </div>
+        </div>
+
+        <div class="card ev">
+          <div class="evdate"><div class="d">09</div><div class="m">AUG</div></div>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:700">Saree Draping Masterclass 🥻</div>
+            <div class="small" style="margin-top:3px">Aparna Sarovar, Nallagandla · ₹299</div>
+            <div style="margin-top:7px"><span class="tag b">Workshop</span> <span class="tag g">Earn ₹50 cashback</span></div>
+          </div>
+        </div>
+
+        <div class="card ev">
+          <div class="evdate"><div class="d">15</div><div class="m">AUG</div></div>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:700">Independence Day Society Bazaar 🇮🇳</div>
+            <div class="small" style="margin-top:3px">32 home-business stalls · Free entry</div>
+            <div style="margin-top:7px"><span class="tag">Book a stall ₹800</span></div>
+          </div>
+        </div>
+
+        <div class="card ev">
+          <div class="evdate"><div class="d">22</div><div class="m">AUG</div></div>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:700">Working Moms Coffee Meet ☕</div>
+            <div class="small" style="margin-top:3px">Cafe Niloufer, Kondapur · Dutch pay</div>
+            <div style="margin-top:7px"><span class="tag b">Networking</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- BAZAAR ---------- -->
+    <div class="view" id="v-bazaar">
+      <div class="statusbar"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="apphead" style="border-radius:0 0 22px 22px;padding-bottom:16px">
+        <div style="font-size:19px;font-weight:800">Sakhi Bazaar 🛍️</div>
+        <div class="search" style="margin-top:11px">🔍 <span style="opacity:.85">Tiffin, tailoring, tuition, jewellery…</span></div>
+        <div class="loc">🛵 Delivered inside your gate · usually same day</div>
+      </div>
+      <div class="pad">
+        <div class="scroller" style="margin-top:14px">
+          <div class="pill on">All</div><div class="pill">🍱 Food</div><div class="pill">👗 Fashion</div>
+          <div class="pill">💅 Beauty</div><div class="pill">📖 Tuition</div><div class="pill">🎨 Handmade</div><div class="pill">🧵 Tailoring</div>
+        </div>
+
+        <div class="card" style="margin-top:14px;background:linear-gradient(135deg,#FFF4E6,#FFE9F0)">
+          <div style="font-size:13px;font-weight:700">🏠 42 businesses run by women in your society</div>
+          <div class="small" style="margin-top:4px">Zero commission for the first 6 months. Payments straight to your UPI.</div>
+          <button class="btn" style="margin-top:11px" onclick="go('ai')">Open my shop in 5 min</button>
+        </div>
+
+        <h2 class="sec">Trending in Gachibowli</h2>
+        <div class="grid2">
+          <div class="prod"><div class="im" style="background:linear-gradient(135deg,#FFE3C7,#FFC59B)">🍱</div>
+            <div class="in"><div class="nm2">Daily North-Indian Tiffin</div><div class="pr">₹2,400 <span class="small">/month</span></div>
+            <div class="sl">Kavitha R · Tower D · ⭐ 4.9 (86)</div></div></div>
+          <div class="prod"><div class="im" style="background:linear-gradient(135deg,#E6DBFF,#C9B6F5)">💍</div>
+            <div class="in"><div class="nm2">Handmade Terracotta Jewellery</div><div class="pr">₹450</div>
+            <div class="sl">Meghana P · Tower A · ⭐ 4.8 (41)</div></div></div>
+          <div class="prod"><div class="im" style="background:linear-gradient(135deg,#D6F0E4,#A8E0C6)">📖</div>
+            <div class="in"><div class="nm2">Class 6–10 Maths Tuition</div><div class="pr">₹1,800 <span class="small">/month</span></div>
+            <div class="sl">Lakshmi S · Tower B · ⭐ 5.0 (23)</div></div></div>
+          <div class="prod"><div class="im" style="background:linear-gradient(135deg,#FFD9E4,#FFB3CA)">💅</div>
+            <div class="in"><div class="nm2">At-Home Gel Manicure</div><div class="pr">₹699</div>
+            <div class="sl">Farha K · Tower C · ⭐ 4.7 (58)</div></div></div>
+          <div class="prod"><div class="im" style="background:linear-gradient(135deg,#DCE9FF,#B6CDF7)">🧵</div>
+            <div class="in"><div class="nm2">Blouse Stitching &amp; Alteration</div><div class="pr">₹350</div>
+            <div class="sl">Sushma D · Tower A · ⭐ 4.9 (112)</div></div></div>
+          <div class="prod"><div class="im" style="background:linear-gradient(135deg,#FFF2C7,#FFE08A)">🎂</div>
+            <div class="in"><div class="nm2">Eggless Custom Cakes</div><div class="pr">₹1,200 <span class="small">/kg</span></div>
+            <div class="sl">Divya M · Tower E · ⭐ 4.8 (67)</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- NETWORK ---------- -->
+    <div class="view" id="v-net">
+      <div class="statusbar"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="apphead" style="border-radius:0 0 22px 22px;padding-bottom:16px">
+        <div style="display:flex;align-items:center;gap:11px">
+          <div style="font-size:20px;cursor:pointer" onclick="go('home')">‹</div>
+          <div>
+            <div style="font-size:19px;font-weight:800">Network 🤝</div>
+            <div style="font-size:11.5px;opacity:.9;margin-top:2px">Your gate is the start, not the limit</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pad">
+        <!-- MY LOCATION -->
+        <div class="card" style="margin-top:14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="font-size:20px">📍</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">My Home Bhooja, Gachibowli</div>
+              <div class="small">Tower B · 412 verified sakhis · <span style="color:#1F8A54;font-weight:600">✔ RWA verified</span></div>
+            </div>
+            <div class="small" style="color:var(--pink)">Change</div>
+          </div>
+        </div>
+
+        <!-- REACH LADDER -->
+        <div class="card" style="border:1.6px solid #DCC8F0">
+          <div style="font-size:13px;font-weight:700">How far do you want to reach? 🌐</div>
+          <div class="small" style="margin-top:3px">Your flat number is <b>never</b> shown at any level.</div>
+
+          <div class="reach reach4" style="margin-top:11px">
+            <div class="rc" onclick="ladder(0)" id="rc0"><div style="font-size:16px">🏠</div><div class="rt">My tower</div><div class="rs">96</div></div>
+            <div class="rc" onclick="ladder(1)" id="rc1"><div style="font-size:16px">🏢</div><div class="rt">Community</div><div class="rs">412</div></div>
+            <div class="rc on" onclick="ladder(2)" id="rc2"><div style="font-size:16px">🏘️</div><div class="rt">Neighbours</div><div class="rs">3,180</div></div>
+            <div class="rc" onclick="ladder(3)" id="rc3"><div style="font-size:16px">🏙️</div><div class="rt">City +</div><div class="rs">38.4k</div></div>
+          </div>
+
+          <div class="small" id="reachnote" style="margin-top:11px;background:#F0F6FF;border-radius:10px;padding:9px 11px;line-height:1.7">
+            🏘️ <b>Neighbouring communities.</b> You pick which gated communities near you — by name, not by a circle on a map. 5 selected below.</div>
+        </div>
+
+        <!-- NEIGHBOURING COMMUNITIES -->
+        <div class="card">
+          <div style="font-size:13px;font-weight:700">Communities near you 🏘️</div>
+          <div class="small" style="margin-top:3px">Tick the ones you actually think of as "nearby". Distances are <b>by road</b>, not straight-line.</div>
+
+          <div class="scroller" style="margin-top:10px">
+            <div class="pill" onclick="rad(1)" id="rd1">Within 1 km</div>
+            <div class="pill on" onclick="rad(3)" id="rd3">3 km</div>
+            <div class="pill" onclick="rad(5)" id="rd5">5 km</div>
+            <div class="pill" onclick="rad(99)" id="rd99">All</div>
+          </div>
+
+          <div style="margin-top:10px" id="commlist">
+            <div class="cm" data-km="0.7">
+              <div class="ck on"></div>
+              <div style="flex:1"><b style="font-size:12.5px">Sri Aditya Casa Grande</b><div class="small">Gachibowli · <b>0.7 km</b> · 5 min walk · 280 sakhis</div></div>
+            </div>
+            <div class="cm" data-km="1.4">
+              <div class="ck on"></div>
+              <div style="flex:1"><b style="font-size:12.5px">Aparna Cyber Life</b><div class="small">Nallagandla · <b>1.4 km</b> · 6 min · 610 sakhis</div></div>
+            </div>
+            <div class="cm" data-km="2.1">
+              <div class="ck on"></div>
+              <div style="flex:1"><b style="font-size:12.5px">Ramky One Galaxia</b><div class="small">Nallagandla · <b>2.1 km</b> · 9 min · 540 sakhis</div></div>
+            </div>
+            <div class="cm" data-km="2.8">
+              <div class="ck on"></div>
+              <div style="flex:1"><b style="font-size:12.5px">Vertex Panache</b><div class="small">Kondapur · <b>2.8 km</b> · 12 min · 470 sakhis</div></div>
+            </div>
+            <div class="cm" data-km="3.2">
+              <div class="ck on"></div>
+              <div style="flex:1"><b style="font-size:12.5px">Aparna Sarovar Zenith</b>
+                <div class="small">Nallagandla · <b>3.2 km by road</b> · 13 min · 720 sakhis</div>
+                <div class="small" style="color:#B47611;margin-top:3px">⚠️ Only 900 m straight-line — Durgam Cheruvu lake is in between</div></div>
+            </div>
+            <div class="cm" data-km="3.4">
+              <div class="ck"></div>
+              <div style="flex:1"><b style="font-size:12.5px">Lanco Hills</b>
+                <div class="small">Manikonda · <b>3.4 km</b> · 14 min · 890 sakhis</div>
+                <div class="small" style="color:#B47611;margin-top:3px">⚠️ Across the ORR service road</div></div>
+            </div>
+            <div class="cm" data-km="5.2">
+              <div class="ck"></div>
+              <div style="flex:1"><b style="font-size:12.5px">My Home Jewel</b><div class="small">Madinaguda · <b>5.2 km</b> · 22 min · 1,100 sakhis</div></div>
+            </div>
+          </div>
+
+          <div class="small" style="margin-top:10px;background:#FFF8EC;border-radius:10px;padding:9px 11px;line-height:1.7">
+            💡 <b>Why names, not a radius slider?</b> A 1 km circle in Gachibowli crosses a lake, a highway and the ORR. Aparna Sarovar is 900 m away and 13 minutes by car. You know these places — the app shouldn't guess for you.</div>
+
+          <div style="display:flex;align-items:center;gap:8px;margin-top:11px">
+            <div class="small" style="flex:1"><b>5 communities</b> · 3,180 sakhis reachable</div>
+            <button class="btn sm">Save</button>
+          </div>
+        </div>
+
+        <!-- PER-FEATURE SCOPE -->
+        <div class="card">
+          <div style="font-size:13px;font-weight:700">Reach per feature 🎚️</div>
+          <div class="small" style="margin-top:3px">One distance for the whole app would be wrong. A cylinder must be walkable; a mentor doesn't.</div>
+          <div style="margin-top:9px">
+            <div class="pt">🆘 <span>Urgent help</span><b style="color:#C22C63">My community</b></div>
+            <div class="pt">🛍️ <span>Bazaar &amp; food</span><b style="color:#C22C63">Up to 3 km</b></div>
+            <div class="pt">🧵 <span>Tailor &amp; services</span><b style="color:#C22C63">Up to 5 km</b></div>
+            <div class="pt">🎉 <span>Kitty &amp; events</span><b style="color:#C22C63">My community</b></div>
+            <div class="pt">🌤️ <span>Weekend outings</span><b style="color:#C22C63">Up to 10 km</b></div>
+            <div class="pt">🤝 <span>Network &amp; mentors</span><b style="color:#C22C63">All India</b></div>
+            <div class="pt">🏆 <span>Leaderboard</span><b style="color:#C22C63">Hyderabad</b></div>
+          </div>
+        </div>
+
+        <!-- PRIVACY SWITCHES -->
+        <div class="card">
+          <div style="font-size:13px;font-weight:700">Privacy 🔒</div>
+          <div style="margin-top:6px">
+            <div class="sw"><div style="flex:1">Show my business publicly</div><div class="tg on"><i></i></div></div>
+            <div class="sw"><div style="flex:1">Let mentors reach out to me</div><div class="tg on"><i></i></div></div>
+            <div class="sw"><div style="flex:1">Show my community name</div><div class="tg on"><i></i></div></div>
+            <div class="sw"><div style="flex:1">Show my tower number</div><div class="tg"><i></i></div></div>
+            <div class="sw" style="border:0"><div style="flex:1">Anyone can message without approval</div><div class="tg"><i></i></div></div>
+          </div>
+          <div class="small" style="margin-top:9px">You appear as <b>"Priya S. · Home Baker · My Home Bhooja, Gachibowli"</b></div>
+        </div>
+
+        <div class="scroller">
+          <div class="pill on">For you</div><div class="pill">Circles</div><div class="pill">Mentors</div>
+          <div class="pill">Collab</div><div class="pill">Meetups</div>
+        </div>
+
+        <!-- CIRCLES -->
+        <h2 class="sec">Circles you'd fit <span class="small">· max 8 women each</span></h2>
+        <div class="card">
+          <div style="display:flex;gap:11px;align-items:center">
+            <div class="aiic" style="background:#FDECF2;font-size:20px">🧁</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Home Bakers of Hyderabad</div>
+              <div class="small">6/8 women · meets on video, 2nd Sunday</div>
+            </div>
+          </div>
+          <div class="small" style="margin-top:8px">Bulk-buying packaging together, sharing FSSAI paperwork, splitting a stall at Numaish.</div>
+          <div style="display:flex;align-items:center;gap:9px;margin-top:9px">
+            <div class="avstack"><span>D</span><span>S</span><span>K</span><span>+3</span></div>
+            <button class="btn sm" style="margin-left:auto">Request to join</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:11px;align-items:center">
+            <div class="aiic" style="background:#EAF0FE;font-size:20px">🚀</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">First ₹1 Lakh Club</div>
+              <div class="small">8/8 · waitlist · women crossing their first ₹1L</div>
+            </div>
+          </div>
+          <div style="margin-top:8px"><span class="tag y">Waitlist · 12 ahead</span></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:11px;align-items:center">
+            <div class="aiic" style="background:#E7F7EE;font-size:20px">👩‍💻</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Back-to-Work Moms</div>
+              <div class="small">5/8 · returning after a career break</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MENTORS -->
+        <h2 class="sec">Mentors — free 20-min calls</h2>
+        <div class="card">
+          <div style="display:flex;gap:11px">
+            <div class="pav" style="width:48px;height:48px;font-size:15px;background:linear-gradient(135deg,#7B3FA0,#E0407B)">AK</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Anjali Kulkarni <span class="tag b">💎 Diamond</span></div>
+              <div class="small" style="margin-top:2px">Kondapur · Home bakery → ₹2.1L/month, 4 staff</div>
+              <div style="margin-top:6px"><span class="tag g">Pricing</span> <span class="tag g">FSSAI</span> <span class="tag g">Hiring</span></div>
+            </div>
+          </div>
+          <div class="small" style="margin-top:9px;background:#F7F3FA;border-radius:10px;padding:8px 10px">
+            "I was where you are in 2021. Ask me anything — especially the boring legal parts."</div>
+          <div style="display:flex;gap:7px;margin-top:10px">
+            <button class="btn sm" style="flex:1">Book Thu 4 PM</button>
+            <button class="btn ghost sm" style="flex:1">See 3 slots</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:11px">
+            <div class="pav" style="width:48px;height:48px;font-size:15px;background:linear-gradient(135deg,#F5A623,#E0407B)">SK</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">Sunitha Kolli</div>
+              <div class="small" style="margin-top:2px">Manikonda · Boutique, 3 cities · ex-TCS</div>
+              <div style="margin-top:6px"><span class="tag g">Instagram</span> <span class="tag g">Scaling</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,#FFF4E6,#FFE9F0)">
+          <div style="font-size:12.5px;font-weight:700">Gold &amp; Diamond Sakhis can mentor 💛</div>
+          <div class="small" style="margin-top:4px">You're Gold. Offer 2 slots a month, earn <b>+40 pts</b> each — and it counts toward Sakhi of the Week.</div>
+          <button class="btn sm" style="margin-top:9px">Become a mentor</button>
+        </div>
+
+        <!-- SUGGESTED PEOPLE -->
+        <h2 class="sec">Sakhis you should know</h2>
+        <div class="card" style="padding:6px 14px">
+          <div class="helper"><div class="pav">MP</div>
+            <div style="flex:1"><b style="font-size:12.5px">Meghana P.</b><div class="small">Terracotta jewellery · Gachibowli<br><span style="color:#C22C63">↳ You both sell at society bazaars</span></div></div>
+            <button class="btn ghost sm">Connect</button></div>
+          <div class="helper"><div class="pav">DM</div>
+            <div style="flex:1"><b style="font-size:12.5px">Divya M.</b><div class="small">Eggless cakes · Tower E<br><span style="color:#C22C63">↳ Same category — could refer overflow orders</span></div></div>
+            <button class="btn ghost sm">Connect</button></div>
+          <div class="helper"><div class="pav">RB</div>
+            <div style="flex:1"><b style="font-size:12.5px">Rukmini B.</b><div class="small">Packaging supplier · Balanagar<br><span style="color:#C22C63">↳ 6 bakers near you buy from her</span></div></div>
+            <button class="btn ghost sm">Connect</button></div>
+        </div>
+
+        <!-- COLLAB BOARD -->
+        <h2 class="sec">Collab board <a href="#" onclick="return false;">Post</a></h2>
+        <div class="card">
+          <span class="tag b">Bulk buy</span>
+          <div style="font-size:12.5px;font-weight:700;margin-top:7px">Splitting a 500-box packaging order — 3 more needed</div>
+          <div class="small" style="margin-top:4px">₹14/box instead of ₹23 if we hit 500. Kavitha R. · closes Sunday</div>
+          <button class="btn ghost sm" style="margin-top:9px;width:100%">Count me in</button>
+        </div>
+        <div class="card">
+          <span class="tag">Co-host</span>
+          <div style="font-size:12.5px;font-weight:700;margin-top:7px">Need a partner for a Numaish stall — ₹18k, split 50/50</div>
+          <div class="small" style="margin-top:4px">Food or handmade preferred. Sunitha K. · Manikonda</div>
+        </div>
+        <div class="card">
+          <span class="tag g">Referral</span>
+          <div style="font-size:12.5px;font-weight:700;margin-top:7px">I'm booked out for Diwali — passing on cake orders</div>
+          <div class="small" style="margin-top:4px">Eggless only, Gachibowli–Kondapur. Divya M.</div>
+        </div>
+
+        <!-- MEETUPS -->
+        <h2 class="sec">City meetups</h2>
+        <div class="card ev">
+          <div class="evdate"><div class="d">17</div><div class="m">AUG</div></div>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:700">Hyderabad Women Founders Meet</div>
+            <div class="small" style="margin-top:3px">T-Hub, Raidurg · 10 AM–1 PM · ₹200</div>
+            <div style="margin-top:7px"><span class="tag b">86 going</span> <span class="tag g">Cab pool from 9 societies</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="background:#FFF8EC;border:1px solid #F2E0BE">
+          <div style="font-size:12.5px;font-weight:700">🛡️ Open network, still safe</div>
+          <div class="small" style="margin-top:5px;line-height:1.75">Women only, all verified · you approve every connect request · flat number and phone never exposed · chat stays in-app until you choose otherwise · one-tap block and report · Sakhi Score visible, so you can see who is actually trusted before you reply.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- HELP: SERVICES + SOS ---------- -->
+    <div class="view" id="v-help">
+      <div class="statusbar"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="apphead" style="border-radius:0 0 22px 22px;padding-bottom:16px">
+        <div style="font-size:19px;font-weight:800">Society Help 🤲</div>
+        <div style="font-size:11.5px;opacity:.9;margin-top:4px">The tailor aunty, the maid, the spare cylinder — all within your gate</div>
+        <div class="seg">
+          <div class="sg on" id="sg2-sv" onclick="tab2('sv')">Services near me</div>
+          <div class="sg" id="sg2-sos" onclick="tab2('sos')">Urgent help 🆘</div>
+        </div>
+      </div>
+
+      <!-- ===== SERVICES ===== -->
+      <div class="pad" id="hp-sv">
+        <div class="card" style="margin-top:14px;padding:11px 13px">
+          <div style="display:flex;gap:8px;align-items:center;background:#F5F0F8;border-radius:11px;padding:9px 12px;font-size:12px;color:#9A93A6">
+            🔍 <span>Tailor, maid, cook, iron, tuition…</span></div>
+        </div>
+
+        <div class="scroller">
+          <div class="pill on">🧵 Tailor</div><div class="pill">🧹 House help</div><div class="pill">👩‍🍳 Cook</div>
+          <div class="pill">👔 Ironing</div><div class="pill">💇‍♀️ Beautician</div><div class="pill">📖 Tuition</div>
+          <div class="pill">🚗 Driver</div><div class="pill">🔧 Plumber</div><div class="pill">👶 Nanny</div>
+        </div>
+
+        <h2 class="sec">Tailors near you <span class="small">· 9 within 2 km</span></h2>
+
+        <div class="card">
+          <div style="display:flex;gap:11px">
+            <div style="width:52px;height:52px;flex:none;border-radius:50%;background:linear-gradient(135deg,#E0407B,#9B3FA8);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:700">LA</div>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:700">Lakshmi Aunty — Tailoring</div>
+              <div class="small" style="margin-top:2px">Tower C, shop near gate 2 · <b>120 m</b></div>
+              <div style="margin-top:6px"><span class="tag g">✔ Verified by 23 neighbours</span></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:11px;text-align:center">
+            <div style="flex:1;background:#FDF6F9;border-radius:10px;padding:7px"><b style="font-size:12px">⭐ 4.9</b><div class="small">112 jobs</div></div>
+            <div style="flex:1;background:#FDF6F9;border-radius:10px;padding:7px"><b style="font-size:12px">₹350</b><div class="small">Blouse</div></div>
+            <div style="flex:1;background:#FDF6F9;border-radius:10px;padding:7px"><b style="font-size:12px">2 days</b><div class="small">Turnaround</div></div>
+          </div>
+          <div class="small" style="margin-top:9px;background:#F7F3FA;border-radius:10px;padding:8px 10px">
+            💬 "Fall &amp; pico same day. Did my daughter's lehenga alteration in 4 hours before a function." — Sneha, Tower A</div>
+          <div style="display:flex;gap:7px;margin-top:10px">
+            <button class="btn sm" style="flex:1">Book a fitting</button>
+            <button class="btn ghost sm" style="flex:1">📞 Call</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:11px">
+            <div style="width:52px;height:52px;flex:none;border-radius:50%;background:linear-gradient(135deg,#F5A623,#E0407B);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:700">SD</div>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:700">Sushma Devi — Blouse &amp; alterations</div>
+              <div class="small" style="margin-top:2px">Tower A, flat 302 · <b>250 m</b> · ⭐ 4.9 (112)</div>
+              <div style="margin-top:6px"><span class="tag g">✔ Verified</span> <span class="tag b">Home pickup</span> <span class="tag y">Free today</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:11px">
+            <div style="width:52px;height:52px;flex:none;border-radius:50%;background:linear-gradient(135deg,#7B3FA0,#4A90D9);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:700">RB</div>
+            <div style="flex:1">
+              <div style="font-size:13.5px;font-weight:700">Rajitha Boutique — Designer wear</div>
+              <div class="small" style="margin-top:2px">Kondapur main road · <b>1.4 km</b> · ⭐ 4.7 (68)</div>
+              <div style="margin-top:6px"><span class="tag">Lehenga ₹2,500+</span> <span class="tag b">Video measurement</span></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="sec">Also available in your society</h2>
+        <div class="card" style="padding:6px 14px">
+          <div class="helper"><div class="dotg"></div><div style="flex:1"><b style="font-size:12.5px">Kamala — House help</b><div class="small">2 hrs morning slot free · Tower B · ⭐ 4.8</div></div><button class="btn ghost sm">Ask</button></div>
+          <div class="helper"><div class="dotg"></div><div style="flex:1"><b style="font-size:12.5px">Radha — Cook (South Indian)</b><div class="small">Evening slot free · ₹4,500/mo · ⭐ 4.9</div></div><button class="btn ghost sm">Ask</button></div>
+          <div class="helper"><div class="dotg" style="background:#E0A22B"></div><div style="flex:1"><b style="font-size:12.5px">Ravi — Ironing (doorstep)</b><div class="small">₹10/piece · picks up 7 PM daily</div></div><button class="btn ghost sm">Ask</button></div>
+          <div class="helper"><div class="dotg"></div><div style="flex:1"><b style="font-size:12.5px">Farha — Beautician at home</b><div class="small">Tower C · Threading ₹80 · ⭐ 4.7</div></div><button class="btn ghost sm">Ask</button></div>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,#FFF4E6,#FFE9F0);margin-top:12px">
+          <div style="font-size:13px;font-weight:700">Can't find who you need? 📢</div>
+          <div class="small" style="margin-top:4px">Post it — 412 sakhis in your society will see it. Most needs get an answer in under 20 minutes.</div>
+          <div class="small" style="margin-top:9px;background:#fff;border-radius:10px;padding:9px 11px;font-style:italic">
+            "Need a tailor for fall &amp; pico on 4 sarees, urgent — function on Sunday 🙏"</div>
+          <div style="display:flex;gap:7px;margin-top:10px">
+            <button class="btn sm" style="flex:1">Post my need</button>
+            <button class="btn ghost sm" style="flex:1">List my service</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== URGENT HELP / SOS ===== -->
+      <div class="pad" id="hp-sos" style="display:none">
+        <div class="sosbar" style="margin-top:14px">
+          <div style="font-size:20px">🆘</div>
+          <div style="flex:1">
+            <div style="font-size:12.5px;font-weight:700">Ask your society for help — right now</div>
+            <div style="font-size:10.5px;opacity:.92;margin-top:1px">Goes to every verified flat within 500 m</div>
+          </div>
+        </div>
+
+        <div class="sosgrid">
+          <div class="sq"><div class="ic">🔥</div><div class="t">Gas<br>cylinder</div></div>
+          <div class="sq"><div class="ic">💊</div><div class="t">Medicine</div></div>
+          <div class="sq"><div class="ic">🚗</div><div class="t">Ride to<br>hospital</div></div>
+          <div class="sq"><div class="ic">🥛</div><div class="t">Milk /<br>essentials</div></div>
+          <div class="sq"><div class="ic">🔌</div><div class="t">Inverter /<br>power</div></div>
+          <div class="sq"><div class="ic">👶</div><div class="t">Watch my<br>child</div></div>
+          <div class="sq"><div class="ic">🩸</div><div class="t">Blood<br>donor</div></div>
+          <div class="sq"><div class="ic">🐕</div><div class="t">Pet<br>help</div></div>
+          <div class="sq"><div class="ic">＋</div><div class="t">Something<br>else</div></div>
+        </div>
+
+        <h2 class="sec">🔥 Gas cylinder — live in your society</h2>
+        <div class="card" style="border:1.6px solid #F5C2CE">
+          <div style="display:flex;gap:9px;text-align:center">
+            <div style="flex:1;background:#E7F7EE;border-radius:11px;padding:10px"><b style="font-size:16px;color:#1F8A54">6</b><div class="small">Spare filled cylinders nearby</div></div>
+            <div style="flex:1;background:#FEF3E0;border-radius:11px;padding:10px"><b style="font-size:16px;color:#B47611">14 min</b><div class="small">Avg response time</div></div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="helper"><div class="dotg"></div><div style="flex:1"><b style="font-size:12.5px">Meghana P · Tower A, 1104</b><div class="small">1 spare filled · <b>80 m</b> · lends till your refill arrives</div></div><button class="btn sm">Ask</button></div>
+            <div class="helper"><div class="dotg"></div><div style="flex:1"><b style="font-size:12.5px">Kavitha R · Tower D, 506</b><div class="small">1 spare filled · <b>140 m</b> · returns expected in 48 hrs</div></div><button class="btn sm">Ask</button></div>
+            <div class="helper"><div class="dotg" style="background:#E0A22B"></div><div style="flex:1"><b style="font-size:12.5px">Sri Sai Gas Agency · Gachibowli</b><div class="small">Emergency delivery ₹120 extra · open till 9 PM</div></div><button class="btn ghost sm">Call</button></div>
+          </div>
+          <div class="small" style="margin-top:11px;background:#F7F3FA;border-radius:10px;padding:9px 11px">
+            🔁 <b>Borrow &amp; return, logged.</b> The app records who lent what and when it's due back — so nobody has to awkwardly ask twice.</div>
+          <button class="btn" style="margin-top:10px">🔥 I need a cylinder now</button>
+        </div>
+
+        <div class="card">
+          <div style="font-size:12.5px;font-weight:700">🙋‍♀️ Mark what you can spare</div>
+          <div class="small" style="margin-top:4px">Neighbours only see it when someone is actually in trouble. Your flat number stays hidden until you accept.</div>
+          <div class="scroller" style="margin-top:10px">
+            <div class="pill on">🔥 Spare cylinder</div><div class="pill on">🚗 Car + I drive</div>
+            <div class="pill">🔌 Inverter</div><div class="pill">💊 First aid</div><div class="pill">🩸 O+ blood</div>
+          </div>
+        </div>
+
+        <h2 class="sec">Open requests right now</h2>
+
+        <div class="card" style="border-left:4px solid #E0407B">
+          <span class="tag" style="background:#FDECF2">🔴 LIVE · 6 min ago</span>
+          <div style="font-size:13px;font-weight:700;margin-top:8px">🔥 Nikita, Tower D 704 — gas cylinder</div>
+          <div class="small" style="margin-top:4px">"Cylinder khatam mid-cooking, guests at 8. Will return tomorrow + refill cost."</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:9px">
+            <div class="avstack"><span>M</span><span>K</span></div>
+            <div class="small" style="flex:1">2 sakhis responding</div>
+          </div>
+          <button class="btn sm" style="margin-top:9px;width:100%">I can help</button>
+        </div>
+
+        <div class="card" style="border-left:4px solid #F5A623">
+          <span class="tag y">🟡 22 min ago</span>
+          <div style="font-size:13px;font-weight:700;margin-top:8px">💊 Anjali, Tower B 301 — paracetamol for a 4-yr-old</div>
+          <div class="small" style="margin-top:4px">"Chemist closed, baby has 101° fever. Syrup, any brand."</div>
+          <div class="small" style="margin-top:8px;color:#1F8A54;font-weight:600">✅ Resolved by Sneha (Tower A) in 9 min</div>
+        </div>
+
+        <div class="card" style="border-left:4px solid #F5A623">
+          <span class="tag y">🟡 1 hr ago</span>
+          <div style="font-size:13px;font-weight:700;margin-top:8px">🚗 Rekha, Tower C 902 — ride to Continental Hospital</div>
+          <div class="small" style="margin-top:4px">"Mother-in-law fell, need a car for 30 min. Will pay fuel."</div>
+          <div class="small" style="margin-top:8px;color:#1F8A54;font-weight:600">✅ Resolved by Divya (Tower E) in 6 min</div>
+        </div>
+
+        <div class="card" style="background:#FFF8EC;border:1px solid #F2E0BE">
+          <div style="font-size:12.5px;font-weight:700">🛡️ How we keep this from being abused</div>
+          <div class="small" style="margin-top:5px;line-height:1.75">Verified residents only · max 3 urgent posts per week · helpers rated after each request · repeat non-returners lose access · medical emergencies also show the society ambulance and guard-room number.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- AI STUDIO ---------- -->
+    <div class="view" id="v-ai">
+      <div class="statusbar"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="apphead" style="border-radius:0 0 22px 22px;padding-bottom:16px">
+        <div style="font-size:19px;font-weight:800">AI Studio 🤖</div>
+        <div style="font-size:11.5px;opacity:.9;margin-top:4px">Your free marketing team. Speaks Hindi, Telugu &amp; English.</div>
+      </div>
+      <div class="pad">
+        <div class="card" style="margin-top:14px">
+          <div class="aitool"><div class="aiic" style="background:#FDECF2">🎨</div>
+            <div><div style="font-size:13px;font-weight:700">Poster Maker</div><div class="small">Photo of your product → festival-ready poster</div></div></div>
+        </div>
+        <div class="card">
+          <div class="aitool"><div class="aiic" style="background:#EAF0FE">✍️</div>
+            <div><div style="font-size:13px;font-weight:700">Caption &amp; WhatsApp Writer</div><div class="small">Status, broadcast &amp; Insta copy that sells</div></div></div>
+        </div>
+        <div class="card">
+          <div class="aitool"><div class="aiic" style="background:#E7F7EE">💰</div>
+            <div><div style="font-size:13px;font-weight:700">Price &amp; Profit Helper</div><div class="small">Tells you what to charge and what you actually keep</div></div></div>
+        </div>
+        <div class="card">
+          <div class="aitool"><div class="aiic" style="background:#FEF3E0">📦</div>
+            <div><div style="font-size:13px;font-weight:700">Order &amp; Udhaar Book</div><div class="small">Voice-log orders, auto UPI reminders</div></div></div>
+        </div>
+
+        <h2 class="sec">Ask Sakhi AI</h2>
+        <div class="chatbox">
+          <div class="bub u">मुझे अपने ragi laddu का Instagram post banana hai 🙏</div>
+          <div class="bub a"><b>Ho gaya! Yeh raha 👇</b><br><br>
+            🍡 <b>Ghar ke ragi laddu — bina sugar ke, poora pyaar ke saath</b><br>
+            Bachchon ke tiffin ke liye perfect. Aaj bana, aaj deliver — Bhooja gate ke andar free! 💛<br><br>
+            <span class="small">#HyderabadHomeChef #GachibowliMoms #SugarFree</span><br><br>
+            Poster bhi bana diya — 3 designs dekhein? 🎨</div>
+          <div class="bub a" style="background:#FFF4E6">💡 <b>Tip:</b> 6–8 PM par post karein. Aapke society mein tab 3× zyada log online hote hain.</div>
+          <div class="inputbar">🎤 <span>Type or speak in your language…</span><span style="margin-left:auto;color:#E0407B;font-weight:700">➤</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- PROFILE ---------- -->
+    <div class="view" id="v-me">
+      <div class="statusbar"><span>9:41</span><span>📶 🔋 100%</span></div>
+      <div class="phead">
+        <div class="pav-lg">PS</div>
+        <div style="font-size:17px;font-weight:800">Priya Sharma</div>
+        <div style="font-size:11.5px;opacity:.9;margin-top:3px">Home Baker · My Home Bhooja, Gachibowli</div>
+        <div style="margin-top:8px"><span class="tag" style="background:rgba(255,255,255,.25);color:#fff">🥇 Gold Sakhi · 1,840 pts</span></div>
+        <div class="seg" style="margin-top:14px">
+          <div class="sg on" id="sg3-sc" onclick="tab3('sc')">My Sakhi Score</div>
+          <div class="sg" id="sg3-lb" onclick="tab3('lb')">Leaderboard 🏆</div>
+        </div>
+      </div>
+
+      <!-- ===== LEADERBOARD ===== -->
+      <div class="pad" id="me-lb" style="display:none;padding-top:16px">
+        <div class="win">
+          <div style="position:absolute;right:-20px;top:-20px;width:100px;height:100px;background:rgba(255,255,255,.16);border-radius:50%"></div>
+          <div style="font-size:11px;opacity:.92;font-weight:600">🏆 SAKHI OF THE WEEK · HYDERABAD</div>
+          <div style="display:flex;align-items:center;gap:11px;margin-top:11px">
+            <div style="width:48px;height:48px;border-radius:50%;background:#fff;color:#E0407B;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none">MR</div>
+            <div>
+              <div style="font-size:15px;font-weight:800">Meghana Reddy</div>
+              <div style="font-size:11px;opacity:.92">Aparna Sarovar, Nallagandla · 412 pts this week</div>
+            </div>
+          </div>
+          <div style="font-size:11.5px;opacity:.95;margin-top:10px;line-height:1.6">
+            Lent her spare cylinder 3 times, drove a neighbour to hospital at 2 AM, and hosted the Tower-A newcomers' tea. 💛</div>
+          <div style="display:flex;gap:7px;margin-top:11px">
+            <span class="tag" style="background:rgba(255,255,255,.28);color:#fff">₹5,000 cash</span>
+            <span class="tag" style="background:rgba(255,255,255,.28);color:#fff">Featured city-wide</span>
+            <span class="tag" style="background:rgba(255,255,255,.28);color:#fff">💎 Badge</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;text-align:center;background:linear-gradient(135deg,#FFF4E6,#FFE9F0)">
+          <div style="font-size:12.5px;font-weight:700">Next winner announced Monday, 8 PM 🎉</div>
+          <div class="small" style="margin-top:3px">One woman in every city, every week. You are <b>#4 in Hyderabad</b> right now.</div>
+        </div>
+
+        <div class="scroller" style="margin-top:12px">
+          <div class="pill on">🏙️ Hyderabad</div><div class="pill">🏢 My society</div><div class="pill">🌏 All India</div>
+        </div>
+
+        <h2 class="sec">This week · Hyderabad <span class="small">· 4 days left</span></h2>
+        <div class="card" style="padding:6px 14px">
+          <div class="lbrow"><div class="rank">🥇</div>
+            <div class="pav" style="background:linear-gradient(135deg,#F5A623,#E0407B)">MR</div>
+            <div style="flex:1"><b style="font-size:12.5px">Meghana Reddy</b><div class="small">Nallagandla · 9 helps · 2 events</div></div>
+            <b style="font-size:13px;color:#C22C63">412</b></div>
+          <div class="lbrow"><div class="rank">🥈</div>
+            <div class="pav">SK</div>
+            <div style="flex:1"><b style="font-size:12.5px">Sunitha Kolli</b><div class="small">Manikonda · 7 helps · 31 orders</div></div>
+            <b style="font-size:13px;color:#C22C63">388</b></div>
+          <div class="lbrow"><div class="rank">🥉</div>
+            <div class="pav">FK</div>
+            <div style="flex:1"><b style="font-size:12.5px">Farha Khan</b><div class="small">Kondapur · 6 helps · 4 newcomers welcomed</div></div>
+            <b style="font-size:13px;color:#C22C63">361</b></div>
+          <div class="lbrow me"><div class="rank" style="color:#C22C63">4</div>
+            <div class="pav">PS</div>
+            <div style="flex:1"><b style="font-size:12.5px">You — Priya Sharma</b><div class="small">Gachibowli · 5 helps · 18 orders</div></div>
+            <b style="font-size:13px;color:#C22C63">347</b></div>
+          <div class="lbrow"><div class="rank">5</div>
+            <div class="pav">AK</div>
+            <div style="flex:1"><b style="font-size:12.5px">Anjali Kulkarni</b><div class="small">Kondapur · 2 workshops taught</div></div>
+            <b style="font-size:13px;color:#C22C63">330</b></div>
+          <div class="lbrow"><div class="rank">6</div>
+            <div class="pav">RN</div>
+            <div style="flex:1"><b style="font-size:12.5px">Reshma Nair</b><div class="small">Gachibowli · 4 helps · 22 orders</div></div>
+            <b style="font-size:13px;color:#C22C63">318</b></div>
+        </div>
+        <div class="small" style="text-align:center;margin-top:8px">🔥 <b>65 more points</b> to reach #1 — that's 2 urgent helps</div>
+
+        <h2 class="sec">🌱 Rising Sakhi <span class="small">· separate prize</span></h2>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:11px">
+            <div class="pav" style="background:linear-gradient(135deg,#34B673,#1F8A54)">NV</div>
+            <div style="flex:1"><b style="font-size:12.5px">Nikita Verma</b><div class="small">Joined 11 days ago · 96 pts · ₹1,000 prize</div></div>
+          </div>
+          <div class="small" style="margin-top:8px">A second weekly prize just for women in their first month — so newcomers have something they can actually win.</div>
+        </div>
+
+        <div class="card" style="background:#FFF8EC;border:1px solid #F2E0BE">
+          <div style="font-size:12.5px;font-weight:700">📜 How the winner is picked</div>
+          <div class="small" style="margin-top:6px;line-height:1.8">
+            • <b>80%</b> weekly Sakhi Score · <b>20%</b> peer nominations from neighbours<br>
+            • Every top-10 entry is <b>human-reviewed</b> before payout<br>
+            • Points only count when the <b>person you helped confirms it</b><br>
+            • A winner can't win again for <b>8 weeks</b> — so it rotates<br>
+            • Paid to her UPI within 48 hours. No purchase, no entry fee, ever.</div>
+        </div>
+      </div>
+
+      <!-- ===== MY SCORE ===== -->
+      <div id="me-sc">
+      <div class="stats">
+        <div class="st"><b>412</b><span>Connections</span></div>
+        <div class="st"><b>27</b><span>Events</span></div>
+        <div class="st"><b>4.9★</b><span>Seller rating</span></div>
+      </div>
+      <div class="pad">
+        <div class="card" style="margin-top:14px;text-align:center">
+          <div class="ring"><i>
+            <div><div style="font-size:22px;font-weight:800;color:#C22C63">1,840</div>
+            <div class="small" style="font-size:9px">SAKHI SCORE</div></div></i></div>
+          <div style="font-size:13.5px;font-weight:700;margin-top:10px">🥇 Gold Sakhi</div>
+          <div class="small" style="margin-top:2px">160 pts to 💎 Diamond · <b>#4 in Hyderabad</b> · #1 in your society</div>
+          <div class="tier">
+            <div class="tr">🌱 New</div><div class="tr">🥉 Bronze</div><div class="tr">🥈 Silver</div>
+            <div class="tr on">🥇 Gold</div><div class="tr">💎 Diamond</div>
+          </div>
+          <div class="small" style="margin-top:10px;background:#FFF8EC;border-radius:10px;padding:8px 10px;text-align:left">
+            🔥 <b>12-week streak.</b> Score is a rolling 90-day window — stay active to keep it.</div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:700">This week you earned <span style="color:#1F8A54">+347</span></div>
+          <div style="margin-top:8px">
+            <div class="pt">🆘 <span>Helped 5 urgent requests</span><b>+250</b></div>
+            <div class="pt">🛍️ <span>18 orders rated 4★+</span><b>+54</b></div>
+            <div class="pt">🎉 <span>Hosted the Tower-B kitty</span><b>+40</b></div>
+            <div class="pt">👋 <span>Welcomed 1 new neighbour</span><b>+30</b></div>
+            <div class="pt">🧵 <span>Verified Lakshmi Aunty's service</span><b>+10</b></div>
+            <div class="pt" style="color:#C0392B">⚠️ <span>1 event no-show</span><b style="color:#C0392B">−37</b></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:700">Earn more this week 🎯</div>
+          <div style="margin-top:8px">
+            <div class="pt">🆘 <span>Answer an urgent request</span><b>+50</b></div>
+            <div class="pt">💬 <span>Refer a neighbour who verifies</span><b>+40</b></div>
+            <div class="pt">👋 <span>Welcome a newcomer who stays 7 days</span><b>+30</b></div>
+            <div class="pt">📚 <span>Finish a course</span><b>+25</b></div>
+          </div>
+          <button class="btn" style="margin-top:11px" onclick="tab3('lb')">See the Hyderabad leaderboard 🏆</button>
+        </div>
+
+        <div class="earn">
+          <div style="font-size:11.5px;opacity:.9">Earned on Sakhi this month</div>
+          <div style="font-size:27px;font-weight:800;margin-top:2px">₹18,450</div>
+          <div style="font-size:11px;opacity:.9;margin-top:3px">↑ 34% vs July · 62 orders · 0% commission</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn sm" style="flex:1;background:#fff;color:#1F8A54">Withdraw to UPI</button>
+            <button class="btn sm ghost" style="flex:1;background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">See report</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div style="font-size:13px;font-weight:700">🎁 Rewards wallet</div>
+          <div style="display:flex;gap:9px;margin-top:11px">
+            <div style="flex:1;background:#FDECF2;border-radius:11px;padding:10px;text-align:center"><b style="color:#C22C63">2,340</b><div class="small">Sakhi coins</div></div>
+            <div style="flex:1;background:#FEF3E0;border-radius:11px;padding:10px;text-align:center"><b style="color:#B47611">7</b><div class="small">Offers unlocked</div></div>
+          </div>
+          <div class="small" style="margin-top:9px">Nearest: 20% off at Lakmé Salon, Kondapur — 160 coins away</div>
+        </div>
+
+        <div class="menu">
+          <div class="mi">🏪 <span>My shop &amp; catalogue</span><span class="ar">›</span></div>
+          <div class="mi">📚 <span>My courses <span class="tag g" style="margin-left:4px">2 in progress</span></span><span class="ar">›</span></div>
+          <div class="mi">👭 <span>My groups &amp; kitties</span><span class="ar">›</span></div>
+          <div class="mi" onclick="go('net')">🤝 <span>Network &amp; reach <span class="tag b" style="margin-left:4px">Open · City</span></span><span class="ar">›</span></div>
+          <div class="mi">🛡️ <span>Safety &amp; verification <span class="tag g" style="margin-left:4px">Verified</span></span><span class="ar">›</span></div>
+          <div class="mi">🌐 <span>Language — English / हिंदी / తెలుగు</span><span class="ar">›</span></div>
+          <div class="mi">💬 <span>Invite a neighbour · earn ₹100</span><span class="ar">›</span></div>
+        </div>
+      </div>
+      </div><!-- /me-sc -->
+    </div>
+
+    <div class="fab" onclick="go('ai')">＋</div>
+
+    <div class="nav">
+      <div class="nv on" id="n-home" onclick="go('home')"><span class="ic">🏠</span><span class="lb">Home</span></div>
+      <div class="nv" id="n-events" onclick="go('events')"><span class="ic">🎉</span><span class="lb">Events</span></div>
+      <div class="nv" id="n-bazaar" onclick="go('bazaar')"><span class="ic">🛍️</span><span class="lb">Bazaar</span></div>
+      <div class="nv" id="n-help" onclick="go('help')"><span class="ic">🤲</span><span class="lb">Help</span></div>
+      <div class="nv" id="n-ai" onclick="go('ai')"><span class="ic">🤖</span><span class="lb">AI</span></div>
+      <div class="nv" id="n-me" onclick="go('me')"><span class="ic">👤</span><span class="lb">Me</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NOTES ============ -->
+<div class="notes">
+  <div class="note">
+    <h4>👈 Signup flow — 12 steps</h4>
+    <p>Left phone. Use <span class="kb">Back</span> / <span class="kb">Next</span> under it. Phone → OTP → name → address → apartment → flat → <b>face check</b> → <b>ID</b> → circle → provisional access → hold state.</p>
+    <p style="margin-top:8px"><b>Under 2 minutes.</b> Only 6 things are typed: number, OTP, name, area, tower, flat.</p>
+  </div>
+  <div class="note">
+    <h4>Blink liveness ≠ gender check</h4>
+    <p>Worth being precise, because it changes the design. The blink proves <b>a live human is holding the phone</b> — a photo or screenshot can't blink. It says nothing about who that human is.</p>
+    <p style="margin-top:8px">Gender comes from the <b>ID</b>. So the chain has to be all three: <b>blink liveness → face matches the ID photo → the ID says F</b>. Any one alone is defeatable. A man can blink; a man can hold his sister's Aadhaar. Only the match closes it.</p>
+    <p style="margin-top:8px">Note PAN carries no gender — accept Aadhaar, Voter ID, DL or Passport.</p>
+  </div>
+  <div class="note">
+    <h4>Use DigiLocker, don't collect Aadhaar scans</h4>
+    <p>DigiLocker returns a government-signed name, gender and photo. You never see the Aadhaar number, so you never have to protect it.</p>
+    <p style="margin-top:8px">Storing Aadhaar numbers puts you under the Aadhaar Act; storing face data puts you under the <b>DPDP Act 2023</b> — explicit consent, stated purpose, a deletion clock, and a processing agreement with your liveness vendor. Get counsel before launch, and publish the retention period in plain Hindi and Telugu, not just English.</p>
+  </div>
+  <div class="note">
+    <h4>What to unlock during the 12-hour window</h4>
+    <p>She should enjoy the app immediately — but not <i>all</i> of it. Open the read and low-risk actions; hold the four that could hurt someone:</p>
+    <ul style="margin-top:6px">
+      <li>✅ Browse, comment, RSVP, buy</li>
+      <li>🔒 <b>Private messaging</b></li>
+      <li>🔒 <b>Selling</b></li>
+      <li>🔒 <b>Urgent help</b> (posting or answering)</li>
+      <li>🔒 <b>Hosting</b></li>
+    </ul>
+    <p style="margin-top:8px">An unverified account with 12 hours of private DMs into a women-only society is precisely the harm the face check exists to prevent. Don't build the hole you just built the door for.</p>
+  </div>
+  <div class="note">
+    <h4>"On hold" must never be a silent ban</h4>
+    <p>Step 12. Always state <b>the exact reason</b>, always give a way back — re-upload, video call an all-women trust officer, or RWA confirmation.</p>
+    <p style="margin-top:8px">Automated face checks fail hardest on dark skin, poor light, cheap front cameras and damaged ID cards. A blanket auto-reject would quietly exclude the women who most need this app and are least able to complain. Budget for human review of every rejection.</p>
+  </div>
+  <div class="note">
+    <h4>Own community vs nearby — don't ask at signup</h4>
+    <p>Step 9 pre-selects <b>her community only</b> and shows nearby as a dimmed "+2,768 sakhis, turn on any time."</p>
+    <p style="margin-top:8px">A brand-new user can't answer "how wide should your network be?" — she has no basis for it, and the question creates anxiety. Default her inside the gate, then prompt at a <i>moment of intent</i>: <i>"No tailor in your community — 4 nearby. Look next door?"</i></p>
+    <p style="margin-top:8px">🆘 Urgent help stays locked to her own community regardless. A spare cylinder has to be walkable.</p>
+  </div>
+  <div class="note">
+    <h4>👆 Try it</h4>
+    <p>Right phone — the app itself. Tap the bottom bar — <span class="kb">Home</span> <span class="kb">Events</span> <span class="kb">Bazaar</span> <span class="kb">Help</span> <span class="kb">AI</span> <span class="kb">Me</span> — and the 12 tiles on the home screen. Events has <span class="kb">Kitty</span> / <span class="kb">Weekend Plans</span>; Help has <span class="kb">Services</span> / <span class="kb">Urgent 🆘</span>.</p>
+  </div>
+  <div class="note">
+    <h4>Who this is for</h4>
+    <p><b>Priya, 34.</b> Lives on the 11th floor of a 900-flat gated community in Gachibowli. Left her job after her second child. Knows 6 people in a tower of 400. Bakes well. Has ₹0 marketing budget and 3 free hours a day.</p>
+    <p style="margin-top:8px">Her whole social life runs through 9 muted WhatsApp groups where nothing is findable.</p>
+  </div>
+  <div class="note">
+    <h4>The 5 screens, and why</h4>
+    <ul>
+      <li><b>Home</b> — hyperlocal feed scoped to <i>her society</i>, not all of India. That's the trust unlock.</li>
+      <li><b>Events</b> — two tabs. <i>Kitty &amp; Events</i> does pot tracking + UPI reminders, killing the awkward money chase. <i>Weekend Plans</i> is the lightweight one: mark that you're free, get matched with 4–6 neighbours, pick a plan, pool a cab.</li>
+      <li><b>Bazaar</b> — buy from the aunty two towers away. Delivery inside the gate, no logistics cost.</li>
+      <li><b>Help</b> — two tabs. <i>Services</i> is the tailor aunty, maid, cook and ironing wala, ranked by distance and <b>verified by named neighbours</b> — not anonymous stars. <i>Urgent Help</i> is the 8 PM gas cylinder, the fever medicine, the ride to hospital: a broadcast to verified flats within 500 m, with a borrow-and-return log so nobody has to ask twice.</li>
+      <li><b>AI Studio</b> — the real moat. She speaks Hindi, gets a poster + caption + price. No design skill needed.</li>
+      <li><b>Me</b> — two tabs. <i>My Sakhi Score</i> shows her rating out of a rolling 90-day window with the exact points breakdown. <i>Leaderboard</i> runs the weekly ₹5,000 city prize. Earnings in rupees stay front and centre — proof it works.</li>
+    </ul>
+  </div>
+  <div class="note">
+    <h4>Don't use a radius. Use named communities.</h4>
+    <p>A 1 km circle drawn on Gachibowli crosses a lake, a highway and the ORR. <b>Aparna Sarovar is 900 m from Bhooja in a straight line and 3.2 km by road</b> — Durgam Cheruvu is in between. A radius would call that "nearby". A woman never would.</p>
+    <p style="margin-top:8px">So the unit is the <b>gated community</b> — it already has a gate, a name, an RWA and a WhatsApp culture. She ticks real apartment names she recognises, filtered by <i>road</i> distance. The radius chips are a filter on that list, never the answer itself.</p>
+  </div>
+  <div class="note">
+    <h4>One radius for the whole app is wrong</h4>
+    <p>A gas cylinder must be <b>walkable</b>. A mentor can be in Delhi. Same app, different scopes:</p>
+    <ul style="margin-top:6px">
+      <li>🆘 Urgent help — <b>own community</b></li>
+      <li>🛍️ Bazaar — <b>3 km</b> (delivery stays free)</li>
+      <li>🧵 Tailor &amp; services — <b>5 km</b></li>
+      <li>🌤️ Outings — <b>10 km</b></li>
+      <li>🤝 Mentors — <b>All India</b></li>
+    </ul>
+  </div>
+  <div class="note">
+    <h4>Launch clusters, not cities</h4>
+    <p>Don't launch "Hyderabad". Launch <b>Gachibowli–Nallagandla</b>: 6–8 named complexes switched on together, ~4,000 women in a 3 km pocket. Dense enough that the bazaar has stock and urgent help gets answered.</p>
+    <p style="margin-top:8px">Then the next cluster. A cluster is a self-sufficient market; a scattered city is not.</p>
+  </div>
+  <div class="note">
+    <h4>Score helpfulness, not screen time</h4>
+    <p>Most engagement scores reward posting, which produces spam. Sakhi Score weights <b>helping</b> highest — an urgent help is +50, a post is +2 — and points only count when <i>the person you helped confirms it</i>. You cannot farm it alone.</p>
+    <p style="margin-top:8px">A no-show or an unreturned cylinder costs points. The leaderboard therefore ranks the women you'd actually want as neighbours.</p>
+  </div>
+  <div class="note">
+    <h4>₹5,000 a week is cheap</h4>
+    <p>One winner per city. At 10 cities that's ₹2.6L a year — less than a single month of performance marketing, and it buys a real story, a real photo, and a woman who will evangelise you in her society forever.</p>
+    <p style="margin-top:8px">The <b>8-week cooldown</b> and the separate <b>Rising Sakhi</b> prize for first-month users exist so it doesn't become the same three faces winning while everyone else stops trying.</p>
+  </div>
+  <div class="note">
+    <h4>The gas cylinder is the killer feature</h4>
+    <p>Community apps struggle because nothing in them is <i>urgent</i>. A cylinder dying at 8 PM with guests arriving is urgent, frequent, and unsolvable by Swiggy or Amazon — the only person who can fix it lives 80 m away.</p>
+    <p style="margin-top:8px">Solve that once for a woman and you own the icon on her home screen. Everything else — bazaar, kitty, AI — rides on that.</p>
+  </div>
+  <div class="note">
+    <h4>Why she opens it daily</h4>
+    <p>Community is the habit; commerce is the money. A marketplace alone dies — nobody opens a shopping app every day. But a woman <i>will</i> open the app where her kitty group lives, and once she's inside, the bazaar is one tap away.</p>
+  </div>
+  <div class="note">
+    <h4>Launch it one society at a time</h4>
+    <p>Sign up <b>one</b> apartment complex. Get 100 of 900 flats active. Run one real bazaar event. Then use that as the pitch for the next complex 2 km away. Density beats downloads.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+  /* ---------- onboarding ---------- */
+  var OB=1, OBN=12;
+  (function(){var d='';for(var i=1;i<=OBN;i++){d+='<div class="dt'+(i===1?' on':'')+'" id="dt'+i+'"></div>'}
+    document.getElementById('obdots').innerHTML=d;})();
+  function obgo(n){
+    if(n<1)n=1; if(n>OBN)n=OBN; OB=n;
+    for(var i=1;i<=OBN;i++){
+      document.getElementById('ob'+i).classList.toggle('on',i===n);
+      document.getElementById('dt'+i).classList.toggle('on',i===n);
+    }
+    document.getElementById('obcnt').textContent='Step '+n+' / '+OBN;
+    document.getElementById('ob'+n).scrollTop=0;
+  }
+  function obstep(d){obgo(OB+d)}
+  document.querySelectorAll('.opt').forEach(function(o){
+    o.addEventListener('click',function(){
+      var sib=this.parentNode.querySelectorAll(':scope > .opt');
+      if(sib.length>1 && !this.classList.contains('dim')){
+        sib.forEach(function(s){s.classList.remove('on')});
+      }
+      this.classList.add('on');
+    });
+  });
+
+  function go(id){
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
+    document.querySelectorAll('.nv').forEach(function(n){n.classList.remove('on')});
+    var v=document.getElementById('v-'+id); if(v){v.classList.add('on'); v.scrollTop=0;}
+    var n=document.getElementById('n-'+id); if(n){n.classList.add('on')}
+    if(id==='events'){tab('ev')}
+    if(id==='help'){tab2('sv')}
+    if(id==='me'){tab3('sc')}
+    if(id==='net'){document.getElementById('n-home').classList.add('on')}
+  }
+  function tab3(which){
+    ['sc','lb'].forEach(function(k){
+      document.getElementById('me-'+k).style.display=(k===which)?'block':'none';
+      document.getElementById('sg3-'+k).classList.toggle('on',k===which);
+    });
+    document.getElementById('v-me').scrollTop=0;
+  }
+  function tab2(which){
+    ['sv','sos'].forEach(function(k){
+      document.getElementById('hp-'+k).style.display=(k===which)?'block':'none';
+      document.getElementById('sg2-'+k).classList.toggle('on',k===which);
+    });
+    document.getElementById('v-help').scrollTop=0;
+  }
+  function tab(which){
+    ['ev','wk'].forEach(function(k){
+      document.getElementById('ev-'+k).style.display = (k===which)?'block':'none';
+      document.getElementById('sg-'+k).classList.toggle('on',k===which);
+    });
+    document.getElementById('v-events').scrollTop=0;
+  }
+  document.querySelectorAll('.pill').forEach(function(p){
+    if(p.id && p.id.indexOf('rd')===0) return;   // radius pills manage their own state
+    p.addEventListener('click',function(){this.classList.toggle('on')});
+  });
+  document.querySelectorAll('.tg').forEach(function(t){
+    t.addEventListener('click',function(){this.classList.toggle('on')});
+  });
+  var REACH=[
+    "🏠 <b>My tower only.</b> 96 women who share your lift. Most private — good while you're new, too small to sell in.",
+    "🏢 <b>My community.</b> All 412 verified sakhis inside your gate. Nothing leaves the complex. This is where trust starts, and where urgent help always stays.",
+    "🏘️ <b>Neighbouring communities.</b> You pick which gated communities near you — by name, not by a circle on a map. 5 selected below.",
+    "🏙️ <b>City &amp; beyond.</b> 38,400 in Hyderabad, 2.1L across India: mentors, bulk suppliers, buyers who ship. You approve every connect request."
+  ];
+  function ladder(i){
+    for(var k=0;k<4;k++){document.getElementById('rc'+k).classList.toggle('on',k===i)}
+    document.getElementById('reachnote').innerHTML=REACH[i];
+    var list=document.getElementById('commlist');
+    if(list){list.parentNode.style.opacity=(i>=2)?'1':'.45'}
+  }
+  function rad(km){
+    [1,3,5,99].forEach(function(k){document.getElementById('rd'+k).classList.toggle('on',k===km)});
+    document.querySelectorAll('#commlist .cm').forEach(function(c){
+      c.style.display=(parseFloat(c.dataset.km)<=km)?'flex':'none';
+    });
+  }
+  document.querySelectorAll('.ck').forEach(function(c){
+    c.addEventListener('click',function(){this.classList.toggle('on')});
+  });
+  rad(3);
+</script>
+</body>
+</html>

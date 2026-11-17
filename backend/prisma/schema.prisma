@@ -1,0 +1,335 @@
+// Sakhi — database schema (PostgreSQL)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VerificationStatus {
+  PROVISIONAL // signed up, can browse / RSVP / buy
+  PENDING // face + ID submitted, under review (<= 12h)
+  VERIFIED // full access: sell, host, urgent help, DMs
+  HOLD // failed check — never a silent ban, always a reason
+}
+
+enum PlanTier {
+  FREE
+  PLUS
+  PRO
+}
+
+enum BillingPeriod {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  GRACE // billing issue, still has access
+  CANCELLED // won't renew, has access until expiresAt
+  EXPIRED
+}
+
+model Community {
+  id         String   @id @default(cuid())
+  name       String
+  area       String
+  city       String
+  pin        String
+  rwaPartner Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  users    User[]
+  posts    Post[]
+  events   Event[]
+  kitties  Kitty[]
+  services Service[]
+  urgents  UrgentRequest[]
+}
+
+model User {
+  id                 String             @id @default(cuid())
+  phone              String             @unique
+  name               String?
+  occupation         String?
+  communityId        String?
+  community          Community?         @relation(fields: [communityId], references: [id])
+  tower              String?
+  flat               String? // never returned to other users
+  residentType       String? // owner | tenant
+  verification       VerificationStatus @default(PROVISIONAL)
+  verificationIdType String?
+  verificationSentAt DateTime?
+  holdReason         String?
+  coins              Int                @default(0)
+  isMentor           Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+
+  subscription  Subscription?
+  posts         Post[]
+  likes         PostLike[]
+  hostedEvents  Event[]          @relation("EventHost")
+  rsvps         Rsvp[]
+  kittyMembers  KittyMember[]
+  listings      Listing[]
+  orders        Order[]
+  urgents       UrgentRequest[]  @relation("Requester")
+  urgentHelps   UrgentResponse[]
+  spares        Spare[]
+  scoreEvents   ScoreEvent[]
+  aiUsage       AiUsage[]
+  availability  Availability[]
+  outingJoins   OutingJoin[]
+}
+
+model Otp {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+}
+
+model Post {
+  id          String     @id @default(cuid())
+  authorId    String
+  author      User       @relation(fields: [authorId], references: [id])
+  communityId String
+  community   Community  @relation(fields: [communityId], references: [id])
+  text        String
+  emoji       String?
+  kind        String     @default("GENERAL") // GENERAL | SELL | EVENT | GROUP
+  price       Int?
+  comments    Int        @default(0)
+  createdAt   DateTime   @default(now())
+  likes       PostLike[]
+
+  @@index([communityId, createdAt])
+}
+
+model PostLike {
+  userId String
+  postId String
+  user   User   @relation(fields: [userId], references: [id])
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id])
+  hostId      String
+  host        User      @relation("EventHost", fields: [hostId], references: [id])
+  title       String
+  emoji       String    @default("🎉")
+  venue       String
+  startsAt    DateTime
+  pricePerHead Int      @default(0)
+  capacity    Int       @default(30)
+  theme       String?
+  category    String    @default("KITTY") // KITTY | WORKSHOP | FESTIVAL | NETWORKING | KIDS
+  createdAt   DateTime  @default(now())
+  rsvps       Rsvp[]
+}
+
+model Rsvp {
+  userId  String
+  eventId String
+  user    User   @relation(fields: [userId], references: [id])
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([userId, eventId])
+}
+
+model Kitty {
+  id            String        @id @default(cuid())
+  communityId   String
+  community     Community     @relation(fields: [communityId], references: [id])
+  hostId        String
+  name          String
+  monthlyAmount Int
+  roundLabel    String
+  members       KittyMember[]
+  draws         KittyDraw[]
+}
+
+model KittyMember {
+  kittyId String
+  userId  String
+  paid    Boolean @default(false)
+  hasWon  Boolean @default(false)
+  kitty   Kitty   @relation(fields: [kittyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@id([kittyId, userId])
+}
+
+// Tamper-proof draw log: seed is committed (hash stored) before the draw,
+// revealed after, so any member can recompute the winner.
+model KittyDraw {
+  id         String   @id @default(cuid())
+  kittyId    String
+  kitty      Kitty    @relation(fields: [kittyId], references: [id], onDelete: Cascade)
+  roundLabel String
+  winnerId   String
+  seed       String
+  seedHash   String
+  eligible   String[] // member ids in canonical order at draw time
+  createdAt  DateTime @default(now())
+}
+
+model Outing {
+  id        String       @id @default(cuid())
+  title     String
+  emoji     String
+  place     String
+  startsAt  DateTime
+  cost      String
+  tags      String[]
+  cabPool   Boolean      @default(false)
+  dayTrip   Boolean      @default(false)
+  joins     OutingJoin[]
+}
+
+model OutingJoin {
+  userId   String
+  outingId String
+  user     User   @relation(fields: [userId], references: [id])
+  outing   Outing @relation(fields: [outingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, outingId])
+}
+
+model Availability {
+  userId String
+  slot   String // SAT_MORNING | SAT_EVENING | SUN_BRUNCH | SUN_EVENING
+  weekOf String // ISO date of that week's Monday
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@id([userId, slot, weekOf])
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id])
+  title       String
+  description String?
+  emoji       String   @default("🛍️")
+  category    String // FOOD | FASHION | BEAUTY | TUITION | HANDMADE | TAILORING
+  price       Int
+  unit        String? // "/month", "/kg"
+  rating      Float    @default(0)
+  ratingCount Int      @default(0)
+  boostedUntil DateTime?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  orders      Order[]
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id])
+  buyerId   String
+  buyer     User     @relation(fields: [buyerId], references: [id])
+  qty       Int      @default(1)
+  amount    Int
+  status    String   @default("PLACED") // PLACED | ACCEPTED | DELIVERED | CANCELLED
+  rating    Int?
+  createdAt DateTime @default(now())
+}
+
+model Service {
+  id           String    @id @default(cuid())
+  communityId  String
+  community    Community @relation(fields: [communityId], references: [id])
+  name         String
+  category     String // TAILOR | HOUSE_HELP | COOK | IRONING | BEAUTICIAN | TUITION | DRIVER | PLUMBER | NANNY
+  location     String
+  distanceM    Int
+  rating       Float     @default(0)
+  jobs         Int       @default(0)
+  priceNote    String?
+  verifiedBy   Int       @default(0)
+  availableNow Boolean   @default(false)
+  review       String?
+}
+
+model UrgentRequest {
+  id           String           @id @default(cuid())
+  requesterId  String
+  requester    User             @relation("Requester", fields: [requesterId], references: [id])
+  communityId  String
+  community    Community        @relation(fields: [communityId], references: [id])
+  category     String // GAS | MEDICINE | RIDE | ESSENTIALS | POWER | CHILD | BLOOD | PET | OTHER
+  note         String
+  status       String           @default("OPEN") // OPEN | RESOLVED | CANCELLED
+  resolvedById String?
+  resolvedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  responses    UrgentResponse[]
+
+  @@index([communityId, status])
+}
+
+model UrgentResponse {
+  requestId String
+  helperId  String
+  request   UrgentRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  helper    User          @relation(fields: [helperId], references: [id])
+  createdAt DateTime      @default(now())
+
+  @@id([requestId, helperId])
+}
+
+model Spare {
+  userId String
+  kind   String // GAS | CAR | INVERTER | FIRST_AID | BLOOD
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@id([userId, kind])
+}
+
+model ScoreEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  points    Int
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Subscription {
+  id                    String             @id @default(cuid())
+  userId                String             @unique
+  user                  User               @relation(fields: [userId], references: [id])
+  tier                  PlanTier           @default(FREE)
+  period                BillingPeriod?
+  status                SubscriptionStatus @default(ACTIVE)
+  store                 String? // PLAY_STORE | APP_STORE | MOCK
+  productId             String?
+  expiresAt             DateTime?
+  originalTransactionId String?
+  updatedAt             DateTime           @updatedAt
+}
+
+model AiUsage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  tool      String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

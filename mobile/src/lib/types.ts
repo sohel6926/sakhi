@@ -1,0 +1,123 @@
+export type Tier = "FREE" | "PLUS" | "PRO";
+
+export type Me = {
+  id: string;
+  name: string | null;
+  occupation: string | null;
+  tower: string | null;
+  flat: string | null;
+  verification: "PROVISIONAL" | "PENDING" | "VERIFIED" | "HOLD";
+  holdReason: string | null;
+  coins: number;
+  community: { id: string; name: string; area: string; city: string; sakhis: number } | null;
+  score: { score: number; tier: { name: string; emoji: string; min: number }; next: { name: string; emoji: string; pointsAway: number } | null };
+  plan: { tier: Tier; name: string; period: "MONTHLY" | "YEARLY" | null; status: string; expiresAt: string | null; aiUsed: number; aiLimit: number | null };
+  earningsThisMonth: { amount: number; orders: number };
+};
+
+export type PublicUser = { id: string; name: string | null; tower: string | null; occupation: string | null; verified: boolean };
+
+export type Post = {
+  id: string;
+  text: string;
+  emoji: string | null;
+  kind: string;
+  price: number | null;
+  comments: number;
+  createdAt: string;
+  likes: number;
+  likedByMe: boolean;
+  author: PublicUser;
+};
+
+export type EventItem = {
+  id: string;
+  title: string;
+  emoji: string;
+  venue: string;
+  startsAt: string;
+  pricePerHead: number;
+  theme: string | null;
+  category: string;
+  going: number;
+  seatsLeft: number;
+  rsvpd: boolean;
+};
+
+export type Kitty = {
+  id: string;
+  name: string;
+  roundLabel: string;
+  monthlyAmount: number;
+  isHost: boolean;
+  collected: number;
+  paid: number;
+  total: number;
+  members: (PublicUser & { paid: boolean; hasWon: boolean })[];
+};
+
+export type Outing = {
+  id: string;
+  title: string;
+  emoji: string;
+  place: string;
+  startsAt: string;
+  cost: string;
+  tags: string[];
+  cabPool: boolean;
+  dayTrip: boolean;
+  going: number;
+  joined: boolean;
+};
+
+export type Listing = {
+  id: string;
+  title: string;
+  description: string | null;
+  emoji: string;
+  category: string;
+  price: number;
+  unit: string | null;
+  rating: number;
+  ratingCount: number;
+  boosted: boolean;
+  seller: PublicUser & { pro: boolean };
+};
+
+export type Service = {
+  id: string;
+  name: string;
+  category: string;
+  location: string;
+  distanceM: number;
+  rating: number;
+  jobs: number;
+  priceNote: string | null;
+  verifiedBy: number;
+  availableNow: boolean;
+  review: string | null;
+};
+
+export type Urgent = {
+  id: string;
+  category: string;
+  note: string;
+  status: "OPEN" | "RESOLVED" | "CANCELLED";
+  createdAt: string;
+  responders: number;
+  requester: PublicUser;
+  mine: boolean;
+  resolvedBy: { id: string; name: string | null; tower: string | null } | null;
+  minutesToResolve: number | null;
+};
+
+export type Plan = {
+  tier: Tier;
+  name: string;
+  tagline: string;
+  priceMonthly: number;
+  priceYearly: number;
+  limits: { aiPerMonth: number | null; activeListings: number | null; boostsPerMonth: number };
+  features: string[];
+  example: { who: string; story: string };
+};
