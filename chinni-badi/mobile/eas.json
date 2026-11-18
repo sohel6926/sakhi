@@ -1,0 +1,42 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://staging-api.chinnibadi.in"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "android": { "buildType": "app-bundle" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.chinnibadi.in",
+        "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": "goog_REPLACE_ME",
+        "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "appl_REPLACE_ME",
+        "EXPO_PUBLIC_RAZORPAY_ENABLED": "false"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./google-play-service-account.json",
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {
+        "appleId": "REPLACE_ME@example.com",
+        "ascAppId": "REPLACE_ME"
+      }
+    }
+  }
+}
