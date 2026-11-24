@@ -174,7 +174,8 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   chipText: { fontSize: 15, fontWeight: "700", color: colors.ink },
-  track: { height: 8, borderRadius: 4, overflow: "hidden", flex: 1 },
+  // flexGrow (not flex: 1) so the bar keeps its 8px height when stacked in a column.
+  track: { height: 8, borderRadius: 4, overflow: "hidden", flexGrow: 1, flexShrink: 1 },
   fill: { height: "100%", borderRadius: 4 },
   bubble: { alignItems: "center", justifyContent: "center" },
   note: { backgroundColor: colors.purpleSoft, borderColor: "#D6CCFF", borderWidth: 1, borderRadius: radius.md, padding: 12 },

@@ -161,7 +161,7 @@ const s = StyleSheet.create({
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
   label: { fontSize: 14, fontWeight: "700", color: colors.muted },
   phoneRow: { borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 56 },
-  cc: { fontSize: 17, fontWeight: "700", color: colors.ink },
+  cc: { fontSize: 17, fontWeight: "700", color: colors.ink, flexShrink: 0, minWidth: 36 },
   phoneInput: { flex: 1, fontSize: 19, color: colors.ink, fontWeight: "700", minHeight: 54, letterSpacing: 1 },
   otp: {
     borderWidth: 1.5,
