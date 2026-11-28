@@ -205,7 +205,16 @@ export function UsersVerificationView({
                   {u.appealNote ? <div className="kpi-sub" style={{ color: "var(--blue)", maxWidth: 220 }}>Appeal: {u.appealNote}</div> : null}
                 </td>
                 <td>
-                  <span className="badge badge-pink">{u.plan}</span>
+                  <select
+                    className="select"
+                    style={{ width: 92, padding: "4px 6px", fontSize: 12 }}
+                    value={u.plan}
+                    onChange={(e) => onUpdateUser(u.id, { plan: e.target.value as AdminUser["plan"] })}
+                  >
+                    <option value="FREE">FREE</option>
+                    <option value="PLUS">PLUS</option>
+                    <option value="PRO">PRO</option>
+                  </select>
                   <div className="kpi-sub">Score: {u.score}</div>
                 </td>
                 <td>

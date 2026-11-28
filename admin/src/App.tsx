@@ -3,6 +3,7 @@ import {
   Bell,
   Building2,
   CalendarHeart,
+  CreditCard,
   FileSpreadsheet,
   GraduationCap,
   Headphones,
@@ -24,6 +25,7 @@ import {
   AiStudioView,
   LearnMentorsView,
   NotificationsBannersView,
+  PlansBillingView,
   ReportsView,
   SupportCmsView,
 } from "./components/StudioLearnComms";
@@ -41,7 +43,8 @@ const NAV_ITEMS: NavItem[] = [
   { id: "users", label: "Users & Verification", icon: <Users size={17} />, roles: ["SUPER_ADMIN", "TRUST_OFFICER", "SUPPORT"] },
   { id: "communities", label: "Communities & RWA", icon: <Building2 size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER"] },
   { id: "marketplace", label: "Marketplace (Bazaar)", icon: <ShoppingBag size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER"] },
-  { id: "events", label: "Events & Kitty", icon: <CalendarHeart size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER"] },
+  { id: "plans", label: "Plans & Subscriptions", icon: <CreditCard size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER"] },
+  { id: "events", label: "Events, Kitty & Outings", icon: <CalendarHeart size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER"] },
   { id: "help", label: "Society Help & Urgent", icon: <ShieldCheck size={17} />, roles: ["SUPER_ADMIN", "TRUST_OFFICER"] },
   { id: "rewards", label: "Sakhi Score & Rewards", icon: <Award size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER"] },
   { id: "safety", label: "Content & Safety", icon: <ShieldAlert size={17} />, roles: ["SUPER_ADMIN", "TRUST_OFFICER", "SUPPORT"] },
@@ -168,6 +171,7 @@ export default function App() {
             <h1 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{currentItem.label}</h1>
           </div>
           <div className="row">
+            <a className="btn btn-sm" href="/" target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>Open User App ↗</a>
             <span className="badge badge-pink">{apiUrl ? "Live API Linked" : "Interactive Demo Mode"}</span>
             <span className="badge badge-gray">{email}</span>
           </div>
@@ -227,6 +231,15 @@ export default function App() {
             />
           )}
 
+          {currentItem.id === "plans" && (
+            <PlansBillingView
+              plans={state.plans}
+              onUpdatePlan={(tier, patch) =>
+                setState((s) => ({ ...s, plans: s.plans.map((p) => (p.tier === tier ? { ...p, ...patch } : p)) }))
+              }
+            />
+          )}
+
           {currentItem.id === "events" && (
             <EventsKittyView
               state={state}
@@ -238,6 +251,9 @@ export default function App() {
               }
               onUpdateKitty={(id, patch) =>
                 setState((s) => ({ ...s, kitties: s.kitties.map((k) => (k.id === id ? { ...k, ...patch } : k)) }))
+              }
+              onUpdateOuting={(id, patch) =>
+                setState((s) => ({ ...s, outings: s.outings.map((o) => (o.id === id ? { ...o, ...patch } : o)) }))
               }
             />
           )}
@@ -320,6 +336,9 @@ export default function App() {
               }
               onToggleMeetup={(id) =>
                 setState((s) => ({ ...s, meetups: s.meetups.map((mt) => (mt.id === id ? { ...mt, active: !mt.active } : mt)) }))
+              }
+              onToggleCollab={(id) =>
+                setState((s) => ({ ...s, collaborations: s.collaborations.map((col) => (col.id === id ? { ...col, active: !col.active } : col)) }))
               }
             />
           )}

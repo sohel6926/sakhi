@@ -1,18 +1,20 @@
 import { useState } from "react";
-import type { AdminEvent, AdminKitty, AdminService, AdminStall, AdminState, AdminUrgent } from "../data/store";
+import type { AdminEvent, AdminKitty, AdminOuting, AdminService, AdminStall, AdminState, AdminUrgent } from "../data/store";
 
 export function EventsKittyView({
   state,
   onUpdateEvent,
   onUpdateStall,
   onUpdateKitty,
+  onUpdateOuting,
 }: {
   state: AdminState;
   onUpdateEvent: (id: string, patch: Partial<AdminEvent>) => void;
   onUpdateStall: (id: string, patch: Partial<AdminStall>) => void;
   onUpdateKitty: (id: string, patch: Partial<AdminKitty>) => void;
+  onUpdateOuting: (id: string, patch: Partial<AdminOuting>) => void;
 }) {
-  const [tab, setTab] = useState<"events" | "stalls" | "kitties">("events");
+  const [tab, setTab] = useState<"events" | "stalls" | "kitties" | "outings">("events");
 
   return (
     <div className="card">
@@ -20,6 +22,7 @@ export function EventsKittyView({
         <button className={`tab ${tab === "events" ? "active" : ""}`} onClick={() => setTab("events")}>Events ({state.events.length})</button>
         <button className={`tab ${tab === "stalls" ? "active" : ""}`} onClick={() => setTab("stalls")}>Stall Bookings & Tickets ({state.stalls.length + state.eventTickets.length})</button>
         <button className={`tab ${tab === "kitties" ? "active" : ""}`} onClick={() => setTab("kitties")}>Kitty Pots & Reports ({state.kitties.length})</button>
+        <button className={`tab ${tab === "outings" ? "active" : ""}`} onClick={() => setTab("outings")}>Weekend Outings ({state.outings.length})</button>
       </div>
 
       {tab === "events" && (
@@ -122,6 +125,26 @@ export function EventsKittyView({
           </table>
         </div>
       )}
+
+      {tab === "outings" && (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Outing</th><th>Community & Place</th><th>Schedule & Cost</th><th>Going</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {state.outings.map((o) => (
+                <tr key={o.id}>
+                  <td><strong>{o.title}</strong> {o.cabPool ? <span className="badge badge-blue">Cab Pool</span> : null}</td>
+                  <td>{o.community}<div className="kpi-sub">{o.place}</div></td>
+                  <td>{o.startsAt}<div className="kpi-sub">{o.cost}</div></td>
+                  <td>{o.going} Sakhis</td>
+                  <td><span className={`badge ${o.active ? "badge-green" : "badge-gray"}`}>{o.active ? "LIVE" : "PAUSED"}</span></td>
+                  <td><button className="btn btn-sm" onClick={() => onUpdateOuting(o.id, { active: !o.active })}>{o.active ? "Pause" : "Activate"}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
@@ -139,13 +162,14 @@ export function SocietyHelpView({
   onToggleAbuseSuspend: (id: string) => void;
   onSetUrgentLimit: (n: number) => void;
 }) {
-  const [tab, setTab] = useState<"urgent" | "services" | "abuse">("urgent");
+  const [tab, setTab] = useState<"urgent" | "services" | "spares" | "abuse">("urgent");
 
   return (
     <div className="card">
       <div className="tabs" style={{ marginBottom: 14 }}>
         <button className={`tab ${tab === "urgent" ? "active" : ""}`} onClick={() => setTab("urgent")}>Urgent Help Monitor ({state.urgentRequests.length})</button>
         <button className={`tab ${tab === "services" ? "active" : ""}`} onClick={() => setTab("services")}>Service Providers ({state.services.length})</button>
+        <button className={`tab ${tab === "spares" ? "active" : ""}`} onClick={() => setTab("spares")}>Spare Register ({state.spareSummary.length})</button>
         <button className={`tab ${tab === "abuse" ? "active" : ""}`} onClick={() => setTab("abuse")}>Abuse Flags, Limits & Rules ({state.abuseFlags.length})</button>
       </div>
 
@@ -199,6 +223,26 @@ export function SocietyHelpView({
                       {s.verified ? "Revoke" : "Verify Provider"}
                     </button>
                   </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === "spares" && (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Community</th><th>🔥 Gas / Induction</th><th>💊 Medicine</th><th>🔌 Inverter / Power</th><th>👶 Child Care</th><th>🚗 Ride</th></tr></thead>
+            <tbody>
+              {state.spareSummary.map((sp) => (
+                <tr key={sp.community}>
+                  <td><strong>{sp.community}</strong></td>
+                  <td>{sp.gas} Sakhis</td>
+                  <td>{sp.medicine} Sakhis</td>
+                  <td>{sp.power} Sakhis</td>
+                  <td>{sp.child} Sakhis</td>
+                  <td>{sp.ride} Sakhis</td>
                 </tr>
               ))}
             </tbody>

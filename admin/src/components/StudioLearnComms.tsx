@@ -1,5 +1,38 @@
 import { useState } from "react";
-import { downloadCsv, type AdminState, type AdminTicket } from "../data/store";
+import { downloadCsv, type AdminPlan, type AdminState, type AdminTicket } from "../data/store";
+
+export function PlansBillingView({
+  plans,
+  onUpdatePlan,
+}: {
+  plans: AdminPlan[];
+  onUpdatePlan: (tier: AdminPlan["tier"], patch: Partial<AdminPlan>) => void;
+}) {
+  return (
+    <div className="card">
+      <div className="card-title">Subscription Plans, Pricing & Seller Limits (RevenueCat / Play & App Store)</div>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tier</th><th>Monthly (₹)</th><th>Yearly (₹)</th><th>Max Listings</th><th>Boosts / Mo</th><th>Subscribers</th></tr>
+          </thead>
+          <tbody>
+            {plans.map((p) => (
+              <tr key={p.tier}>
+                <td><strong>{p.name}</strong> <span className="badge badge-pink">{p.tier}</span></td>
+                <td><input type="number" className="input" style={{ width: 90 }} value={p.priceMonthly} onChange={(e) => onUpdatePlan(p.tier, { priceMonthly: Number(e.target.value) || 0 })} /></td>
+                <td><input type="number" className="input" style={{ width: 95 }} value={p.priceYearly} onChange={(e) => onUpdatePlan(p.tier, { priceYearly: Number(e.target.value) || 0 })} /></td>
+                <td>{p.activeListingsLimit ?? "Unlimited"}</td>
+                <td><input type="number" className="input" style={{ width: 75 }} value={p.boostsPerMonth} onChange={(e) => onUpdatePlan(p.tier, { boostsPerMonth: Number(e.target.value) || 0 })} /></td>
+                <td><strong>{p.subscribers}</strong></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 export function AiStudioView({
   state,
@@ -45,11 +78,13 @@ export function LearnMentorsView({
   onToggleCourse,
   onToggleMentor,
   onToggleMeetup,
+  onToggleCollab,
 }: {
   state: AdminState;
   onToggleCourse: (id: string) => void;
   onToggleMentor: (id: string) => void;
   onToggleMeetup: (id: string) => void;
+  onToggleCollab: (id: string) => void;
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -94,21 +129,39 @@ export function LearnMentorsView({
         </div>
       </div>
 
-      <div className="card">
-        <div className="card-title">City Meetups ({state.meetups.length})</div>
-        <table>
-          <thead><tr><th>Meetup</th><th>City & Date</th><th>Attendees</th><th>Status</th></tr></thead>
-          <tbody>
-            {state.meetups.map((mt) => (
-              <tr key={mt.id}>
-                <td><strong>{mt.title}</strong></td>
-                <td>{mt.city} · {mt.date}</td>
-                <td>{mt.attendees}</td>
-                <td><button className={`btn btn-sm ${mt.active ? "btn-green" : ""}`} onClick={() => onToggleMeetup(mt.id)}>{mt.active ? "Live" : "Paused"}</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-title">City Meetups ({state.meetups.length})</div>
+          <table>
+            <thead><tr><th>Meetup</th><th>City & Date</th><th>Attendees</th><th>Status</th></tr></thead>
+            <tbody>
+              {state.meetups.map((mt) => (
+                <tr key={mt.id}>
+                  <td><strong>{mt.title}</strong></td>
+                  <td>{mt.city} · {mt.date}</td>
+                  <td>{mt.attendees}</td>
+                  <td><button className={`btn btn-sm ${mt.active ? "btn-green" : ""}`} onClick={() => onToggleMeetup(mt.id)}>{mt.active ? "Live" : "Paused"}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="card">
+          <div className="card-title">Collaboration Board ({state.collaborations.length})</div>
+          <table>
+            <thead><tr><th>Collaboration</th><th>Author & Kind</th><th>Status</th></tr></thead>
+            <tbody>
+              {state.collaborations.map((col) => (
+                <tr key={col.id}>
+                  <td><strong>{col.title}</strong><div className="kpi-sub">{col.community}</div></td>
+                  <td>{col.author} · <span className="badge badge-blue">{col.kind}</span></td>
+                  <td><button className={`btn btn-sm ${col.active ? "btn-green" : ""}`} onClick={() => onToggleCollab(col.id)}>{col.active ? "Live" : "Hidden"}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

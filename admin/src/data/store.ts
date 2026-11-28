@@ -218,8 +218,34 @@ export type AdminTicket = {
   createdAt: string;
 };
 
+export type AdminPlan = {
+  tier: "FREE" | "PLUS" | "PRO";
+  name: string;
+  priceMonthly: number;
+  priceYearly: number;
+  activeListingsLimit: number | null;
+  boostsPerMonth: number;
+  subscribers: number;
+};
+
+export type AdminOuting = {
+  id: string;
+  title: string;
+  place: string;
+  community: string;
+  startsAt: string;
+  cost: string;
+  cabPool: boolean;
+  going: number;
+  active: boolean;
+};
+
 export type AdminState = {
   activeUsersToday: number;
+  plans: AdminPlan[];
+  outings: AdminOuting[];
+  spareSummary: { community: string; gas: number; medicine: number; power: number; child: number; ride: number }[];
+  collaborations: { id: string; title: string; kind: "Bulk Buy" | "Co-Host" | "Referral"; author: string; community: string; active: boolean }[];
   users: AdminUser[];
   communities: AdminCommunity[];
   shops: AdminShop[];
@@ -260,6 +286,24 @@ export type AdminState = {
 
 export const INITIAL_ADMIN_STATE: AdminState = {
   activeUsersToday: 318,
+  plans: [
+    { tier: "FREE", name: "Sakhi", priceMonthly: 0, priceYearly: 0, activeListingsLimit: 3, boostsPerMonth: 0, subscribers: 320 },
+    { tier: "PLUS", name: "Sakhi Plus", priceMonthly: 99, priceYearly: 999, activeListingsLimit: 15, boostsPerMonth: 1, subscribers: 86 },
+    { tier: "PRO", name: "Sakhi Pro", priceMonthly: 199, priceYearly: 1999, activeListingsLimit: null, boostsPerMonth: 4, subscribers: 42 },
+  ],
+  outings: [
+    { id: "out1", title: "Durgam Cheruvu Morning Walk + Filter Coffee", place: "Durgam Cheruvu Park", community: "My Home Bhooja", startsAt: "2026-11-30 07:00", cost: "₹150 split cab", cabPool: true, going: 8, active: true },
+    { id: "out2", title: "Shilparamam Craft & Saree Trail", place: "Shilparamam, Madhapur", community: "Aparna Sarovar Zenith", startsAt: "2026-12-07 15:30", cost: "₹300 approx", cabPool: true, going: 6, active: true },
+  ],
+  spareSummary: [
+    { community: "My Home Bhooja", gas: 2, medicine: 5, power: 4, child: 3, ride: 2 },
+    { community: "Aparna Sarovar Zenith", gas: 1, medicine: 4, power: 3, child: 2, ride: 1 },
+    { community: "Prestige Shantiniketan", gas: 3, medicine: 7, power: 5, child: 4, ride: 3 },
+  ],
+  collaborations: [
+    { id: "col1", title: "Bulk buy organic dry-fruits for Diwali hampers", kind: "Bulk Buy", author: "Priya Sharma", community: "My Home Bhooja", active: true },
+    { id: "col2", title: "Co-host Sunday Kids Storytelling + Snacks Stall", kind: "Co-Host", author: "Meghana Rao", community: "My Home Bhooja", active: true },
+  ],
   users: [
     {
       id: "u1",
