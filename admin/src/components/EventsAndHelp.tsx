@@ -1,34 +1,35 @@
 import { useState } from "react";
-import type { AdminEvent, AdminKitty, AdminService, AdminState, AdminUrgent } from "../data/store";
+import type { AdminEvent, AdminKitty, AdminService, AdminStall, AdminState, AdminUrgent } from "../data/store";
 
 export function EventsKittyView({
-  events,
-  kitties,
+  state,
   onUpdateEvent,
+  onUpdateStall,
   onUpdateKitty,
 }: {
-  events: AdminEvent[];
-  kitties: AdminKitty[];
+  state: AdminState;
   onUpdateEvent: (id: string, patch: Partial<AdminEvent>) => void;
+  onUpdateStall: (id: string, patch: Partial<AdminStall>) => void;
   onUpdateKitty: (id: string, patch: Partial<AdminKitty>) => void;
 }) {
-  const [tab, setTab] = useState<"events" | "kitties">("events");
+  const [tab, setTab] = useState<"events" | "stalls" | "kitties">("events");
 
   return (
     <div className="card">
       <div className="tabs" style={{ marginBottom: 14 }}>
-        <button className={`tab ${tab === "events" ? "active" : ""}`} onClick={() => setTab("events")}>Events & Stalls ({events.length})</button>
-        <button className={`tab ${tab === "kitties" ? "active" : ""}`} onClick={() => setTab("kitties")}>Kitty Pots & Reports ({kitties.length})</button>
+        <button className={`tab ${tab === "events" ? "active" : ""}`} onClick={() => setTab("events")}>Events ({state.events.length})</button>
+        <button className={`tab ${tab === "stalls" ? "active" : ""}`} onClick={() => setTab("stalls")}>Stall Bookings & Tickets ({state.stalls.length + state.eventTickets.length})</button>
+        <button className={`tab ${tab === "kitties" ? "active" : ""}`} onClick={() => setTab("kitties")}>Kitty Pots & Reports ({state.kitties.length})</button>
       </div>
 
-      {tab === "events" ? (
+      {tab === "events" && (
         <div className="table-wrap">
           <table>
             <thead>
               <tr><th>Event</th><th>Host & Community</th><th>Schedule & Ticket</th><th>RSVPs / Stalls</th><th>Status</th><th>Actions</th></tr>
             </thead>
             <tbody>
-              {events.map((ev) => (
+              {state.events.map((ev) => (
                 <tr key={ev.id}>
                   <td><strong>{ev.title}</strong><div className="kpi-sub">{ev.venue}</div></td>
                   <td>{ev.host}<div className="kpi-sub">{ev.community}</div></td>
@@ -46,14 +47,57 @@ export function EventsKittyView({
             </tbody>
           </table>
         </div>
-      ) : (
+      )}
+
+      {tab === "stalls" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Event</th><th>Seller & Stall</th><th>Fee</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                {state.stalls.map((st) => (
+                  <tr key={st.id}>
+                    <td><strong>{st.eventTitle}</strong></td>
+                    <td>{st.seller} · {st.stallType}</td>
+                    <td>₹{st.fee}</td>
+                    <td><span className={`badge ${st.status === "CONFIRMED" ? "badge-green" : "badge-amber"}`}>{st.status}</span></td>
+                    <td>
+                      {st.status === "PENDING" ? (
+                        <button className="btn btn-sm btn-green" onClick={() => onUpdateStall(st.id, { status: "CONFIRMED" })}>Confirm Stall</button>
+                      ) : <span className="kpi-sub">Confirmed</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Ticket ID</th><th>Event</th><th>Attendee</th><th>Qty & Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                {state.eventTickets.map((tk) => (
+                  <tr key={tk.id}>
+                    <td><strong>{tk.id}</strong></td>
+                    <td>{tk.eventTitle}</td>
+                    <td>{tk.attendee}</td>
+                    <td>{tk.qty} ticket(s) · ₹{tk.amount}</td>
+                    <td><span className="badge badge-green">{tk.status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === "kitties" && (
         <div className="table-wrap">
           <table>
             <thead>
               <tr><th>Kitty Name</th><th>Host & Community</th><th>Pot & Collection</th><th>Report / Audit</th><th>Status</th><th>Actions</th></tr>
             </thead>
             <tbody>
-              {kitties.map((k) => (
+              {state.kitties.map((k) => (
                 <tr key={k.id}>
                   <td><strong>{k.name}</strong><div className="kpi-sub">{k.round}</div></td>
                   <td>{k.host}<div className="kpi-sub">{k.community}</div></td>
@@ -86,21 +130,23 @@ export function SocietyHelpView({
   state,
   onUpdateService,
   onUpdateUrgent,
+  onToggleAbuseSuspend,
   onSetUrgentLimit,
 }: {
   state: AdminState;
   onUpdateService: (id: string, patch: Partial<AdminService>) => void;
   onUpdateUrgent: (id: string, patch: Partial<AdminUrgent>) => void;
+  onToggleAbuseSuspend: (id: string) => void;
   onSetUrgentLimit: (n: number) => void;
 }) {
-  const [tab, setTab] = useState<"urgent" | "services" | "rules">("urgent");
+  const [tab, setTab] = useState<"urgent" | "services" | "abuse">("urgent");
 
   return (
     <div className="card">
       <div className="tabs" style={{ marginBottom: 14 }}>
         <button className={`tab ${tab === "urgent" ? "active" : ""}`} onClick={() => setTab("urgent")}>Urgent Help Monitor ({state.urgentRequests.length})</button>
         <button className={`tab ${tab === "services" ? "active" : ""}`} onClick={() => setTab("services")}>Service Providers ({state.services.length})</button>
-        <button className={`tab ${tab === "rules" ? "active" : ""}`} onClick={() => setTab("rules")}>Anti-Abuse Limits & Rules</button>
+        <button className={`tab ${tab === "abuse" ? "active" : ""}`} onClick={() => setTab("abuse")}>Abuse Flags, Limits & Rules ({state.abuseFlags.length})</button>
       </div>
 
       {tab === "urgent" && (
@@ -160,9 +206,9 @@ export function SocietyHelpView({
         </div>
       )}
 
-      {tab === "rules" && (
-        <div style={{ maxWidth: 420, display: "flex", flexDirection: "column", gap: 12 }}>
-          <div>
+      {tab === "abuse" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ maxWidth: 420 }}>
             <div className="kpi-label" style={{ marginBottom: 6 }}>Max Urgent Help Requests per User / Week</div>
             <input
               type="number"
@@ -170,9 +216,24 @@ export function SocietyHelpView({
               value={state.urgentMaxPerWeek}
               onChange={(e) => onSetUrgentLimit(Math.max(1, Number(e.target.value) || 1))}
             />
+            <div className="kpi-sub">Verified residents only · Medical requests show ambulance & guard-room numbers.</div>
           </div>
-          <div className="kpi-sub">
-            Verified residents only · Medical requests automatically display society ambulance & guard-room numbers.
+
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>User</th><th>Abuse Reason</th><th>Strikes</th><th>Access</th><th>Action</th></tr></thead>
+              <tbody>
+                {state.abuseFlags.map((ab) => (
+                  <tr key={ab.id}>
+                    <td><strong>{ab.user}</strong></td>
+                    <td>{ab.reason}</td>
+                    <td>{ab.strikes}</td>
+                    <td><span className={`badge ${ab.suspended ? "badge-red" : "badge-amber"}`}>{ab.suspended ? "SUSPENDED" : "WARNED"}</span></td>
+                    <td><button className={`btn btn-sm ${ab.suspended ? "btn-green" : "btn-red"}`} onClick={() => onToggleAbuseSuspend(ab.id)}>{ab.suspended ? "Restore Access" : "Suspend Urgent Access"}</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AdminCommunity, AdminListing, AdminOrder, AdminPayout, AdminState } from "../data/store";
+import type { AdminCommunity, AdminListing, AdminOrder, AdminPayout, AdminReview, AdminShop, AdminState } from "../data/store";
 
 export function CommunitiesView({
   communities,
@@ -15,6 +15,8 @@ export function CommunitiesView({
   const [city, setCity] = useState("Hyderabad");
   const [pinCode, setPinCode] = useState("");
   const [towers, setTowers] = useState("Tower A, Tower B");
+  const [nearbyName, setNearbyName] = useState<Record<string, string>>({});
+  const [nearbyDist, setNearbyDist] = useState<Record<string, string>>({});
 
   function handleAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -37,6 +39,15 @@ export function CommunitiesView({
     setPinCode("");
   }
 
+  function mapNearby(c: AdminCommunity) {
+    const nm = nearbyName[c.id]?.trim();
+    const km = Number(nearbyDist[c.id]);
+    if (!nm || !km) return;
+    onUpdateCommunity(c.id, { nearby: [...c.nearby, { name: nm, distanceKm: km }] });
+    setNearbyName((p) => ({ ...p, [c.id]: "" }));
+    setNearbyDist((p) => ({ ...p, [c.id]: "" }));
+  }
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <form className="card" onSubmit={handleAdd}>
@@ -54,14 +65,14 @@ export function CommunitiesView({
       </form>
 
       <div className="card">
-        <div className="card-title">Communities, RWA Partners & Clusters ({communities.length})</div>
+        <div className="card-title">Communities, RWA Partners, Towers & Nearby Mapping ({communities.length})</div>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Community</th>
                 <th>Towers & Sakhis</th>
-                <th>Nearby Mapping</th>
+                <th>Nearby Mapping (Road Distance)</th>
                 <th>RWA Partner</th>
                 <th>Cluster</th>
                 <th>Status / Actions</th>
@@ -79,7 +90,12 @@ export function CommunitiesView({
                     <div className="kpi-sub">{c.sakhis} verified Sakhis</div>
                   </td>
                   <td>
-                    {c.nearby.length ? c.nearby.map((n) => `${n.name} (${n.distanceKm} km)`).join(", ") : <span className="kpi-sub">None mapped</span>}
+                    <div>{c.nearby.length ? c.nearby.map((n) => `${n.name} (${n.distanceKm} km)`).join(", ") : <span className="kpi-sub">None mapped</span>}</div>
+                    <div className="row" style={{ marginTop: 6 }}>
+                      <input className="input" style={{ width: 130, padding: "4px 7px", fontSize: 12 }} placeholder="Nearby community" value={nearbyName[c.id] ?? ""} onChange={(e) => setNearbyName((p) => ({ ...p, [c.id]: e.target.value }))} />
+                      <input className="input" style={{ width: 65, padding: "4px 7px", fontSize: 12 }} placeholder="km" value={nearbyDist[c.id] ?? ""} onChange={(e) => setNearbyDist((p) => ({ ...p, [c.id]: e.target.value }))} />
+                      <button className="btn btn-sm" type="button" onClick={() => mapNearby(c)}>+ Map</button>
+                    </div>
                   </td>
                   <td>
                     <button
@@ -119,25 +135,36 @@ export function CommunitiesView({
 
 export function MarketplaceView({
   state,
+  onUpdateShop,
+  onToggleCategory,
+  onAddCategory,
   onUpdateListing,
+  onUpdateReview,
   onUpdateOrder,
   onUpdatePayout,
   onUpdateCommission,
 }: {
   state: AdminState;
+  onUpdateShop: (id: string, patch: Partial<AdminShop>) => void;
+  onToggleCategory: (name: string) => void;
+  onAddCategory: (name: string) => void;
   onUpdateListing: (id: string, patch: Partial<AdminListing>) => void;
+  onUpdateReview: (id: string, patch: Partial<AdminReview>) => void;
   onUpdateOrder: (id: string, patch: Partial<AdminOrder>) => void;
   onUpdatePayout: (id: string, patch: Partial<AdminPayout>) => void;
   onUpdateCommission: (pct: number, zeroPromo: boolean) => void;
 }) {
-  const [tab, setTab] = useState<"listings" | "orders" | "payouts" | "settings">("listings");
+  const [tab, setTab] = useState<"listings" | "shops" | "orders" | "reviews" | "payouts" | "settings">("listings");
+  const [newCat, setNewCat] = useState("");
 
   return (
     <div className="card">
       <div className="tabs" style={{ marginBottom: 14 }}>
-        <button className={`tab ${tab === "listings" ? "active" : ""}`} onClick={() => setTab("listings")}>Listings & Catalogues ({state.listings.length})</button>
+        <button className={`tab ${tab === "listings" ? "active" : ""}`} onClick={() => setTab("listings")}>Catalogues ({state.listings.length})</button>
+        <button className={`tab ${tab === "shops" ? "active" : ""}`} onClick={() => setTab("shops")}>Sellers & Shops ({state.shops.length})</button>
         <button className={`tab ${tab === "orders" ? "active" : ""}`} onClick={() => setTab("orders")}>Orders ({state.orders.length})</button>
-        <button className={`tab ${tab === "payouts" ? "active" : ""}`} onClick={() => setTab("payouts")}>Seller Payouts ({state.payouts.length})</button>
+        <button className={`tab ${tab === "reviews" ? "active" : ""}`} onClick={() => setTab("reviews")}>Reviews ({state.reviews.length})</button>
+        <button className={`tab ${tab === "payouts" ? "active" : ""}`} onClick={() => setTab("payouts")}>Payouts ({state.payouts.length})</button>
         <button className={`tab ${tab === "settings" ? "active" : ""}`} onClick={() => setTab("settings")}>Commission & Categories</button>
       </div>
 
@@ -164,6 +191,26 @@ export function MarketplaceView({
                       </button>
                     </div>
                   </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === "shops" && (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Shop Name</th><th>Seller & Community</th><th>Category</th><th>Items / Rating</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {state.shops.map((sh) => (
+                <tr key={sh.id}>
+                  <td><strong>{sh.shopName}</strong></td>
+                  <td>{sh.owner}<div className="kpi-sub">{sh.community}</div></td>
+                  <td>{sh.category}</td>
+                  <td>{sh.itemsCount} items · {sh.rating} ★</td>
+                  <td><span className={`badge ${sh.active ? "badge-green" : "badge-red"}`}>{sh.active ? "ACTIVE" : "SUSPENDED"}</span></td>
+                  <td><button className={`btn btn-sm ${sh.active ? "btn-red" : "btn-green"}`} onClick={() => onUpdateShop(sh.id, { active: !sh.active })}>{sh.active ? "Suspend" : "Activate"}</button></td>
                 </tr>
               ))}
             </tbody>
@@ -200,6 +247,25 @@ export function MarketplaceView({
         </div>
       )}
 
+      {tab === "reviews" && (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Listing</th><th>Reviewer</th><th>Rating & Comment</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {state.reviews.map((r) => (
+                <tr key={r.id}>
+                  <td><strong>{r.listing}</strong></td>
+                  <td>{r.reviewer}</td>
+                  <td>{r.rating} ★ — {r.comment} {r.flagged ? <span className="badge badge-red">FLAGGED</span> : null}</td>
+                  <td><span className={`badge ${r.status === "LIVE" ? "badge-green" : "badge-gray"}`}>{r.status}</span></td>
+                  <td><button className={`btn btn-sm ${r.status === "LIVE" ? "btn-red" : "btn-green"}`} onClick={() => onUpdateReview(r.id, { status: r.status === "LIVE" ? "HIDDEN" : "LIVE" })}>{r.status === "LIVE" ? "Hide" : "Restore"}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {tab === "payouts" && (
         <div className="table-wrap">
           <table>
@@ -229,7 +295,7 @@ export function MarketplaceView({
       )}
 
       {tab === "settings" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 460 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 520 }}>
           <div>
             <div className="kpi-label" style={{ marginBottom: 6 }}>Standard Marketplace Commission (%)</div>
             <input
@@ -250,6 +316,20 @@ export function MarketplaceView({
             >
               {state.zeroCommissionActive ? "Active (0%)" : "Inactive"}
             </button>
+          </div>
+          <div>
+            <div className="kpi-label" style={{ marginBottom: 8 }}>Bazaar Categories</div>
+            <div className="row" style={{ marginBottom: 8 }}>
+              {state.categories.map((cat) => (
+                <button key={cat.name} className={`btn btn-sm ${cat.active ? "btn-green" : ""}`} onClick={() => onToggleCategory(cat.name)}>
+                  {cat.name} {cat.active ? "✓" : "✕"}
+                </button>
+              ))}
+            </div>
+            <div className="row">
+              <input className="input" style={{ maxWidth: 220 }} placeholder="New category (e.g. WELLNESS)" value={newCat} onChange={(e) => setNewCat(e.target.value)} />
+              <button className="btn btn-primary btn-sm" onClick={() => { if (newCat.trim()) { onAddCategory(newCat.trim().toUpperCase()); setNewCat(""); } }}>+ Add Category</button>
+            </div>
           </div>
         </div>
       )}

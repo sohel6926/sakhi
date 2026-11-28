@@ -200,8 +200,20 @@ export default function App() {
           {currentItem.id === "marketplace" && (
             <MarketplaceView
               state={state}
+              onUpdateShop={(id, patch) =>
+                setState((s) => ({ ...s, shops: s.shops.map((sh) => (sh.id === id ? { ...sh, ...patch } : sh)) }))
+              }
+              onToggleCategory={(name) =>
+                setState((s) => ({ ...s, categories: s.categories.map((c) => (c.name === name ? { ...c, active: !c.active } : c)) }))
+              }
+              onAddCategory={(name) =>
+                setState((s) => ({ ...s, categories: [...s.categories, { name, active: true }] }))
+              }
               onUpdateListing={(id, patch) =>
                 setState((s) => ({ ...s, listings: s.listings.map((l) => (l.id === id ? { ...l, ...patch } : l)) }))
+              }
+              onUpdateReview={(id, patch) =>
+                setState((s) => ({ ...s, reviews: s.reviews.map((r) => (r.id === id ? { ...r, ...patch } : r)) }))
               }
               onUpdateOrder={(id, patch) =>
                 setState((s) => ({ ...s, orders: s.orders.map((o) => (o.id === id ? { ...o, ...patch } : o)) }))
@@ -217,10 +229,12 @@ export default function App() {
 
           {currentItem.id === "events" && (
             <EventsKittyView
-              events={state.events}
-              kitties={state.kitties}
+              state={state}
               onUpdateEvent={(id, patch) =>
                 setState((s) => ({ ...s, events: s.events.map((ev) => (ev.id === id ? { ...ev, ...patch } : ev)) }))
+              }
+              onUpdateStall={(id, patch) =>
+                setState((s) => ({ ...s, stalls: s.stalls.map((st) => (st.id === id ? { ...st, ...patch } : st)) }))
               }
               onUpdateKitty={(id, patch) =>
                 setState((s) => ({ ...s, kitties: s.kitties.map((k) => (k.id === id ? { ...k, ...patch } : k)) }))
@@ -236,6 +250,9 @@ export default function App() {
               }
               onUpdateUrgent={(id, patch) =>
                 setState((s) => ({ ...s, urgentRequests: s.urgentRequests.map((u) => (u.id === id ? { ...u, ...patch } : u)) }))
+              }
+              onToggleAbuseSuspend={(id) =>
+                setState((s) => ({ ...s, abuseFlags: s.abuseFlags.map((ab) => (ab.id === id ? { ...ab, suspended: !ab.suspended } : ab)) }))
               }
               onSetUrgentLimit={(urgentMaxPerWeek) => setState((s) => ({ ...s, urgentMaxPerWeek }))}
             />
@@ -253,15 +270,26 @@ export default function App() {
               onToggleOffer={(id) =>
                 setState((s) => ({ ...s, partnerOffers: s.partnerOffers.map((o) => (o.id === id ? { ...o, active: !o.active } : o)) }))
               }
+              onUpdateReferralCoins={(referralRewardCoins) =>
+                setState((s) => ({ ...s, appSettings: { ...s.appSettings, referralRewardCoins } }))
+              }
             />
           )}
 
           {currentItem.id === "safety" && (
             <ContentSafetyView
               posts={state.posts}
+              comments={state.comments}
+              reportsBlocks={state.reportsBlocks}
               sosAlerts={state.sosAlerts}
               onUpdatePost={(id, patch) =>
                 setState((s) => ({ ...s, posts: s.posts.map((p) => (p.id === id ? { ...p, ...patch } : p)) }))
+              }
+              onUpdateComment={(id, patch) =>
+                setState((s) => ({ ...s, comments: s.comments.map((c) => (c.id === id ? { ...c, ...patch } : c)) }))
+              }
+              onUpdateReportBlock={(id, patch) =>
+                setState((s) => ({ ...s, reportsBlocks: s.reportsBlocks.map((r) => (r.id === id ? { ...r, ...patch } : r)) }))
               }
               onUpdateSos={(id, patch) =>
                 setState((s) => ({ ...s, sosAlerts: s.sosAlerts.map((a) => (a.id === id ? { ...a, ...patch } : a)) }))
@@ -275,6 +303,9 @@ export default function App() {
               onToggleAi={(key) =>
                 setState((s) => ({ ...s, aiFeatures: s.aiFeatures.map((f) => (f.key === key ? { ...f, enabled: !f.enabled } : f)) }))
               }
+              onUpdateAiLimit={(key, field, val) =>
+                setState((s) => ({ ...s, aiFeatures: s.aiFeatures.map((f) => (f.key === key ? { ...f, [field]: val } : f)) }))
+              }
             />
           )}
 
@@ -286,6 +317,9 @@ export default function App() {
               }
               onToggleMentor={(id) =>
                 setState((s) => ({ ...s, mentors: s.mentors.map((m) => (m.id === id ? { ...m, verified: !m.verified } : m)) }))
+              }
+              onToggleMeetup={(id) =>
+                setState((s) => ({ ...s, meetups: s.meetups.map((mt) => (mt.id === id ? { ...mt, active: !mt.active } : mt)) }))
               }
             />
           )}
@@ -302,6 +336,9 @@ export default function App() {
               onToggleBanner={(id) =>
                 setState((s) => ({ ...s, banners: s.banners.map((b) => (b.id === id ? { ...b, active: !b.active } : b)) }))
               }
+              onAddBanner={(title, placement) =>
+                setState((s) => ({ ...s, banners: [{ id: `b_${Date.now()}`, title, placement, active: true }, ...s.banners] }))
+              }
             />
           )}
 
@@ -315,6 +352,9 @@ export default function App() {
               }
               onUpdateCms={(slug, content) =>
                 setState((s) => ({ ...s, cmsPages: s.cmsPages.map((p) => (p.slug === slug ? { ...p, content } : p)) }))
+              }
+              onUpdateLang={(key, lang, val) =>
+                setState((s) => ({ ...s, languageStrings: s.languageStrings.map((ls) => (ls.key === key ? { ...ls, [lang]: val } : ls)) }))
               }
               onUpdateSettings={(patch) => setState((s) => ({ ...s, appSettings: { ...s.appSettings, ...patch } }))}
             />

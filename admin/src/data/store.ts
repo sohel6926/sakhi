@@ -8,11 +8,12 @@ export type AdminUser = {
   tower: string;
   flat: string;
   residentType: "Owner" | "Tenant";
-  verification: "PROVISIONAL" | "PENDING" | "VERIFIED" | "HOLD";
+  verification: "PROVISIONAL" | "PENDING" | "VERIFIED" | "HOLD" | "REJECTED";
   idType: "DigiLocker (Aadhaar)" | "Voter ID" | "Driving Licence" | "Passport";
   livenessScore: number;
   faceMatchScore: number;
   holdReason: string | null;
+  appealNote: string | null;
   videoCallSlot: string | null;
   blocked: boolean;
   plan: "FREE" | "PLUS" | "PRO";
@@ -47,6 +48,27 @@ export type AdminListing = {
   orders: number;
 };
 
+export type AdminShop = {
+  id: string;
+  shopName: string;
+  owner: string;
+  community: string;
+  category: string;
+  itemsCount: number;
+  rating: number;
+  active: boolean;
+};
+
+export type AdminReview = {
+  id: string;
+  listing: string;
+  reviewer: string;
+  rating: number;
+  comment: string;
+  flagged: boolean;
+  status: "LIVE" | "HIDDEN";
+};
+
 export type AdminOrder = {
   id: string;
   item: string;
@@ -78,6 +100,24 @@ export type AdminEvent = {
   rsvps: number;
   stallsBooked: number;
   status: "APPROVED" | "PENDING" | "CANCELLED";
+};
+
+export type AdminStall = {
+  id: string;
+  eventTitle: string;
+  seller: string;
+  stallType: string;
+  fee: number;
+  status: "CONFIRMED" | "PENDING";
+};
+
+export type AdminEventTicket = {
+  id: string;
+  eventTitle: string;
+  attendee: string;
+  qty: number;
+  amount: number;
+  status: "PAID" | "CANCELLED";
 };
 
 export type AdminKitty = {
@@ -141,6 +181,24 @@ export type AdminPost = {
   createdAt: string;
 };
 
+export type AdminComment = {
+  id: string;
+  postTitle: string;
+  author: string;
+  text: string;
+  reports: number;
+  status: "LIVE" | "REMOVED";
+};
+
+export type AdminReportBlock = {
+  id: string;
+  reporter: string;
+  target: string;
+  type: "REPORT" | "BLOCK";
+  reason: string;
+  status: "OPEN" | "RESOLVED";
+};
+
 export type AdminSos = {
   id: string;
   user: string;
@@ -161,35 +219,47 @@ export type AdminTicket = {
 };
 
 export type AdminState = {
+  activeUsersToday: number;
   users: AdminUser[];
   communities: AdminCommunity[];
+  shops: AdminShop[];
+  categories: { name: string; active: boolean }[];
   listings: AdminListing[];
+  reviews: AdminReview[];
   orders: AdminOrder[];
   payouts: AdminPayout[];
   commissionPct: number;
   zeroCommissionActive: boolean;
   events: AdminEvent[];
+  stalls: AdminStall[];
+  eventTickets: AdminEventTicket[];
   kitties: AdminKitty[];
   services: AdminService[];
   urgentRequests: AdminUrgent[];
   urgentMaxPerWeek: number;
+  abuseFlags: { id: string; user: string; reason: string; strikes: number; suspended: boolean }[];
   scoreRules: { action: string; label: string; points: number }[];
   winners: AdminWinner[];
   partnerOffers: { id: string; brand: string; title: string; coinsCost: number; active: boolean }[];
   posts: AdminPost[];
+  comments: AdminComment[];
+  reportsBlocks: AdminReportBlock[];
   sosAlerts: AdminSos[];
   aiFeatures: { key: string; name: string; enabled: boolean; monthlyCalls: number; freeLimit: number; plusLimit: number }[];
   courses: { id: string; title: string; duration: string; enrolled: number; active: boolean }[];
   mentors: { id: string; name: string; expertise: string; slotsBooked: number; verified: boolean }[];
   circles: { id: string; name: string; members: number; maxMembers: number; city: string }[];
+  meetups: { id: string; title: string; city: string; date: string; attendees: number; active: boolean }[];
   notifications: { id: string; title: string; audience: string; sentAt: string; reach: number }[];
   banners: { id: string; title: string; placement: string; active: boolean }[];
   tickets: AdminTicket[];
   cmsPages: { slug: string; title: string; updatedAt: string; content: string }[];
+  languageStrings: { key: string; en: string; hi: string; te: string }[];
   appSettings: { defaultLanguage: "English" | "Hindi" | "Telugu"; dpdpRetentionDays: number; referralRewardCoins: number };
 };
 
 export const INITIAL_ADMIN_STATE: AdminState = {
+  activeUsersToday: 318,
   users: [
     {
       id: "u1",
@@ -204,6 +274,7 @@ export const INITIAL_ADMIN_STATE: AdminState = {
       livenessScore: 99,
       faceMatchScore: 97,
       holdReason: null,
+      appealNote: null,
       videoCallSlot: null,
       blocked: false,
       plan: "PRO",
@@ -223,6 +294,7 @@ export const INITIAL_ADMIN_STATE: AdminState = {
       livenessScore: 96,
       faceMatchScore: 92,
       holdReason: null,
+      appealNote: null,
       videoCallSlot: null,
       blocked: false,
       plan: "FREE",
@@ -242,6 +314,7 @@ export const INITIAL_ADMIN_STATE: AdminState = {
       livenessScore: 91,
       faceMatchScore: 84,
       holdReason: null,
+      appealNote: null,
       videoCallSlot: "Tomorrow, 11:00 AM (Trust Officer: Sunita)",
       blocked: false,
       plan: "PLUS",
@@ -261,6 +334,7 @@ export const INITIAL_ADMIN_STATE: AdminState = {
       livenessScore: 72,
       faceMatchScore: 68,
       holdReason: "Low lighting during blink check — requested video-call review",
+      appealNote: "Uploaded clearer rent agreement & requested morning video slot",
       videoCallSlot: "Pending user slot",
       blocked: false,
       plan: "FREE",
@@ -280,6 +354,7 @@ export const INITIAL_ADMIN_STATE: AdminState = {
       livenessScore: 99,
       faceMatchScore: 98,
       holdReason: null,
+      appealNote: null,
       videoCallSlot: null,
       blocked: false,
       plan: "PRO",
@@ -344,11 +419,28 @@ export const INITIAL_ADMIN_STATE: AdminState = {
       nearby: [],
     },
   ],
+  shops: [
+    { id: "sh1", shopName: "Kavitha's Homestyle Tiffin", owner: "Kavitha Iyer", community: "My Home Bhooja", category: "FOOD", itemsCount: 8, rating: 4.9, active: true },
+    { id: "sh2", shopName: "Meghana Kundan Studio", owner: "Meghana Rao", community: "My Home Bhooja", category: "FASHION", itemsCount: 12, rating: 4.8, active: true },
+    { id: "sh3", shopName: "Priya's Eggless Bakery", owner: "Priya Sharma", community: "My Home Bhooja", category: "FOOD", itemsCount: 5, rating: 4.9, active: true },
+  ],
+  categories: [
+    { name: "FOOD", active: true },
+    { name: "FASHION", active: true },
+    { name: "BEAUTY", active: true },
+    { name: "TUITION", active: true },
+    { name: "HANDMADE", active: true },
+    { name: "TAILORING", active: true },
+  ],
   listings: [
     { id: "l1", title: "Homestyle South Indian Tiffin", seller: "Kavitha Iyer", community: "My Home Bhooja", category: "FOOD", price: 180, status: "ACTIVE", boosted: true, rating: 4.9, orders: 42 },
     { id: "l2", title: "Handcrafted Kundan Earrings", seller: "Meghana Rao", community: "My Home Bhooja", category: "FASHION", price: 450, status: "ACTIVE", boosted: false, rating: 4.8, orders: 19 },
     { id: "l3", title: "Eggless Chocolate Truffle Cake", seller: "Priya Sharma", community: "My Home Bhooja", category: "FOOD", price: 550, status: "ACTIVE", boosted: false, rating: 4.9, orders: 27 },
     { id: "l4", title: "Bridal Mehendi Booking", seller: "Zoya Khan", community: "Prestige Shantiniketan", category: "BEAUTY", price: 1500, status: "PENDING", boosted: false, rating: 0, orders: 0 },
+  ],
+  reviews: [
+    { id: "rev1", listing: "Homestyle South Indian Tiffin", reviewer: "Sneha Nair", rating: 5, comment: "Hot idlis delivered right on time!", flagged: false, status: "LIVE" },
+    { id: "rev2", listing: "Handcrafted Kundan Earrings", reviewer: "Anonymous", rating: 1, comment: "Spam link attached in review", flagged: true, status: "LIVE" },
   ],
   orders: [
     { id: "ORD-901", item: "Homestyle South Indian Tiffin", buyer: "Sneha Nair", seller: "Kavitha Iyer", amount: 360, commission: 0, status: "DELIVERED", createdAt: "2026-11-28 09:15" },
@@ -365,6 +457,14 @@ export const INITIAL_ADMIN_STATE: AdminState = {
     { id: "e1", title: "Saree & Chai Evening", host: "Priya Sharma", community: "My Home Bhooja", venue: "Clubhouse Lawn", startsAt: "2026-11-30 17:00", pricePerHead: 250, rsvps: 19, stallsBooked: 4, status: "APPROVED" },
     { id: "e2", title: "Winter Flea & Diwali Bazaar", host: "Meghana Rao", community: "Aparna Sarovar Zenith", venue: "Central Amphitheatre", startsAt: "2026-12-06 16:00", pricePerHead: 100, rsvps: 42, stallsBooked: 12, status: "PENDING" },
   ],
+  stalls: [
+    { id: "st1", eventTitle: "Winter Flea & Diwali Bazaar", seller: "Meghana Rao", stallType: "Jewellery Table", fee: 500, status: "CONFIRMED" },
+    { id: "st2", eventTitle: "Winter Flea & Diwali Bazaar", seller: "Priya Sharma", stallType: "Bakery Counter", fee: 500, status: "PENDING" },
+  ],
+  eventTickets: [
+    { id: "tk1", eventTitle: "Saree & Chai Evening", attendee: "Sneha Nair", qty: 2, amount: 500, status: "PAID" },
+    { id: "tk2", eventTitle: "Saree & Chai Evening", attendee: "Ananya Reddy", qty: 1, amount: 250, status: "PAID" },
+  ],
   kitties: [
     { id: "k1", name: "Bhooja Blossom Kitty", host: "Priya Sharma", community: "My Home Bhooja", round: "Month 5 of 10", potAmount: 16000, paidCount: 6, totalMembers: 8, reported: false, reportReason: null, status: "ACTIVE" },
     { id: "k2", name: "Zenith Gold Kitty", host: "Swathi Reddy", community: "Aparna Sarovar Zenith", round: "Month 3 of 8", potAmount: 24000, paidCount: 7, totalMembers: 8, reported: true, reportReason: "One member delayed payment by 6 days; host requested audit", status: "ACTIVE" },
@@ -379,6 +479,9 @@ export const INITIAL_ADMIN_STATE: AdminState = {
     { id: "urg2", category: "MEDICINE", requester: "Ananya Reddy", community: "My Home Bhooja", note: "Need pediatric paracetamol drops urgently", status: "RESOLVED", responders: 3, resolutionMins: 9, createdAt: "3 hours ago" },
   ],
   urgentMaxPerWeek: 3,
+  abuseFlags: [
+    { id: "ab1", user: "Roshni Verma", reason: "2 unreturned spare-item borrows (>48h)", strikes: 2, suspended: false },
+  ],
   scoreRules: [
     { action: "URGENT_HELP_CONFIRMED", label: "Urgent help (confirmed by requester)", points: 10 },
     { action: "HOSTED_EVENT", label: "Hosted society event / kitty", points: 15 },
@@ -398,6 +501,14 @@ export const INITIAL_ADMIN_STATE: AdminState = {
   posts: [
     { id: "p1", author: "Ananya Reddy", community: "My Home Bhooja", kind: "UPDATE", text: "Fresh batch of eggless almond cookies coming out at 5 PM! 🍪", reports: 0, status: "LIVE", createdAt: "2h ago" },
     { id: "p2", author: "Unknown User", community: "Prestige Shantiniketan", kind: "PROMO", text: "External MLM crypto link — DM for guaranteed returns", reports: 4, status: "LIVE", createdAt: "45m ago" },
+  ],
+  comments: [
+    { id: "cm1", postTitle: "Fresh batch of eggless almond cookies...", author: "Sneha Nair", text: "Save 2 boxes for Tower D!", reports: 0, status: "LIVE" },
+    { id: "cm2", postTitle: "External MLM crypto link...", author: "Bot Account", text: "Click here for fast cash!", reports: 3, status: "LIVE" },
+  ],
+  reportsBlocks: [
+    { id: "rb1", reporter: "Priya Sharma", target: "Unknown User", type: "REPORT", reason: "External MLM spam in community feed", status: "OPEN" },
+    { id: "rb2", reporter: "Meghana Rao", target: "Bot Account", type: "BLOCK", reason: "Unsolicited promotional DM", status: "RESOLVED" },
   ],
   sosAlerts: [
     { id: "sos1", user: "Ananya Reddy", community: "My Home Bhooja", category: "MEDICINE", guardNotified: true, status: "RESOLVED", timestamp: "Today, 08:12 AM" },
@@ -421,6 +532,10 @@ export const INITIAL_ADMIN_STATE: AdminState = {
     { id: "cir1", name: "Hyderabad Home Bakers Circle", members: 8, maxMembers: 8, city: "Hyderabad" },
     { id: "cir2", name: "Whitefield Craft & Jewellery", members: 6, maxMembers: 8, city: "Bengaluru" },
   ],
+  meetups: [
+    { id: "mt1", title: "Hyderabad Women Founders Chai Meetup", city: "Hyderabad", date: "2026-12-08", attendees: 34, active: true },
+    { id: "mt2", title: "Whitefield Home Chefs Showcase", city: "Bengaluru", date: "2026-12-14", attendees: 22, active: true },
+  ],
   notifications: [
     { id: "n1", title: "Diwali Bazaar Zero-Commission Week is LIVE ✨", audience: "All Verified Sellers", sentAt: "Yesterday, 6:00 PM", reach: 312 },
     { id: "n2", title: "Monday 8 PM: Sakhi of the Week announcement!", audience: "Hyderabad Cluster", sentAt: "2 days ago", reach: 460 },
@@ -436,6 +551,10 @@ export const INITIAL_ADMIN_STATE: AdminState = {
   cmsPages: [
     { slug: "privacy", title: "Privacy Policy (DPDP Act 2023)", updatedAt: "2026-11-15", content: "Aadhaar numbers are never stored. Flat numbers are never shown to other members." },
     { slug: "terms", title: "Terms of Use & Community Guidelines", updatedAt: "2026-11-15", content: "Women-only verified communities. Respectful conduct and zero spam." },
+  ],
+  languageStrings: [
+    { key: "welcome_tagline", en: "Your society, your sisterhood, your business.", hi: "आपकी सोसायटी, आपकी सहेलियाँ, आपका बिज़नेस।", te: "మీ సొసైటీ, మీ సహచరులు, మీ వ్యాపారం." },
+    { key: "urgent_banner", en: "Need help in 10 mins? Ask verified neighbours.", hi: "10 मिनट में मदद चाहिए? सत्यापित पड़ोसियों से पूछें।", te: "10 నిమిషాల్లో సహాయం కావాలా? పొరుగువారిని అడగండి." },
   ],
   appSettings: {
     defaultLanguage: "English",

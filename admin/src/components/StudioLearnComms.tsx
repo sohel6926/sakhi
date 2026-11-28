@@ -4,9 +4,11 @@ import { downloadCsv, type AdminState, type AdminTicket } from "../data/store";
 export function AiStudioView({
   state,
   onToggleAi,
+  onUpdateAiLimit,
 }: {
   state: AdminState;
   onToggleAi: (key: string) => void;
+  onUpdateAiLimit: (key: string, field: "freeLimit" | "plusLimit", val: number) => void;
 }) {
   return (
     <div className="card">
@@ -14,15 +16,15 @@ export function AiStudioView({
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Feature</th><th>Monthly Calls</th><th>Free Limit</th><th>Plus Limit</th><th>Pro Limit</th><th>Status</th></tr>
+            <tr><th>Feature</th><th>Monthly Calls</th><th>Free Limit (/mo)</th><th>Plus Limit (/mo)</th><th>Pro Limit</th><th>Status</th></tr>
           </thead>
           <tbody>
             {state.aiFeatures.map((f) => (
               <tr key={f.key}>
                 <td><strong>{f.name}</strong></td>
                 <td>{f.monthlyCalls.toLocaleString("en-IN")}</td>
-                <td>{f.freeLimit}/mo</td>
-                <td>{f.plusLimit}/mo</td>
+                <td><input type="number" className="input" style={{ width: 80 }} value={f.freeLimit} onChange={(e) => onUpdateAiLimit(f.key, "freeLimit", Number(e.target.value) || 0)} /></td>
+                <td><input type="number" className="input" style={{ width: 80 }} value={f.plusLimit} onChange={(e) => onUpdateAiLimit(f.key, "plusLimit", Number(e.target.value) || 0)} /></td>
                 <td>Unlimited</td>
                 <td>
                   <button className={`btn btn-sm ${f.enabled ? "btn-green" : "btn-red"}`} onClick={() => onToggleAi(f.key)}>
@@ -42,46 +44,67 @@ export function LearnMentorsView({
   state,
   onToggleCourse,
   onToggleMentor,
+  onToggleMeetup,
 }: {
   state: AdminState;
   onToggleCourse: (id: string) => void;
   onToggleMentor: (id: string) => void;
+  onToggleMeetup: (id: string) => void;
 }) {
   return (
-    <div className="grid-2">
-      <div className="card">
-        <div className="card-title">Courses & 21-Day Tracks</div>
-        <table>
-          <thead><tr><th>Course</th><th>Enrolled</th><th>Status</th></tr></thead>
-          <tbody>
-            {state.courses.map((c) => (
-              <tr key={c.id}>
-                <td><strong>{c.title}</strong><div className="kpi-sub">{c.duration}</div></td>
-                <td>{c.enrolled}</td>
-                <td><button className={`btn btn-sm ${c.active ? "btn-green" : ""}`} onClick={() => onToggleCourse(c.id)}>{c.active ? "Active" : "Paused"}</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-title">Courses & 21-Day Tracks</div>
+          <table>
+            <thead><tr><th>Course</th><th>Enrolled</th><th>Status</th></tr></thead>
+            <tbody>
+              {state.courses.map((c) => (
+                <tr key={c.id}>
+                  <td><strong>{c.title}</strong><div className="kpi-sub">{c.duration}</div></td>
+                  <td>{c.enrolled}</td>
+                  <td><button className={`btn btn-sm ${c.active ? "btn-green" : ""}`} onClick={() => onToggleCourse(c.id)}>{c.active ? "Active" : "Paused"}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="card">
+          <div className="card-title">Mentors & Circles</div>
+          <table>
+            <thead><tr><th>Mentor / Circle</th><th>Detail</th><th>Status</th></tr></thead>
+            <tbody>
+              {state.mentors.map((m) => (
+                <tr key={m.id}>
+                  <td><strong>{m.name}</strong><div className="kpi-sub">{m.expertise}</div></td>
+                  <td>{m.slotsBooked} slots booked</td>
+                  <td><button className={`btn btn-sm ${m.verified ? "btn-green" : "btn-amber"}`} onClick={() => onToggleMentor(m.id)}>{m.verified ? "Verified" : "Pending"}</button></td>
+                </tr>
+              ))}
+              {state.circles.map((cir) => (
+                <tr key={cir.id}>
+                  <td><strong>{cir.name}</strong><div className="kpi-sub">Circle · {cir.city}</div></td>
+                  <td>{cir.members}/{cir.maxMembers} members</td>
+                  <td><span className="badge badge-pink">Active</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="card">
-        <div className="card-title">Mentors & Circles</div>
+        <div className="card-title">City Meetups ({state.meetups.length})</div>
         <table>
-          <thead><tr><th>Mentor / Circle</th><th>Detail</th><th>Status</th></tr></thead>
+          <thead><tr><th>Meetup</th><th>City & Date</th><th>Attendees</th><th>Status</th></tr></thead>
           <tbody>
-            {state.mentors.map((m) => (
-              <tr key={m.id}>
-                <td><strong>{m.name}</strong><div className="kpi-sub">{m.expertise}</div></td>
-                <td>{m.slotsBooked} slots booked</td>
-                <td><button className={`btn btn-sm ${m.verified ? "btn-green" : "btn-amber"}`} onClick={() => onToggleMentor(m.id)}>{m.verified ? "Verified" : "Pending"}</button></td>
-              </tr>
-            ))}
-            {state.circles.map((cir) => (
-              <tr key={cir.id}>
-                <td><strong>{cir.name}</strong><div className="kpi-sub">Circle · {cir.city}</div></td>
-                <td>{cir.members}/{cir.maxMembers} members</td>
-                <td><span className="badge badge-pink">Active</span></td>
+            {state.meetups.map((mt) => (
+              <tr key={mt.id}>
+                <td><strong>{mt.title}</strong></td>
+                <td>{mt.city} · {mt.date}</td>
+                <td>{mt.attendees}</td>
+                <td><button className={`btn btn-sm ${mt.active ? "btn-green" : ""}`} onClick={() => onToggleMeetup(mt.id)}>{mt.active ? "Live" : "Paused"}</button></td>
               </tr>
             ))}
           </tbody>
@@ -95,19 +118,30 @@ export function NotificationsBannersView({
   state,
   onSendNotification,
   onToggleBanner,
+  onAddBanner,
 }: {
   state: AdminState;
   onSendNotification: (title: string, audience: string) => void;
   onToggleBanner: (id: string) => void;
+  onAddBanner: (title: string, placement: string) => void;
 }) {
   const [title, setTitle] = useState("");
   const [audience, setAudience] = useState("All Verified Users");
+  const [bannerTitle, setBannerTitle] = useState("");
+  const [placement, setPlacement] = useState("Home Feed");
 
   function send(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
     onSendNotification(title.trim(), audience);
     setTitle("");
+  }
+
+  function addBanner(e: React.FormEvent) {
+    e.preventDefault();
+    if (!bannerTitle.trim()) return;
+    onAddBanner(bannerTitle.trim(), placement);
+    setBannerTitle("");
   }
 
   return (
@@ -138,6 +172,15 @@ export function NotificationsBannersView({
 
       <div className="card">
         <div className="card-title">In-App Banners</div>
+        <form onSubmit={addBanner} className="row" style={{ marginBottom: 12 }}>
+          <input className="input" style={{ flex: 1 }} placeholder="New banner headline…" value={bannerTitle} onChange={(e) => setBannerTitle(e.target.value)} />
+          <select className="select" style={{ width: 130 }} value={placement} onChange={(e) => setPlacement(e.target.value)}>
+            <option>Home Feed</option>
+            <option>Bazaar Top</option>
+            <option>Events Top</option>
+          </select>
+          <button className="btn btn-primary btn-sm" type="submit">+ Add</button>
+        </form>
         <table>
           <thead><tr><th>Banner</th><th>Placement</th><th>Status</th></tr></thead>
           <tbody>
@@ -157,12 +200,12 @@ export function NotificationsBannersView({
 
 export function ReportsView({ state }: { state: AdminState }) {
   const reports = [
-    { name: "Users & Verification Report", count: state.users.length, file: "sakhi-users.csv", rows: state.users },
-    { name: "Orders & Revenue Report", count: state.orders.length, file: "sakhi-orders.csv", rows: state.orders },
-    { name: "Seller Payouts Report", count: state.payouts.length, file: "sakhi-payouts.csv", rows: state.payouts },
-    { name: "Communities & RWA Report", count: state.communities.length, file: "sakhi-communities.csv", rows: state.communities },
-    { name: "Urgent Help & Engagement Report", count: state.urgentRequests.length, file: "sakhi-urgent-help.csv", rows: state.urgentRequests },
-    { name: "Weekly Winners & Rewards Report", count: state.winners.length, file: "sakhi-winners.csv", rows: state.winners },
+    { name: "User Report", count: state.users.length, file: "sakhi-users.csv", rows: state.users },
+    { name: "Revenue Report", count: state.orders.length, file: "sakhi-revenue.csv", rows: state.orders.map((o) => ({ id: o.id, amount: o.amount, commission: o.commission, status: o.status, createdAt: o.createdAt })) },
+    { name: "Order Report", count: state.orders.length, file: "sakhi-orders.csv", rows: state.orders },
+    { name: "Engagement Report", count: state.posts.length + state.urgentRequests.length, file: "sakhi-engagement.csv", rows: state.urgentRequests },
+    { name: "Verification Report", count: state.users.length, file: "sakhi-verification.csv", rows: state.users.map((u) => ({ id: u.id, name: u.name, community: u.community, idType: u.idType, verification: u.verification, livenessScore: u.livenessScore, faceMatchScore: u.faceMatchScore })) },
+    { name: "Payout Report", count: state.payouts.length + state.winners.length, file: "sakhi-payouts.csv", rows: state.payouts },
   ];
 
   return (
@@ -189,21 +232,24 @@ export function SupportCmsView({
   state,
   onUpdateTicket,
   onUpdateCms,
+  onUpdateLang,
   onUpdateSettings,
 }: {
   state: AdminState;
   onUpdateTicket: (id: string, status: AdminTicket["status"]) => void;
   onUpdateCms: (slug: string, content: string) => void;
+  onUpdateLang: (key: string, lang: "en" | "hi" | "te", val: string) => void;
   onUpdateSettings: (patch: Partial<AdminState["appSettings"]>) => void;
 }) {
-  const [tab, setTab] = useState<"tickets" | "cms" | "settings">("tickets");
+  const [tab, setTab] = useState<"tickets" | "cms" | "lang" | "settings">("tickets");
 
   return (
     <div className="card">
       <div className="tabs" style={{ marginBottom: 14 }}>
         <button className={`tab ${tab === "tickets" ? "active" : ""}`} onClick={() => setTab("tickets")}>Support Tickets ({state.tickets.length})</button>
-        <button className={`tab ${tab === "cms" ? "active" : ""}`} onClick={() => setTab("cms")}>CMS Pages</button>
-        <button className={`tab ${tab === "settings" ? "active" : ""}`} onClick={() => setTab("settings")}>Language & DPDP Settings</button>
+        <button className={`tab ${tab === "cms" ? "active" : ""}`} onClick={() => setTab("cms")}>CMS Static Pages</button>
+        <button className={`tab ${tab === "lang" ? "active" : ""}`} onClick={() => setTab("lang")}>Language Content (EN / HI / TE)</button>
+        <button className={`tab ${tab === "settings" ? "active" : ""}`} onClick={() => setTab("settings")}>Settings & DPDP</button>
       </div>
 
       {tab === "tickets" && (
@@ -237,6 +283,19 @@ export function SupportCmsView({
             <div key={p.slug}>
               <div className="kpi-label" style={{ marginBottom: 4 }}>{p.title} (/{p.slug})</div>
               <textarea className="textarea" rows={3} value={p.content} onChange={(e) => onUpdateCms(p.slug, e.target.value)} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "lang" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          {state.languageStrings.map((ls) => (
+            <div key={ls.key} style={{ border: "1px solid var(--line)", borderRadius: 10, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+              <strong><code>{ls.key}</code></strong>
+              <input className="input" value={ls.en} onChange={(e) => onUpdateLang(ls.key, "en", e.target.value)} placeholder="English" />
+              <input className="input" value={ls.hi} onChange={(e) => onUpdateLang(ls.key, "hi", e.target.value)} placeholder="Hindi" />
+              <input className="input" value={ls.te} onChange={(e) => onUpdateLang(ls.key, "te", e.target.value)} placeholder="Telugu" />
             </div>
           ))}
         </div>

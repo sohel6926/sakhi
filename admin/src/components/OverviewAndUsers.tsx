@@ -20,19 +20,19 @@ export function DashboardView({
     <>
       <div className="grid-4">
         <div className="card">
-          <div className="kpi-label">Total / Verified Users</div>
+          <div className="kpi-label">Users / Verified / Active Today</div>
           <div className="kpi-value">
             {state.users.length} <span style={{ fontSize: 16, color: "var(--green)" }}>/ {verifiedCount}</span>
           </div>
-          <div className="kpi-sub">{pendingVerify} awaiting verification</div>
+          <div className="kpi-sub">{state.activeUsersToday} active today · {pendingVerify} pending KYC</div>
         </div>
         <div className="card">
-          <div className="kpi-label">Communities</div>
-          <div className="kpi-value">{state.communities.length}</div>
-          <div className="kpi-sub">{state.communities.filter((c) => c.clusterActive).length} active clusters</div>
+          <div className="kpi-label">Communities & Events</div>
+          <div className="kpi-value">{state.communities.length} / {state.events.length}</div>
+          <div className="kpi-sub">{state.communities.filter((c) => c.clusterActive).length} clusters · {state.events.filter((e) => e.status === "APPROVED").length} live events</div>
         </div>
         <div className="card">
-          <div className="kpi-label">Orders & GMV</div>
+          <div className="kpi-label">Orders & Revenue (GMV)</div>
           <div className="kpi-value">₹{totalRevenue.toLocaleString("en-IN")}</div>
           <div className="kpi-sub">{state.orders.length} orders · {state.zeroCommissionActive ? "0% promo active" : `${state.commissionPct}% fee`}</div>
         </div>
@@ -115,11 +115,11 @@ export function UsersVerificationView({
   const [holdReason, setHoldReason] = useState<Record<string, string>>({});
   const [syncNote, setSyncNote] = useState<string | null>(null);
 
-  async function applyVerification(u: AdminUser, status: "VERIFIED" | "HOLD") {
-    const reason = status === "HOLD" ? holdReason[u.id]?.trim() || "Document or face check unclear — please retry" : null;
+  async function applyVerification(u: AdminUser, status: "VERIFIED" | "HOLD" | "REJECTED") {
+    const reason = status === "VERIFIED" ? null : holdReason[u.id]?.trim() || (status === "REJECTED" ? "ID / face match rejected" : "Document or face check unclear — please retry");
     onUpdateUser(u.id, { verification: status, holdReason: reason });
 
-    if (apiUrl && adminKey) {
+    if (apiUrl && adminKey && status !== "REJECTED") {
       try {
         const res = await fetch(`${apiUrl.replace(/\/$/, "")}/admin/users/${u.id}/verification`, {
           method: "POST",
@@ -138,12 +138,12 @@ export function UsersVerificationView({
     const matches = !q || u.name.toLowerCase().includes(q) || u.phone.includes(q) || u.community.toLowerCase().includes(q);
     if (!matches) return false;
     if (tab === "queue") return u.verification === "PENDING" || u.verification === "HOLD";
-    if (tab === "calls") return Boolean(u.videoCallSlot) || u.verification === "HOLD";
+    if (tab === "calls") return Boolean(u.videoCallSlot) || Boolean(u.appealNote) || u.verification === "HOLD";
     return true;
   });
 
   const badgeClass = (v: AdminUser["verification"]) =>
-    v === "VERIFIED" ? "badge-green" : v === "PENDING" ? "badge-amber" : v === "HOLD" ? "badge-red" : "badge-gray";
+    v === "VERIFIED" ? "badge-green" : v === "PENDING" ? "badge-amber" : v === "HOLD" || v === "REJECTED" ? "badge-red" : "badge-gray";
 
   return (
     <div className="card">
@@ -156,7 +156,7 @@ export function UsersVerificationView({
             All Users ({users.length})
           </button>
           <button className={`tab ${tab === "calls" ? "active" : ""}`} onClick={() => setTab("calls")}>
-            Video-Call Reviews & Appeals
+            Video-Call Reviews & Appeals ({users.filter((u) => Boolean(u.appealNote) || Boolean(u.videoCallSlot)).length})
           </button>
         </div>
         <input
@@ -177,7 +177,7 @@ export function UsersVerificationView({
               <th>User</th>
               <th>Community & Flat</th>
               <th>ID & Biometrics</th>
-              <th>Status</th>
+              <th>Status & Appeals</th>
               <th>Plan / Score</th>
               <th>Actions</th>
             </tr>
@@ -201,7 +201,8 @@ export function UsersVerificationView({
                 <td>
                   <span className={`badge ${badgeClass(u.verification)}`}>{u.verification}</span>
                   {u.blocked ? <span className="badge badge-red" style={{ marginLeft: 4 }}>BLOCKED</span> : null}
-                  {u.holdReason ? <div className="kpi-sub" style={{ maxWidth: 200 }}>{u.holdReason}</div> : null}
+                  {u.holdReason ? <div className="kpi-sub" style={{ maxWidth: 220 }}>{u.holdReason}</div> : null}
+                  {u.appealNote ? <div className="kpi-sub" style={{ color: "var(--blue)", maxWidth: 220 }}>Appeal: {u.appealNote}</div> : null}
                 </td>
                 <td>
                   <span className="badge badge-pink">{u.plan}</span>
@@ -216,7 +217,12 @@ export function UsersVerificationView({
                     ) : null}
                     {u.verification !== "HOLD" ? (
                       <button className="btn btn-sm btn-amber" onClick={() => applyVerification(u, "HOLD")}>
-                        Hold / Reject
+                        Hold
+                      </button>
+                    ) : null}
+                    {u.verification !== "REJECTED" ? (
+                      <button className="btn btn-sm btn-red" onClick={() => applyVerification(u, "REJECTED")}>
+                        Reject
                       </button>
                     ) : null}
                     <button
@@ -236,7 +242,7 @@ export function UsersVerificationView({
                     <input
                       className="input"
                       style={{ marginTop: 6, fontSize: 12, padding: "4px 8px" }}
-                      placeholder="Optional hold/reject reason…"
+                      placeholder="Hold / reject reason…"
                       value={holdReason[u.id] ?? ""}
                       onChange={(e) => setHoldReason((prev) => ({ ...prev, [u.id]: e.target.value }))}
                     />
