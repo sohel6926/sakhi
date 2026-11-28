@@ -1,0 +1,459 @@
+export type AdminRole = "SUPER_ADMIN" | "TRUST_OFFICER" | "COMMUNITY_MANAGER" | "SUPPORT";
+
+export type AdminUser = {
+  id: string;
+  name: string;
+  phone: string;
+  community: string;
+  tower: string;
+  flat: string;
+  residentType: "Owner" | "Tenant";
+  verification: "PROVISIONAL" | "PENDING" | "VERIFIED" | "HOLD";
+  idType: "DigiLocker (Aadhaar)" | "Voter ID" | "Driving Licence" | "Passport";
+  livenessScore: number;
+  faceMatchScore: number;
+  holdReason: string | null;
+  videoCallSlot: string | null;
+  blocked: boolean;
+  plan: "FREE" | "PLUS" | "PRO";
+  score: number;
+  joinedAt: string;
+};
+
+export type AdminCommunity = {
+  id: string;
+  name: string;
+  area: string;
+  city: string;
+  pinCode: string;
+  status: "APPROVED" | "PENDING";
+  rwaPartner: boolean;
+  clusterActive: boolean;
+  towers: string[];
+  sakhis: number;
+  nearby: { name: string; distanceKm: number }[];
+};
+
+export type AdminListing = {
+  id: string;
+  title: string;
+  seller: string;
+  community: string;
+  category: string;
+  price: number;
+  status: "ACTIVE" | "PENDING" | "HIDDEN";
+  boosted: boolean;
+  rating: number;
+  orders: number;
+};
+
+export type AdminOrder = {
+  id: string;
+  item: string;
+  buyer: string;
+  seller: string;
+  amount: number;
+  commission: number;
+  status: "PENDING" | "CONFIRMED" | "DELIVERED" | "REFUNDED";
+  createdAt: string;
+};
+
+export type AdminPayout = {
+  id: string;
+  seller: string;
+  upi: string;
+  amount: number;
+  ordersCount: number;
+  status: "PENDING" | "PAID";
+};
+
+export type AdminEvent = {
+  id: string;
+  title: string;
+  host: string;
+  community: string;
+  venue: string;
+  startsAt: string;
+  pricePerHead: number;
+  rsvps: number;
+  stallsBooked: number;
+  status: "APPROVED" | "PENDING" | "CANCELLED";
+};
+
+export type AdminKitty = {
+  id: string;
+  name: string;
+  host: string;
+  community: string;
+  round: string;
+  potAmount: number;
+  paidCount: number;
+  totalMembers: number;
+  reported: boolean;
+  reportReason: string | null;
+  status: "ACTIVE" | "FROZEN" | "RESOLVED";
+};
+
+export type AdminService = {
+  id: string;
+  name: string;
+  category: string;
+  community: string;
+  phone: string;
+  verified: boolean;
+  rating: number;
+  jobs: number;
+  availableNow: boolean;
+};
+
+export type AdminUrgent = {
+  id: string;
+  category: string;
+  requester: string;
+  community: string;
+  note: string;
+  status: "OPEN" | "RESOLVED" | "FLAGGED";
+  responders: number;
+  resolutionMins: number | null;
+  createdAt: string;
+};
+
+export type AdminWinner = {
+  id: string;
+  award: "Sakhi of the Week" | "Rising Sakhi";
+  user: string;
+  city: string;
+  points: number;
+  prize: number;
+  upi: string;
+  humanReviewed: boolean;
+  payoutStatus: "PENDING" | "PAID";
+};
+
+export type AdminPost = {
+  id: string;
+  author: string;
+  community: string;
+  kind: string;
+  text: string;
+  reports: number;
+  status: "LIVE" | "REMOVED";
+  createdAt: string;
+};
+
+export type AdminSos = {
+  id: string;
+  user: string;
+  community: string;
+  category: string;
+  guardNotified: boolean;
+  status: "ACTIVE" | "RESOLVED";
+  timestamp: string;
+};
+
+export type AdminTicket = {
+  id: string;
+  user: string;
+  subject: string;
+  category: "Verification" | "Payment" | "Safety" | "Bug";
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+  createdAt: string;
+};
+
+export type AdminState = {
+  users: AdminUser[];
+  communities: AdminCommunity[];
+  listings: AdminListing[];
+  orders: AdminOrder[];
+  payouts: AdminPayout[];
+  commissionPct: number;
+  zeroCommissionActive: boolean;
+  events: AdminEvent[];
+  kitties: AdminKitty[];
+  services: AdminService[];
+  urgentRequests: AdminUrgent[];
+  urgentMaxPerWeek: number;
+  scoreRules: { action: string; label: string; points: number }[];
+  winners: AdminWinner[];
+  partnerOffers: { id: string; brand: string; title: string; coinsCost: number; active: boolean }[];
+  posts: AdminPost[];
+  sosAlerts: AdminSos[];
+  aiFeatures: { key: string; name: string; enabled: boolean; monthlyCalls: number; freeLimit: number; plusLimit: number }[];
+  courses: { id: string; title: string; duration: string; enrolled: number; active: boolean }[];
+  mentors: { id: string; name: string; expertise: string; slotsBooked: number; verified: boolean }[];
+  circles: { id: string; name: string; members: number; maxMembers: number; city: string }[];
+  notifications: { id: string; title: string; audience: string; sentAt: string; reach: number }[];
+  banners: { id: string; title: string; placement: string; active: boolean }[];
+  tickets: AdminTicket[];
+  cmsPages: { slug: string; title: string; updatedAt: string; content: string }[];
+  appSettings: { defaultLanguage: "English" | "Hindi" | "Telugu"; dpdpRetentionDays: number; referralRewardCoins: number };
+};
+
+export const INITIAL_ADMIN_STATE: AdminState = {
+  users: [
+    {
+      id: "u1",
+      name: "Priya Sharma",
+      phone: "9849012345",
+      community: "My Home Bhooja",
+      tower: "Tower B",
+      flat: "B-1204",
+      residentType: "Owner",
+      verification: "VERIFIED",
+      idType: "DigiLocker (Aadhaar)",
+      livenessScore: 99,
+      faceMatchScore: 97,
+      holdReason: null,
+      videoCallSlot: null,
+      blocked: false,
+      plan: "PRO",
+      score: 94,
+      joinedAt: "2026-10-02",
+    },
+    {
+      id: "u2",
+      name: "Neha Kulkarni",
+      phone: "9849055112",
+      community: "My Home Bhooja",
+      tower: "Tower C",
+      flat: "C-803",
+      residentType: "Tenant",
+      verification: "PENDING",
+      idType: "Voter ID",
+      livenessScore: 96,
+      faceMatchScore: 92,
+      holdReason: null,
+      videoCallSlot: null,
+      blocked: false,
+      plan: "FREE",
+      score: 18,
+      joinedAt: "2026-11-27",
+    },
+    {
+      id: "u3",
+      name: "Swathi Reddy",
+      phone: "9849077889",
+      community: "Aparna Sarovar Zenith",
+      tower: "Tower A",
+      flat: "A-501",
+      residentType: "Owner",
+      verification: "PENDING",
+      idType: "Driving Licence",
+      livenessScore: 91,
+      faceMatchScore: 84,
+      holdReason: null,
+      videoCallSlot: "Tomorrow, 11:00 AM (Trust Officer: Sunita)",
+      blocked: false,
+      plan: "PLUS",
+      score: 25,
+      joinedAt: "2026-11-26",
+    },
+    {
+      id: "u4",
+      name: "Ritu Agarwal",
+      phone: "9849033441",
+      community: "Prestige Shantiniketan",
+      tower: "Tower 4",
+      flat: "4-902",
+      residentType: "Tenant",
+      verification: "HOLD",
+      idType: "Passport",
+      livenessScore: 72,
+      faceMatchScore: 68,
+      holdReason: "Low lighting during blink check — requested video-call review",
+      videoCallSlot: "Pending user slot",
+      blocked: false,
+      plan: "FREE",
+      score: 10,
+      joinedAt: "2026-11-24",
+    },
+    {
+      id: "u5",
+      name: "Kavitha Iyer",
+      phone: "9849099221",
+      community: "My Home Bhooja",
+      tower: "Tower B",
+      flat: "B-302",
+      residentType: "Owner",
+      verification: "VERIFIED",
+      idType: "DigiLocker (Aadhaar)",
+      livenessScore: 99,
+      faceMatchScore: 98,
+      holdReason: null,
+      videoCallSlot: null,
+      blocked: false,
+      plan: "PRO",
+      score: 112,
+      joinedAt: "2026-09-18",
+    },
+  ],
+  communities: [
+    {
+      id: "c1",
+      name: "My Home Bhooja",
+      area: "Gachibowli",
+      city: "Hyderabad",
+      pinCode: "500032",
+      status: "APPROVED",
+      rwaPartner: true,
+      clusterActive: true,
+      towers: ["Tower A", "Tower B", "Tower C", "Tower D", "Tower E"],
+      sakhis: 148,
+      nearby: [
+        { name: "My Home Abhra", distanceKm: 1.4 },
+        { name: "Jayabheri Orange County", distanceKm: 2.3 },
+      ],
+    },
+    {
+      id: "c2",
+      name: "Aparna Sarovar Zenith",
+      area: "Nallagandla",
+      city: "Hyderabad",
+      pinCode: "500019",
+      status: "APPROVED",
+      rwaPartner: true,
+      clusterActive: true,
+      towers: ["Tower A", "Tower B", "Tower C"],
+      sakhis: 112,
+      nearby: [{ name: "Aparna CyberLife", distanceKm: 1.1 }],
+    },
+    {
+      id: "c3",
+      name: "Prestige Shantiniketan",
+      area: "Whitefield",
+      city: "Bengaluru",
+      pinCode: "560048",
+      status: "APPROVED",
+      rwaPartner: false,
+      clusterActive: true,
+      towers: ["Tower 1", "Tower 2", "Tower 3", "Tower 4"],
+      sakhis: 204,
+      nearby: [{ name: "Brigade Cosmopolis", distanceKm: 1.8 }],
+    },
+    {
+      id: "c4",
+      name: "Rainbow Vistas Rock Garden",
+      area: "Moosapet",
+      city: "Hyderabad",
+      pinCode: "500018",
+      status: "PENDING",
+      rwaPartner: false,
+      clusterActive: false,
+      towers: ["Block A", "Block B"],
+      sakhis: 14,
+      nearby: [],
+    },
+  ],
+  listings: [
+    { id: "l1", title: "Homestyle South Indian Tiffin", seller: "Kavitha Iyer", community: "My Home Bhooja", category: "FOOD", price: 180, status: "ACTIVE", boosted: true, rating: 4.9, orders: 42 },
+    { id: "l2", title: "Handcrafted Kundan Earrings", seller: "Meghana Rao", community: "My Home Bhooja", category: "FASHION", price: 450, status: "ACTIVE", boosted: false, rating: 4.8, orders: 19 },
+    { id: "l3", title: "Eggless Chocolate Truffle Cake", seller: "Priya Sharma", community: "My Home Bhooja", category: "FOOD", price: 550, status: "ACTIVE", boosted: false, rating: 4.9, orders: 27 },
+    { id: "l4", title: "Bridal Mehendi Booking", seller: "Zoya Khan", community: "Prestige Shantiniketan", category: "BEAUTY", price: 1500, status: "PENDING", boosted: false, rating: 0, orders: 0 },
+  ],
+  orders: [
+    { id: "ORD-901", item: "Homestyle South Indian Tiffin", buyer: "Sneha Nair", seller: "Kavitha Iyer", amount: 360, commission: 0, status: "DELIVERED", createdAt: "2026-11-28 09:15" },
+    { id: "ORD-902", item: "Handcrafted Kundan Earrings", buyer: "Ananya Reddy", seller: "Meghana Rao", amount: 450, commission: 0, status: "CONFIRMED", createdAt: "2026-11-28 11:40" },
+    { id: "ORD-903", item: "Eggless Chocolate Truffle Cake", buyer: "Divya Menon", seller: "Priya Sharma", amount: 550, commission: 0, status: "PENDING", createdAt: "2026-11-28 14:20" },
+  ],
+  payouts: [
+    { id: "PAY-301", seller: "Kavitha Iyer", upi: "kavitha@okicici", amount: 7200, ordersCount: 40, status: "PENDING" },
+    { id: "PAY-302", seller: "Priya Sharma", upi: "priya@ybl", amount: 4850, ordersCount: 11, status: "PAID" },
+  ],
+  commissionPct: 5,
+  zeroCommissionActive: true,
+  events: [
+    { id: "e1", title: "Saree & Chai Evening", host: "Priya Sharma", community: "My Home Bhooja", venue: "Clubhouse Lawn", startsAt: "2026-11-30 17:00", pricePerHead: 250, rsvps: 19, stallsBooked: 4, status: "APPROVED" },
+    { id: "e2", title: "Winter Flea & Diwali Bazaar", host: "Meghana Rao", community: "Aparna Sarovar Zenith", venue: "Central Amphitheatre", startsAt: "2026-12-06 16:00", pricePerHead: 100, rsvps: 42, stallsBooked: 12, status: "PENDING" },
+  ],
+  kitties: [
+    { id: "k1", name: "Bhooja Blossom Kitty", host: "Priya Sharma", community: "My Home Bhooja", round: "Month 5 of 10", potAmount: 16000, paidCount: 6, totalMembers: 8, reported: false, reportReason: null, status: "ACTIVE" },
+    { id: "k2", name: "Zenith Gold Kitty", host: "Swathi Reddy", community: "Aparna Sarovar Zenith", round: "Month 3 of 8", potAmount: 24000, paidCount: 7, totalMembers: 8, reported: true, reportReason: "One member delayed payment by 6 days; host requested audit", status: "ACTIVE" },
+  ],
+  services: [
+    { id: "s1", name: "Lakshmi Tailoring & Falls/Pico", category: "TAILOR", community: "My Home Bhooja", phone: "9849011122", verified: true, rating: 4.9, jobs: 64, availableNow: true },
+    { id: "s2", name: "Sunita Aunty Cook", category: "COOK", community: "My Home Bhooja", phone: "9849022233", verified: true, rating: 4.7, jobs: 39, availableNow: true },
+    { id: "s3", name: "Asha Baby Care & Nanny", category: "NANNY", community: "Prestige Shantiniketan", phone: "9849044455", verified: false, rating: 4.6, jobs: 12, availableNow: false },
+  ],
+  urgentRequests: [
+    { id: "urg1", category: "GAS", requester: "Sneha Nair", community: "My Home Bhooja", note: "Cylinder finished mid-cooking — need induction or kettle for 30 mins", status: "OPEN", responders: 2, resolutionMins: null, createdAt: "25 mins ago" },
+    { id: "urg2", category: "MEDICINE", requester: "Ananya Reddy", community: "My Home Bhooja", note: "Need pediatric paracetamol drops urgently", status: "RESOLVED", responders: 3, resolutionMins: 9, createdAt: "3 hours ago" },
+  ],
+  urgentMaxPerWeek: 3,
+  scoreRules: [
+    { action: "URGENT_HELP_CONFIRMED", label: "Urgent help (confirmed by requester)", points: 10 },
+    { action: "HOSTED_EVENT", label: "Hosted society event / kitty", points: 15 },
+    { action: "REFERRAL_VERIFIED", label: "Verified neighbour referral", points: 12 },
+    { action: "ORDER_RATED_4PLUS", label: "Bazaar order rated 4★+", points: 3 },
+    { action: "POST", label: "Community post", points: 2 },
+    { action: "NO_SHOW", label: "Event no-show penalty", points: -5 },
+  ],
+  winners: [
+    { id: "w1", award: "Sakhi of the Week", user: "Kavitha Iyer", city: "Hyderabad", points: 112, prize: 5000, upi: "kavitha@okicici", humanReviewed: true, payoutStatus: "PENDING" },
+    { id: "w2", award: "Rising Sakhi", user: "Swathi Reddy", city: "Hyderabad", points: 48, prize: 1000, upi: "swathi@oksbi", humanReviewed: false, payoutStatus: "PENDING" },
+  ],
+  partnerOffers: [
+    { id: "po1", brand: "Fabindia", title: "₹500 off on ₹2,500+", coinsCost: 200, active: true },
+    { id: "po2", brand: "BigBasket", title: "Free delivery for 1 month", coinsCost: 120, active: true },
+  ],
+  posts: [
+    { id: "p1", author: "Ananya Reddy", community: "My Home Bhooja", kind: "UPDATE", text: "Fresh batch of eggless almond cookies coming out at 5 PM! 🍪", reports: 0, status: "LIVE", createdAt: "2h ago" },
+    { id: "p2", author: "Unknown User", community: "Prestige Shantiniketan", kind: "PROMO", text: "External MLM crypto link — DM for guaranteed returns", reports: 4, status: "LIVE", createdAt: "45m ago" },
+  ],
+  sosAlerts: [
+    { id: "sos1", user: "Ananya Reddy", community: "My Home Bhooja", category: "MEDICINE", guardNotified: true, status: "RESOLVED", timestamp: "Today, 08:12 AM" },
+  ],
+  aiFeatures: [
+    { key: "poster", name: "Festival Poster Maker", enabled: true, monthlyCalls: 412, freeLimit: 3, plusLimit: 30 },
+    { key: "caption", name: "Caption & WhatsApp Writer (EN/HI/TE)", enabled: true, monthlyCalls: 1240, freeLimit: 10, plusLimit: 100 },
+    { key: "price", name: "Price & Profit Helper", enabled: true, monthlyCalls: 680, freeLimit: 10, plusLimit: 100 },
+    { key: "udhaar", name: "Order & Udhaar Book (UPI Reminders)", enabled: true, monthlyCalls: 310, freeLimit: 5, plusLimit: 50 },
+    { key: "chat", name: "Ask Sakhi AI Assistant", enabled: true, monthlyCalls: 890, freeLimit: 10, plusLimit: 100 },
+  ],
+  courses: [
+    { id: "cr1", title: "Start Business in 21 Days", duration: "21 days", enrolled: 84, active: true },
+    { id: "cr2", title: "WhatsApp Catalogue & Pricing Mastery", duration: "5 modules", enrolled: 62, active: true },
+  ],
+  mentors: [
+    { id: "m1", name: "Shruti Deshmukh", expertise: "Home Food & FSSAI", slotsBooked: 14, verified: true },
+    { id: "m2", name: "Dr. Padma Rao", expertise: "Boutique & Instagram Growth", slotsBooked: 9, verified: true },
+  ],
+  circles: [
+    { id: "cir1", name: "Hyderabad Home Bakers Circle", members: 8, maxMembers: 8, city: "Hyderabad" },
+    { id: "cir2", name: "Whitefield Craft & Jewellery", members: 6, maxMembers: 8, city: "Bengaluru" },
+  ],
+  notifications: [
+    { id: "n1", title: "Diwali Bazaar Zero-Commission Week is LIVE ✨", audience: "All Verified Sellers", sentAt: "Yesterday, 6:00 PM", reach: 312 },
+    { id: "n2", title: "Monday 8 PM: Sakhi of the Week announcement!", audience: "Hyderabad Cluster", sentAt: "2 days ago", reach: 460 },
+  ],
+  banners: [
+    { id: "b1", title: "0% Commission on Bazaar orders this month", placement: "Bazaar Top", active: true },
+    { id: "b2", title: "Invite 2 neighbours, earn 100 Sakhi Coins", placement: "Home Feed", active: true },
+  ],
+  tickets: [
+    { id: "TKT-104", user: "Ritu Agarwal", subject: "Face liveness failed in low light — need video review", category: "Verification", status: "OPEN", createdAt: "2h ago" },
+    { id: "TKT-103", user: "Kavitha Iyer", subject: "Update UPI ID for weekly payout", category: "Payment", status: "IN_PROGRESS", createdAt: "Yesterday" },
+  ],
+  cmsPages: [
+    { slug: "privacy", title: "Privacy Policy (DPDP Act 2023)", updatedAt: "2026-11-15", content: "Aadhaar numbers are never stored. Flat numbers are never shown to other members." },
+    { slug: "terms", title: "Terms of Use & Community Guidelines", updatedAt: "2026-11-15", content: "Women-only verified communities. Respectful conduct and zero spam." },
+  ],
+  appSettings: {
+    defaultLanguage: "English",
+    dpdpRetentionDays: 90,
+    referralRewardCoins: 50,
+  },
+};
+
+export function downloadCsv(filename: string, rows: Record<string, unknown>[]) {
+  if (!rows.length) return;
+  const headers = Object.keys(rows[0]);
+  const escape = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = [headers.join(","), ...rows.map((r) => headers.map((h) => escape(r[h])).join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}

@@ -1,0 +1,252 @@
+import { useState } from "react";
+import type { AdminState, AdminUser } from "../data/store";
+
+export function DashboardView({
+  state,
+  onNavigate,
+}: {
+  state: AdminState;
+  onNavigate: (tab: string) => void;
+}) {
+  const verifiedCount = state.users.filter((u) => u.verification === "VERIFIED").length;
+  const pendingVerify = state.users.filter((u) => u.verification === "PENDING" || u.verification === "HOLD").length;
+  const openUrgent = state.urgentRequests.filter((u) => u.status === "OPEN").length;
+  const reportedPosts = state.posts.filter((p) => p.reports > 0 && p.status === "LIVE").length;
+  const totalRevenue = state.orders.reduce((s, o) => s + o.amount, 0);
+  const resolvedMins = state.urgentRequests.filter((u) => u.resolutionMins != null).map((u) => u.resolutionMins!);
+  const avgResolution = resolvedMins.length ? Math.round(resolvedMins.reduce((a, b) => a + b, 0) / resolvedMins.length) : 11;
+
+  return (
+    <>
+      <div className="grid-4">
+        <div className="card">
+          <div className="kpi-label">Total / Verified Users</div>
+          <div className="kpi-value">
+            {state.users.length} <span style={{ fontSize: 16, color: "var(--green)" }}>/ {verifiedCount}</span>
+          </div>
+          <div className="kpi-sub">{pendingVerify} awaiting verification</div>
+        </div>
+        <div className="card">
+          <div className="kpi-label">Communities</div>
+          <div className="kpi-value">{state.communities.length}</div>
+          <div className="kpi-sub">{state.communities.filter((c) => c.clusterActive).length} active clusters</div>
+        </div>
+        <div className="card">
+          <div className="kpi-label">Orders & GMV</div>
+          <div className="kpi-value">₹{totalRevenue.toLocaleString("en-IN")}</div>
+          <div className="kpi-sub">{state.orders.length} orders · {state.zeroCommissionActive ? "0% promo active" : `${state.commissionPct}% fee`}</div>
+        </div>
+        <div className="card">
+          <div className="kpi-label">Urgent Help & Avg Resolution</div>
+          <div className="kpi-value">{avgResolution} min</div>
+          <div className="kpi-sub">{openUrgent} open request(s) right now</div>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-title">
+            <span>Action Queues</span>
+            <span className="badge badge-pink">Live</span>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="toolbar" style={{ padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
+              <span>🪪 Pending / On-Hold Verifications</span>
+              <div className="row">
+                <span className="badge badge-amber">{pendingVerify}</span>
+                <button className="btn btn-sm" onClick={() => onNavigate("users")}>Review</button>
+              </div>
+            </div>
+            <div className="toolbar" style={{ padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
+              <span>🚩 Reported Posts & Content</span>
+              <div className="row">
+                <span className="badge badge-red">{reportedPosts}</span>
+                <button className="btn btn-sm" onClick={() => onNavigate("safety")}>Moderate</button>
+              </div>
+            </div>
+            <div className="toolbar" style={{ padding: "8px 0", borderBottom: "1px solid var(--line)" }}>
+              <span>🎉 Events Awaiting Approval</span>
+              <div className="row">
+                <span className="badge badge-blue">{state.events.filter((e) => e.status === "PENDING").length}</span>
+                <button className="btn btn-sm" onClick={() => onNavigate("events")}>Open</button>
+              </div>
+            </div>
+            <div className="toolbar" style={{ padding: "8px 0" }}>
+              <span>🏆 Weekly Prize Payouts Pending</span>
+              <div className="row">
+                <span className="badge badge-green">{state.winners.filter((w) => w.payoutStatus === "PENDING").length}</span>
+                <button className="btn btn-sm" onClick={() => onNavigate("rewards")}>Review</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-title">
+            <span>Platform Snapshot</span>
+            <button className="btn btn-sm" onClick={() => onNavigate("reports")}>Export Reports</button>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 13.5 }}>
+            <div className="toolbar"><span>Active Bazaar Listings</span><strong>{state.listings.filter((l) => l.status === "ACTIVE").length}</strong></div>
+            <div className="toolbar"><span>Verified Service Providers</span><strong>{state.services.filter((s) => s.verified).length} / {state.services.length}</strong></div>
+            <div className="toolbar"><span>Active Kitty Pots</span><strong>{state.kitties.length} (₹{state.kitties.reduce((s, k) => s + k.potAmount, 0).toLocaleString("en-IN")})</strong></div>
+            <div className="toolbar"><span>AI Studio Monthly Calls</span><strong>{state.aiFeatures.reduce((s, f) => s + f.monthlyCalls, 0).toLocaleString("en-IN")}</strong></div>
+            <div className="toolbar"><span>Open Support Tickets</span><strong>{state.tickets.filter((t) => t.status !== "RESOLVED").length}</strong></div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function UsersVerificationView({
+  users,
+  apiUrl,
+  adminKey,
+  onUpdateUser,
+}: {
+  users: AdminUser[];
+  apiUrl: string;
+  adminKey: string;
+  onUpdateUser: (id: string, patch: Partial<AdminUser>) => void;
+}) {
+  const [tab, setTab] = useState<"queue" | "all" | "calls">("queue");
+  const [search, setSearch] = useState("");
+  const [holdReason, setHoldReason] = useState<Record<string, string>>({});
+  const [syncNote, setSyncNote] = useState<string | null>(null);
+
+  async function applyVerification(u: AdminUser, status: "VERIFIED" | "HOLD") {
+    const reason = status === "HOLD" ? holdReason[u.id]?.trim() || "Document or face check unclear — please retry" : null;
+    onUpdateUser(u.id, { verification: status, holdReason: reason });
+
+    if (apiUrl && adminKey) {
+      try {
+        const res = await fetch(`${apiUrl.replace(/\/$/, "")}/admin/users/${u.id}/verification`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-admin-key": adminKey },
+          body: JSON.stringify({ status, reason }),
+        });
+        setSyncNote(res.ok ? `Synced ${u.name} (${status}) to live API` : `Local updated (API returned ${res.status})`);
+      } catch {
+        setSyncNote("Updated in Admin UI (live API unreachable)");
+      }
+    }
+  }
+
+  const filtered = users.filter((u) => {
+    const q = search.toLowerCase();
+    const matches = !q || u.name.toLowerCase().includes(q) || u.phone.includes(q) || u.community.toLowerCase().includes(q);
+    if (!matches) return false;
+    if (tab === "queue") return u.verification === "PENDING" || u.verification === "HOLD";
+    if (tab === "calls") return Boolean(u.videoCallSlot) || u.verification === "HOLD";
+    return true;
+  });
+
+  const badgeClass = (v: AdminUser["verification"]) =>
+    v === "VERIFIED" ? "badge-green" : v === "PENDING" ? "badge-amber" : v === "HOLD" ? "badge-red" : "badge-gray";
+
+  return (
+    <div className="card">
+      <div className="toolbar" style={{ marginBottom: 14 }}>
+        <div className="tabs" style={{ borderBottom: "none", paddingBottom: 0 }}>
+          <button className={`tab ${tab === "queue" ? "active" : ""}`} onClick={() => setTab("queue")}>
+            Verification Queue ({users.filter((u) => u.verification === "PENDING" || u.verification === "HOLD").length})
+          </button>
+          <button className={`tab ${tab === "all" ? "active" : ""}`} onClick={() => setTab("all")}>
+            All Users ({users.length})
+          </button>
+          <button className={`tab ${tab === "calls" ? "active" : ""}`} onClick={() => setTab("calls")}>
+            Video-Call Reviews & Appeals
+          </button>
+        </div>
+        <input
+          className="input"
+          style={{ maxWidth: 260 }}
+          placeholder="Search name, phone, community…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {syncNote ? <div className="badge badge-blue" style={{ marginBottom: 10 }}>{syncNote}</div> : null}
+
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Community & Flat</th>
+              <th>ID & Biometrics</th>
+              <th>Status</th>
+              <th>Plan / Score</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((u) => (
+              <tr key={u.id}>
+                <td>
+                  <strong>{u.name}</strong>
+                  <div className="kpi-sub">+91 {u.phone} · {u.residentType}</div>
+                </td>
+                <td>
+                  {u.community}
+                  <div className="kpi-sub">{u.tower}, {u.flat}</div>
+                </td>
+                <td>
+                  <div>{u.idType}</div>
+                  <div className="kpi-sub">Liveness {u.livenessScore}% · Match {u.faceMatchScore}%</div>
+                  {u.videoCallSlot ? <div className="kpi-sub" style={{ color: "var(--blue)" }}>📹 {u.videoCallSlot}</div> : null}
+                </td>
+                <td>
+                  <span className={`badge ${badgeClass(u.verification)}`}>{u.verification}</span>
+                  {u.blocked ? <span className="badge badge-red" style={{ marginLeft: 4 }}>BLOCKED</span> : null}
+                  {u.holdReason ? <div className="kpi-sub" style={{ maxWidth: 200 }}>{u.holdReason}</div> : null}
+                </td>
+                <td>
+                  <span className="badge badge-pink">{u.plan}</span>
+                  <div className="kpi-sub">Score: {u.score}</div>
+                </td>
+                <td>
+                  <div className="row">
+                    {u.verification !== "VERIFIED" ? (
+                      <button className="btn btn-sm btn-green" onClick={() => applyVerification(u, "VERIFIED")}>
+                        Approve
+                      </button>
+                    ) : null}
+                    {u.verification !== "HOLD" ? (
+                      <button className="btn btn-sm btn-amber" onClick={() => applyVerification(u, "HOLD")}>
+                        Hold / Reject
+                      </button>
+                    ) : null}
+                    <button
+                      className="btn btn-sm"
+                      onClick={() => onUpdateUser(u.id, { videoCallSlot: "Scheduled: Tomorrow 4:00 PM" })}
+                    >
+                      Schedule Call
+                    </button>
+                    <button
+                      className={`btn btn-sm ${u.blocked ? "btn-green" : "btn-red"}`}
+                      onClick={() => onUpdateUser(u.id, { blocked: !u.blocked })}
+                    >
+                      {u.blocked ? "Unblock" : "Block"}
+                    </button>
+                  </div>
+                  {u.verification !== "VERIFIED" ? (
+                    <input
+                      className="input"
+                      style={{ marginTop: 6, fontSize: 12, padding: "4px 8px" }}
+                      placeholder="Optional hold/reject reason…"
+                      value={holdReason[u.id] ?? ""}
+                      onChange={(e) => setHoldReason((prev) => ({ ...prev, [u.id]: e.target.value }))}
+                    />
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
