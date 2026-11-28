@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert } from "react-native";
+import { showAlert } from "./alert";
 import { api, ApiError } from "./api";
 
 /** Fetches on screen focus (and whenever the path changes); returns data + reload. */
@@ -34,15 +34,15 @@ export function useApi<T>(path: string | null) {
 /** Shows a friendly alert; routes plan limits to the paywall and locked actions to verification info. */
 export function handleError(e: unknown) {
   if (e instanceof ApiError && e.code === "UPGRADE_REQUIRED") {
-    Alert.alert("Upgrade to unlock", e.message, [
+    showAlert("Upgrade to unlock", e.message, [
       { text: "Not now", style: "cancel" },
       { text: "See plans", onPress: () => router.push("/plans") },
     ]);
     return;
   }
   if (e instanceof ApiError && e.code === "NOT_VERIFIED") {
-    Alert.alert("Almost there 🌸", e.message);
+    showAlert("Almost there 🌸", e.message);
     return;
   }
-  Alert.alert("Oops", e instanceof Error ? e.message : "Something went wrong");
+  showAlert("Oops", e instanceof Error ? e.message : "Something went wrong");
 }

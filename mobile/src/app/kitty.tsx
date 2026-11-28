@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Avatar, Button, Card, H2, Note, Row, Screen, Small } from "@/components/ui";
+import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
 import { colors, rupees } from "@/lib/theme";
 import type { Kitty } from "@/lib/types";
@@ -27,7 +28,7 @@ export default function KittyScreen() {
   async function remind() {
     try {
       const r = await api<{ reminded: number }>(`/kitties/${k!.id}/remind`, { method: "POST" });
-      Alert.alert("Reminders sent 📩", `${r.reminded} member(s) got a gentle UPI reminder.`);
+      showAlert("Reminders sent 📩", `${r.reminded} member(s) got a gentle UPI reminder.`);
     } catch (e) {
       handleError(e);
     }
@@ -37,7 +38,7 @@ export default function KittyScreen() {
     setBusy(true);
     try {
       const r = await api<{ winner: { name: string }; pot: number; draw: { seedHash: string } }>(`/kitties/${k!.id}/draw`, { method: "POST" });
-      Alert.alert("🎲 We have a winner!", `${r.winner.name} wins ${rupees(r.pot)}.\n\nTamper-proof code: ${r.draw.seedHash.slice(0, 16)}…`);
+      showAlert("🎲 We have a winner!", `${r.winner.name} wins ${rupees(r.pot)}.\n\nTamper-proof code: ${r.draw.seedHash.slice(0, 16)}…`);
       reload();
     } catch (e) {
       handleError(e);

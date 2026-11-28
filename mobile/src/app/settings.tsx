@@ -1,6 +1,7 @@
 import { router } from "expo-router";
-import { Alert, Linking, Text } from "react-native";
+import { Linking, Text } from "react-native";
 import { Button, Card, Note, Row, Screen, Small } from "@/components/ui";
+import { showAlert } from "@/lib/alert";
 import { api, API_URL } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { handleError } from "@/lib/useApi";
@@ -15,7 +16,7 @@ export default function Settings() {
   }
 
   function deleteAccount() {
-    Alert.alert(
+    showAlert(
       "Delete your account?",
       "Your profile, posts and listings are removed and you're signed out. Paid subscriptions must be cancelled separately in the Play Store / App Store. This can't be undone.",
       [

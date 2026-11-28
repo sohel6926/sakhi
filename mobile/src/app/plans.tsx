@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Linking, Platform, Pressable, Text, View } from "react-native";
+import { Linking, Platform, Pressable, Text, View } from "react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 import { Badge, Button, Card, Chip, H1, Loading, Note, P, Row, Screen, Small } from "@/components/ui";
+import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
 import { buy, isUserCancelled, loadStorePackages, restore, storeBillingEnabled } from "@/lib/purchases";
 import { useSession } from "@/lib/session";
@@ -31,7 +32,7 @@ export default function Plans() {
     try {
       await buy(productId, packages);
       await refresh();
-      Alert.alert(`Welcome to ${p.name} ${TIER_EMOJI[p.tier]}`, "Your new limits are active now.", [{ text: "Great", onPress: () => router.back() }]);
+      showAlert(`Welcome to ${p.name} ${TIER_EMOJI[p.tier]}`, "Your new limits are active now.", [{ text: "Great", onPress: () => router.back() }]);
     } catch (e) {
       if (!isUserCancelled(e)) handleError(e);
     } finally {
@@ -48,7 +49,7 @@ export default function Plans() {
     try {
       await restore();
       await refresh();
-      Alert.alert("Purchases restored", "If you had an active plan, it's back.");
+      showAlert("Purchases restored", "If you had an active plan, it's back.");
     } catch (e) {
       handleError(e);
     }

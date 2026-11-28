@@ -40,7 +40,7 @@ async function sendSms(phone: string, code: string) {
     if (!res.ok) throw new HttpError(502, "Could not send the SMS. Please try again.");
     return;
   }
-  if (config.isProd) throw new Error("No SMS provider configured in production");
+  if (config.isProd && !config.demoMode) throw new Error("No SMS provider configured in production");
   console.log(`[dev] OTP for ${phone}: ${code}`);
 }
 
@@ -50,7 +50,7 @@ authRouter.post("/otp/request", otpLimiter, async (req, res) => {
   await prisma.otp.deleteMany({ where: { phone } });
   await prisma.otp.create({ data: { phone, codeHash: hash(`${phone}:${code}`), expiresAt: new Date(Date.now() + 5 * 60 * 1000) } });
   await sendSms(phone, code);
-  res.json({ ok: true, resendInSeconds: 24, ...(config.isProd ? {} : { devHint: "Development mode: use 123456" }) });
+  res.json({ ok: true, resendInSeconds: 24, ...(config.isProd && !config.demoMode ? {} : { devHint: "Development mode: use 123456" }) });
 });
 
 authRouter.post("/otp/verify", otpLimiter, async (req, res) => {

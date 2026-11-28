@@ -29,6 +29,10 @@ app.use(growthRouter);
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 app.use(errorHandler);
 
-app.listen(config.port, () => {
-  console.log(`Sakhi API listening on http://localhost:${config.port}`);
-});
+if (process.env.VERCEL !== "1") {
+  app.listen(config.port, () => {
+    console.log(`Sakhi API listening on http://localhost:${config.port}`);
+  });
+}
+
+export default app;

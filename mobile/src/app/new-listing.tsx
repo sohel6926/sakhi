@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { Button, Card, Chip, H2, Input, Note, Row, Screen, Small } from "@/components/ui";
+import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { rupees } from "@/lib/theme";
@@ -32,8 +33,8 @@ export default function NewListing() {
     setLoading(true);
     try {
       await api("/listings", { body: { title: title.trim(), description: description.trim() || undefined, price: Number(price), unit: unit.trim() || undefined, category: cat.key, emoji: cat.emoji } });
-      Alert.alert("You're live 🎉", "Your neighbours can order now. Want AI to write a WhatsApp status for it?", [
-        { text: "Later", onPress: () => router.back() },
+      showAlert("You're live 🎉", "Your neighbours can order now. Want AI to write a WhatsApp status for it?", [
+        { text: "Later", style: "cancel", onPress: () => router.back() },
         { text: "Write it", onPress: () => router.replace("/ai") },
       ]);
     } catch (e) {
@@ -46,7 +47,7 @@ export default function NewListing() {
   async function boost(id: string) {
     try {
       await api(`/listings/${id}/boost`, { method: "POST" });
-      Alert.alert("Boosted 📢", "Shown at the top of the Bazaar for 3 days.");
+      showAlert("Boosted 📢", "Shown at the top of the Bazaar for 3 days.");
       mine.reload();
     } catch (e) {
       handleError(e);

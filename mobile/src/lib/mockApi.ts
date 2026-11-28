@@ -1,0 +1,647 @@
+import type { EventItem, Kitty, Listing, Me, Outing, Plan, Post, PublicUser, Service, Tier, Urgent } from "./types";
+
+const NOW = Date.now();
+const hoursFromNow = (h: number) => new Date(NOW + h * 3600_000).toISOString();
+const hoursAgo = (h: number) => new Date(NOW - h * 3600_000).toISOString();
+
+const COMMUNITIES = [
+  { id: "c1", name: "My Home Bhooja", area: "Gachibowli", city: "Hyderabad", sakhis: 148 },
+  { id: "c2", name: "Aparna Sarovar Zenith", area: "Nallagandla", city: "Hyderabad", sakhis: 112 },
+  { id: "c3", name: "Prestige Shantiniketan", area: "Whitefield", city: "Bengaluru", sakhis: 204 },
+  { id: "c4", name: "Lodha Belmondo", area: "Gahunje", city: "Pune", sakhis: 89 },
+];
+
+const PLANS: Plan[] = [
+  {
+    tier: "FREE",
+    name: "Sakhi",
+    tagline: "Community is free forever",
+    priceMonthly: 0,
+    priceYearly: 0,
+    limits: { aiPerMonth: 10, activeListings: 3, boostsPerMonth: 0 },
+    features: ["Full society feed, kitty pot, events & outings", "Urgent help & verified services", "List up to 3 items in Bazaar", "10 AI captions / chats per month"],
+    example: { who: "Sneha", story: "Walks, kitty, borrowed a cylinder. Never pays." },
+  },
+  {
+    tier: "PLUS",
+    name: "Sakhi Plus",
+    tagline: "Grow your home business",
+    priceMonthly: 99,
+    priceYearly: 999,
+    limits: { aiPerMonth: 100, activeListings: 15, boostsPerMonth: 1 },
+    features: ["List up to 15 items in Bazaar", "100 AI captions / chats per month", "1 Bazaar boost per month", "Festival poster templates"],
+    example: { who: "Meghana (jewellery)", story: "12 designs + Diwali posters. One ₹450 sale covers 4 months." },
+  },
+  {
+    tier: "PRO",
+    name: "Sakhi Pro",
+    tagline: "Unlimited seller power",
+    priceMonthly: 199,
+    priceYearly: 1999,
+    limits: { aiPerMonth: null, activeListings: null, boostsPerMonth: 4 },
+    features: ["Unlimited Bazaar listings", "Unlimited AI Studio captions & chats", "4 Bazaar boosts per month", "Priority placement, analytics & 💎 Pro badge"],
+    example: { who: "Kavitha (tiffin)", story: "4 boosts → 3 new subscribers = ₹7,200/month, for ₹199." },
+  },
+];
+
+const PRIYA_TEMPLATE: Me = {
+  id: "u_priya",
+  name: "Priya Sharma",
+  occupation: "Home baker & kitty host",
+  tower: "Tower B",
+  flat: "B-1204",
+  verification: "VERIFIED",
+  holdReason: null,
+  coins: 340,
+  community: COMMUNITIES[0],
+  score: { score: 78, tier: { name: "Gold Sakhi", emoji: "🥇", min: 60 }, next: { name: "Diamond Sakhi", emoji: "💎", pointsAway: 22 } },
+  plan: { tier: "FREE", name: "Sakhi", period: null, status: "ACTIVE", expiresAt: null, aiUsed: 2, aiLimit: 10 },
+  earningsThisMonth: { amount: 4850, orders: 11 },
+};
+
+const NEW_USER_TEMPLATE: Me = {
+  id: "u_guest",
+  name: null,
+  occupation: null,
+  tower: null,
+  flat: null,
+  verification: "PROVISIONAL",
+  holdReason: null,
+  coins: 50,
+  community: null,
+  score: { score: 10, tier: { name: "Seedling", emoji: "🌱", min: 0 }, next: { name: "Bronze Sakhi", emoji: "🥉", pointsAway: 15 } },
+  plan: { tier: "FREE", name: "Sakhi", period: null, status: "ACTIVE", expiresAt: null, aiUsed: 0, aiLimit: 10 },
+  earningsThisMonth: { amount: 0, orders: 0 },
+};
+
+const state = {
+  me: null as Me | null,
+  posts: [
+    {
+      id: "p1",
+      text: "Fresh batch of eggless almond & rose cookies coming out of the oven at 5 PM! Ping me for a box 🍪🌸",
+      emoji: "🍪",
+      kind: "UPDATE",
+      price: null,
+      comments: 6,
+      createdAt: hoursAgo(1.5),
+      likes: 18,
+      likedByMe: false,
+      author: { id: "u_ananya", name: "Ananya Reddy", tower: "Tower A", occupation: "Baker", verified: true },
+    },
+    {
+      id: "p2",
+      text: "Anyone heading to Ikea / Inorbit around 4 PM? Happy to split a cab or pick up small items!",
+      emoji: "🚗",
+      kind: "UPDATE",
+      price: null,
+      comments: 4,
+      createdAt: hoursAgo(4),
+      likes: 11,
+      likedByMe: true,
+      author: { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", occupation: "Jewellery designer", verified: true },
+    },
+    {
+      id: "p3",
+      text: "Thank you Kavitha garu for dropping off paracetamol within 10 mins last night. Truly grateful for this sisterhood ❤️",
+      emoji: "🙏",
+      kind: "GRATITUDE",
+      price: null,
+      comments: 9,
+      createdAt: hoursAgo(9),
+      likes: 32,
+      likedByMe: false,
+      author: { id: "u_sneha", name: "Sneha Nair", tower: "Tower D", occupation: "Product manager", verified: true },
+    },
+  ] as Post[],
+  events: [
+    {
+      id: "e1",
+      title: "Saree & Chai Evening",
+      emoji: "🫖",
+      venue: "Clubhouse Lawn",
+      startsAt: hoursFromNow(28),
+      pricePerHead: 250,
+      theme: "Pastel florals",
+      category: "SOCIAL",
+      going: 19,
+      seatsLeft: 11,
+      rsvpd: true,
+    },
+    {
+      id: "e2",
+      title: "DIY Terracotta Painting",
+      emoji: "🎨",
+      venue: "Activity Room 2",
+      startsAt: hoursFromNow(76),
+      pricePerHead: 350,
+      theme: null,
+      category: "WORKSHOP",
+      going: 12,
+      seatsLeft: 8,
+      rsvpd: false,
+    },
+  ] as EventItem[],
+  kitties: [
+    {
+      id: "k1",
+      name: "Bhooja Blossom Kitty",
+      roundLabel: "November Round · Month 5 of 10",
+      monthlyAmount: 2000,
+      isHost: true,
+      collected: 12000,
+      paid: 6,
+      total: 8,
+      members: [
+        { id: "u_priya", name: "Priya Sharma", tower: "Tower B", occupation: "Home baker", verified: true, paid: true, hasWon: false },
+        { id: "u_ananya", name: "Ananya Reddy", tower: "Tower A", occupation: "Baker", verified: true, paid: true, hasWon: true },
+        { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", occupation: "Jewellery", verified: true, paid: true, hasWon: false },
+        { id: "u_kavitha", name: "Kavitha Iyer", tower: "Tower B", occupation: "Tiffin service", verified: true, paid: true, hasWon: false },
+        { id: "u_sneha", name: "Sneha Nair", tower: "Tower D", occupation: "PM", verified: true, paid: true, hasWon: false },
+        { id: "u_divya", name: "Divya Menon", tower: "Tower A", occupation: "Yoga coach", verified: true, paid: true, hasWon: false },
+        { id: "u_roshni", name: "Roshni Verma", tower: "Tower E", occupation: "Boutique", verified: true, paid: false, hasWon: false },
+        { id: "u_pooja", name: "Pooja Gupta", tower: "Tower C", occupation: "Tutor", verified: true, paid: false, hasWon: false },
+      ],
+    },
+  ] as Kitty[],
+  mySlots: ["SAT_EVENING", "SUN_MORNING"],
+  freeBySlot: { SAT_MORNING: 7, SAT_EVENING: 14, SUN_MORNING: 11, SUN_EVENING: 9 } as Record<string, number>,
+  outings: [
+    {
+      id: "o1",
+      title: "Durgam Cheruvu Morning Walk + Filter Coffee",
+      emoji: "☕",
+      place: "Durgam Cheruvu Park",
+      startsAt: hoursFromNow(36),
+      cost: "₹150 split cab",
+      tags: ["Morning", "Fitness", "Coffee"],
+      cabPool: true,
+      dayTrip: false,
+      going: 8,
+      joined: true,
+    },
+    {
+      id: "o2",
+      title: "Shilparamam Craft & Saree Trail",
+      emoji: "🛍️",
+      place: "Shilparamam, Madhapur",
+      startsAt: hoursFromNow(108),
+      cost: "₹300 approx",
+      tags: ["Shopping", "Afternoon"],
+      cabPool: true,
+      dayTrip: true,
+      going: 6,
+      joined: false,
+    },
+  ] as Outing[],
+  listings: [
+    {
+      id: "l1",
+      title: "Homestyle South Indian Tiffin",
+      description: "Fresh idli, sambar, coconut chutney & millet dosa batter delivered to your tower.",
+      emoji: "🍱",
+      category: "FOOD",
+      price: 180,
+      unit: "meal box",
+      rating: 4.9,
+      ratingCount: 42,
+      boosted: true,
+      seller: { id: "u_kavitha", name: "Kavitha Iyer", tower: "Tower B", occupation: "Tiffin kitchen", verified: true, pro: true },
+    },
+    {
+      id: "l2",
+      title: "Handcrafted Kundan Earrings",
+      description: "Lightweight festive jhumkas, customizable in 5 pastel shades.",
+      emoji: "👗",
+      category: "FASHION",
+      price: 450,
+      unit: "pair",
+      rating: 4.8,
+      ratingCount: 19,
+      boosted: false,
+      seller: { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", occupation: "Jewellery", verified: true, pro: false },
+    },
+    {
+      id: "l3",
+      title: "Eggless Chocolate Truffle Cake",
+      description: "500g rich dark ganache cake baked to order with 4h notice.",
+      emoji: "🍱",
+      category: "FOOD",
+      price: 550,
+      unit: "500g",
+      rating: 4.9,
+      ratingCount: 27,
+      boosted: false,
+      seller: { id: "u_priya", name: "Priya Sharma", tower: "Tower B", occupation: "Home baker", verified: true, pro: false },
+    },
+    {
+      id: "l4",
+      title: "Vedic Maths & Class 5–8 Tuition",
+      description: "Small batch of 4 kids, Mon–Fri 5–6 PM in Tower A.",
+      emoji: "📖",
+      category: "TUITION",
+      price: 2400,
+      unit: "month",
+      rating: 5.0,
+      ratingCount: 11,
+      boosted: false,
+      seller: { id: "u_pooja", name: "Pooja Gupta", tower: "Tower C", occupation: "Tutor", verified: true, pro: false },
+    },
+  ] as Listing[],
+  services: [
+    {
+      id: "s1",
+      name: "Lakshmi Tailoring & Falls/Pico",
+      category: "TAILOR",
+      location: "Tower A Basement / Home pickup",
+      distanceM: 120,
+      rating: 4.9,
+      jobs: 64,
+      priceNote: "Blouse from ₹450",
+      verifiedBy: 18,
+      availableNow: true,
+      review: "Super neat stitching and always delivers before the kitty party!",
+    },
+    {
+      id: "s2",
+      name: "Sunita Aunty Cook (North & South)",
+      category: "COOK",
+      location: "My Home Bhooja · Morning & Evening",
+      distanceM: 210,
+      rating: 4.7,
+      jobs: 39,
+      priceNote: "₹4,500/month",
+      verifiedBy: 12,
+      availableNow: true,
+      review: "Hygienic, punctual, makes amazing phulkas and dal.",
+    },
+    {
+      id: "s3",
+      name: "Ramesh Electrician & Inverter Care",
+      category: "ELECTRICIAN",
+      location: "Gachibowli Gate 2",
+      distanceM: 450,
+      rating: 4.8,
+      jobs: 51,
+      priceNote: "Visit ₹199",
+      verifiedBy: 23,
+      availableNow: false,
+      review: "Fixed our tripping MCB in 15 mins without overcharging.",
+    },
+  ] as Service[],
+  urgent: [
+    {
+      id: "urg1",
+      category: "GAS",
+      note: "Cylinder finished mid-cooking! Anyone in Tower B has an induction stove or spare kettle I can borrow for 30 mins?",
+      status: "OPEN",
+      createdAt: hoursAgo(0.4),
+      responders: 2,
+      requester: { id: "u_sneha", name: "Sneha Nair", tower: "Tower D", occupation: "PM", verified: true },
+      mine: false,
+      resolvedBy: null,
+      minutesToResolve: null,
+    },
+  ] as Urgent[],
+  mySpares: ["MEDICINE", "POWER"],
+  nearbySpares: { GAS: 2, MEDICINE: 5, POWER: 4, CHILD: 3, RIDE: 2 } as Record<string, number>,
+};
+
+function getMe(): Me {
+  if (!state.me) state.me = structuredClone(PRIYA_TEMPLATE);
+  return state.me;
+}
+
+export async function mockApi<T>(rawPath: string, method: string, body: any, authToken: string | null): Promise<T> {
+  // Small realistic delay so loading spinners & transitions feel natural
+  await new Promise((r) => setTimeout(r, 120));
+
+  const [path, queryStr] = rawPath.split("?");
+  const params = new URLSearchParams(queryStr ?? "");
+
+  // Auth
+  if (path === "/auth/otp/request" && method === "POST") {
+    return { ok: true, resendInSeconds: 24, devHint: "Demo mode: enter 123456 (try 9849012345 for pre-filled Priya)" } as T;
+  }
+  if (path === "/auth/otp/verify" && method === "POST") {
+    const phone = String(body?.phone ?? "");
+    state.me = phone === "9849012345" ? structuredClone(PRIYA_TEMPLATE) : structuredClone(NEW_USER_TEMPLATE);
+    return { token: `demo-token-${phone}` } as T;
+  }
+
+  // Session / Me
+  if (path === "/me" && method === "GET") {
+    if (!authToken) throw Object.assign(new Error("Unauthorized"), { status: 401 });
+    return getMe() as T;
+  }
+  if (path === "/me" && method === "PATCH") {
+    const me = getMe();
+    if (body?.name) me.name = body.name;
+    if (body?.occupation !== undefined) me.occupation = body.occupation;
+    return me as T;
+  }
+  if (path === "/me" && method === "DELETE") {
+    state.me = null;
+    return { ok: true } as T;
+  }
+  if (path === "/me/community" && method === "POST") {
+    const me = getMe();
+    me.community = COMMUNITIES.find((c) => c.id === body?.communityId) ?? COMMUNITIES[0];
+    me.tower = body?.tower ?? "Tower A";
+    me.flat = body?.flat ?? "A-402";
+    return me as T;
+  }
+  if (path === "/me/verification" && method === "POST") {
+    const me = getMe();
+    me.verification = "VERIFIED";
+    return me as T;
+  }
+  if (path === "/me/score" && method === "GET") {
+    return {
+      thisWeek: [
+        { action: "URGENT_HELP_CONFIRMED", count: 2, points: 20 },
+        { action: "HOSTED_EVENT", count: 1, points: 15 },
+        { action: "ORDER_RATED_4PLUS", count: 3, points: 9 },
+        { action: "POST", count: 2, points: 4 },
+      ],
+    } as T;
+  }
+
+  if (path === "/communities" && method === "GET") {
+    const q = (params.get("q") ?? "").toLowerCase();
+    return COMMUNITIES.filter((c) => !q || c.name.toLowerCase().includes(q) || c.area.toLowerCase().includes(q) || c.city.toLowerCase().includes(q)) as T;
+  }
+
+  // Home / Feed
+  if (path === "/feed" && method === "GET") return state.posts as T;
+  if (path === "/posts" && method === "POST") {
+    const me = getMe();
+    const post: Post = {
+      id: `p_${Date.now()}`,
+      text: body?.text ?? "",
+      emoji: body?.kind === "GRATITUDE" ? "🙏" : "🌸",
+      kind: body?.kind ?? "UPDATE",
+      price: null,
+      comments: 0,
+      createdAt: new Date().toISOString(),
+      likes: 0,
+      likedByMe: false,
+      author: { id: me.id, name: me.name ?? "Sakhi", tower: me.tower, occupation: me.occupation, verified: me.verification === "VERIFIED" },
+    };
+    state.posts.unshift(post);
+    return post as T;
+  }
+  const likeMatch = path.match(/^\/posts\/([^/]+)\/like$/);
+  if (likeMatch && method === "POST") {
+    const p = state.posts.find((x) => x.id === likeMatch[1]);
+    if (p) {
+      p.likedByMe = !p.likedByMe;
+      p.likes += p.likedByMe ? 1 : -1;
+    }
+    return { ok: true } as T;
+  }
+
+  // Events & Kitty
+  if (path === "/events" && method === "GET") return state.events as T;
+  if (path === "/events" && method === "POST") {
+    const ev: EventItem = {
+      id: `e_${Date.now()}`,
+      title: body?.title ?? "Community Meetup",
+      emoji: "🎉",
+      venue: body?.venue ?? "Clubhouse",
+      startsAt: body?.startsAt ?? hoursFromNow(48),
+      pricePerHead: Number(body?.pricePerHead) || 0,
+      theme: body?.theme ?? null,
+      category: "SOCIAL",
+      going: 1,
+      seatsLeft: Number(body?.capacity) || 20,
+      rsvpd: true,
+    };
+    state.events.unshift(ev);
+    return ev as T;
+  }
+  const rsvpMatch = path.match(/^\/events\/([^/]+)\/rsvp$/);
+  if (rsvpMatch && method === "POST") {
+    const ev = state.events.find((x) => x.id === rsvpMatch[1]);
+    if (ev) {
+      ev.rsvpd = !ev.rsvpd;
+      ev.going += ev.rsvpd ? 1 : -1;
+      ev.seatsLeft += ev.rsvpd ? -1 : 1;
+    }
+    return { ok: true } as T;
+  }
+
+  if (path === "/kitties/mine" && method === "GET") return state.kitties as T;
+  const kittyPaidMatch = path.match(/^\/kitties\/([^/]+)\/members\/([^/]+)\/paid$/);
+  if (kittyPaidMatch && method === "POST") {
+    const k = state.kitties.find((x) => x.id === kittyPaidMatch[1]);
+    const m = k?.members.find((x) => x.id === kittyPaidMatch[2]);
+    if (k && m) {
+      m.paid = Boolean(body?.paid);
+      k.paid = k.members.filter((x) => x.paid).length;
+      k.collected = k.paid * k.monthlyAmount;
+    }
+    return { ok: true } as T;
+  }
+  const kittyRemindMatch = path.match(/^\/kitties\/([^/]+)\/remind$/);
+  if (kittyRemindMatch && method === "POST") {
+    const k = state.kitties.find((x) => x.id === kittyRemindMatch[1]);
+    return { reminded: k ? k.total - k.paid : 0 } as T;
+  }
+  const kittyDrawMatch = path.match(/^\/kitties\/([^/]+)\/draw$/);
+  if (kittyDrawMatch && method === "POST") {
+    const k = state.kitties.find((x) => x.id === kittyDrawMatch[1]);
+    const eligible = k?.members.filter((m) => !m.hasWon) ?? [];
+    const winner = eligible[Math.floor(Math.random() * eligible.length)] ?? k?.members[0];
+    if (winner) winner.hasWon = true;
+    return {
+      winner: { name: winner?.name ?? "Priya Sharma" },
+      pot: (k?.monthlyAmount ?? 2000) * (k?.total ?? 8),
+      draw: { seedHash: "9f84c2a1b7e03d418c5a2f9e01b4d82c" },
+    } as T;
+  }
+
+  if (path === "/availability" && method === "GET") return { mySlots: state.mySlots, freeBySlot: state.freeBySlot } as T;
+  if (path === "/availability" && method === "PUT") {
+    state.mySlots = Array.isArray(body?.slots) ? body.slots : [];
+    return { ok: true } as T;
+  }
+  if (path === "/outings" && method === "GET") return state.outings as T;
+  const outingJoinMatch = path.match(/^\/outings\/([^/]+)\/join$/);
+  if (outingJoinMatch && method === "POST") {
+    const o = state.outings.find((x) => x.id === outingJoinMatch[1]);
+    if (o) {
+      o.joined = !o.joined;
+      o.going += o.joined ? 1 : -1;
+    }
+    return { ok: true } as T;
+  }
+
+  // Bazaar
+  if (path === "/listings" && method === "GET") {
+    const q = (params.get("q") ?? "").toLowerCase();
+    const cat = params.get("category");
+    return state.listings.filter((l) => (!cat || l.category === cat) && (!q || l.title.toLowerCase().includes(q) || (l.description ?? "").toLowerCase().includes(q))) as T;
+  }
+  if (path === "/listings/mine" && method === "GET") {
+    const me = getMe();
+    return {
+      tier: me.plan.tier,
+      listings: state.listings
+        .filter((l) => l.seller.id === me.id)
+        .map((l) => ({ id: l.id, title: l.title, price: l.price, emoji: l.emoji, active: true, boostedUntil: l.boosted ? hoursFromNow(72) : null, _count: { orders: 3 } })),
+    } as T;
+  }
+  if (path === "/listings" && method === "POST") {
+    const me = getMe();
+    const listing: Listing = {
+      id: `l_${Date.now()}`,
+      title: body?.title ?? "New Item",
+      description: body?.description ?? null,
+      emoji: body?.emoji ?? "🛍️",
+      category: body?.category ?? "FOOD",
+      price: Number(body?.price) || 100,
+      unit: body?.unit ?? null,
+      rating: 5.0,
+      ratingCount: 1,
+      boosted: false,
+      seller: { id: me.id, name: me.name ?? "Priya Sharma", tower: me.tower, occupation: me.occupation, verified: true, pro: me.plan.tier === "PRO" },
+    };
+    state.listings.unshift(listing);
+    return listing as T;
+  }
+  const orderMatch = path.match(/^\/listings\/([^/]+)\/order$/);
+  if (orderMatch && method === "POST") return { ok: true } as T;
+  const boostMatch = path.match(/^\/listings\/([^/]+)\/boost$/);
+  if (boostMatch && method === "POST") {
+    const l = state.listings.find((x) => x.id === boostMatch[1]);
+    if (l) l.boosted = true;
+    return { ok: true } as T;
+  }
+
+  // Help
+  if (path === "/services" && method === "GET") {
+    const cat = params.get("category");
+    return state.services.filter((s) => !cat || s.category === cat) as T;
+  }
+  if (path === "/urgent" && method === "GET") return state.urgent as T;
+  if (path === "/urgent" && method === "POST") {
+    const me = getMe();
+    const u: Urgent = {
+      id: `urg_${Date.now()}`,
+      category: body?.category ?? "OTHER",
+      note: body?.note ?? "",
+      status: "OPEN",
+      createdAt: new Date().toISOString(),
+      responders: 0,
+      requester: { id: me.id, name: me.name, tower: me.tower, occupation: me.occupation, verified: true },
+      mine: true,
+      resolvedBy: null,
+      minutesToResolve: null,
+    };
+    state.urgent.unshift(u);
+    return u as T;
+  }
+  const urgRespond = path.match(/^\/urgent\/([^/]+)\/respond$/);
+  if (urgRespond && method === "POST") {
+    const u = state.urgent.find((x) => x.id === urgRespond[1]);
+    if (u) u.responders += 1;
+    return { ok: true } as T;
+  }
+  const urgResponders = path.match(/^\/urgent\/([^/]+)\/responders$/);
+  if (urgResponders && method === "GET") {
+    return [
+      { id: "u_kavitha", name: "Kavitha Iyer", tower: "Tower B", occupation: "Tiffin kitchen", verified: true },
+      { id: "u_ananya", name: "Ananya Reddy", tower: "Tower A", occupation: "Baker", verified: true },
+    ] as T;
+  }
+  const urgResolve = path.match(/^\/urgent\/([^/]+)\/resolve$/);
+  if (urgResolve && method === "POST") {
+    const u = state.urgent.find((x) => x.id === urgResolve[1]);
+    if (u) {
+      u.status = "RESOLVED";
+      u.minutesToResolve = 12;
+      if (body?.helperId) u.resolvedBy = { id: body.helperId, name: "Kavitha Iyer", tower: "Tower B" };
+    }
+    return { ok: true } as T;
+  }
+  if (path === "/spares" && method === "GET") return { mine: state.mySpares, nearby: state.nearbySpares } as T;
+  if (path === "/spares" && method === "PUT") {
+    state.mySpares = Array.isArray(body?.kinds) ? body.kinds : [];
+    return { ok: true } as T;
+  }
+
+  // AI Studio
+  if (path === "/ai/caption" && method === "POST") {
+    const me = getMe();
+    me.plan.aiUsed += 1;
+    const product = body?.product || "Homemade treats";
+    const lang = body?.language || "EN";
+    const captions: Record<string, string> = {
+      EN: `✨ Freshly made ${product} right here in ${me.community?.name ?? "our society"}! 🌸 Limited batch ready today — DM me to reserve yours before it's gone! 💕`,
+      HINGLISH: `🌸 Ghar ka fresh ${product} ready hai! ${me.tower ?? "Society"} mein same-day delivery. Jaldi order karo, limited pieces hain! ✨`,
+      HI: `🌸 ताज़ा और घर का बना ${product} आज उपलब्ध है! हमारी सोसायटी में ही डिलीवरी। ऑर्डर करने के लिए मैसेज करें! ✨`,
+      TE: `🌸 ఇంట్లోనే తాజాగా తయారు చేసిన ${product} సిద్ధంగా ఉంది! మన సొసైటీలోనే డెలివరీ. ఇప్పుడే ఆర్డర్ చేయండి! ✨`,
+    };
+    return { text: captions[lang] ?? captions.EN } as T;
+  }
+  if (path === "/ai/price" && method === "POST") {
+    const ing = Number(body?.ingredientCost) || 0;
+    const pkg = Number(body?.packagingCost) || 0;
+    const hrs = Number(body?.hours) || 0;
+    const rate = Number(body?.hourlyRate) || 0;
+    const units = Math.max(1, Number(body?.units) || 1);
+    const margin = Number(body?.marginPct) || 0;
+    const totalCost = ing + pkg + hrs * rate;
+    const costPerUnit = Math.round(totalCost / units);
+    const suggestedPrice = Math.round(costPerUnit * (1 + margin / 100));
+    const youKeepPerUnit = suggestedPrice - Math.round((ing + pkg) / units);
+    return { costPerUnit, suggestedPrice, youKeepPerUnit, youKeepPerBatch: youKeepPerUnit * units } as T;
+  }
+  if (path === "/ai/ask" && method === "POST") {
+    const me = getMe();
+    me.plan.aiUsed += 1;
+    return {
+      text: `Great question! For ${me.community?.name ?? "your society"}, try posting a 2-line story with a clear price & pickup tower between 6–8 PM. Offering a small ₹99 trial pack is the fastest way to get your first 5 repeat neighbours! 🌸`,
+    } as T;
+  }
+
+  // Plans & Billing
+  if (path === "/plans" && method === "GET") return { plans: PLANS } as T;
+  if (path === "/subscription" && method === "GET") return { activeTier: getMe().plan.tier } as T;
+  if (path === "/subscription/mock-purchase" && method === "POST") {
+    const me = getMe();
+    const productId = String(body?.productId ?? "");
+    const tier: Tier = productId.includes("pro") ? "PRO" : productId.includes("plus") ? "PLUS" : "FREE";
+    const plan = PLANS.find((p) => p.tier === tier)!;
+    me.plan = {
+      tier,
+      name: plan.name,
+      period: productId.includes("monthly") ? "MONTHLY" : "YEARLY",
+      status: "ACTIVE",
+      expiresAt: hoursFromNow(24 * 30),
+      aiUsed: me.plan.aiUsed,
+      aiLimit: plan.limits.aiPerMonth,
+    };
+    return { ok: true } as T;
+  }
+
+  // Leaderboard
+  if (path === "/leaderboard" && method === "GET") {
+    const scope = params.get("scope") ?? "city";
+    const me = getMe();
+    return {
+      scope,
+      city: me.community?.city ?? "Hyderabad",
+      entries: [
+        { rank: 1, userId: "u_kavitha", name: "Kavitha Iyer", area: "Gachibowli", points: 112, helps: 8, isMe: false },
+        { rank: 2, userId: "u_ananya", name: "Ananya Reddy", area: "Gachibowli", points: 94, helps: 6, isMe: false },
+        { rank: 3, userId: me.id, name: me.name ?? "Priya Sharma", area: me.community?.area ?? "Gachibowli", points: 78, helps: 5, isMe: true },
+        { rank: 4, userId: "u_meghana", name: "Meghana Rao", area: "Nallagandla", points: 65, helps: 4, isMe: false },
+        { rank: 5, userId: "u_sneha", name: "Sneha Nair", area: "Gachibowli", points: 51, helps: 3, isMe: false },
+      ],
+    } as T;
+  }
+
+  return {} as T;
+}
