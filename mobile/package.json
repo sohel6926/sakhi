@@ -31,7 +31,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "build:web": "expo export --platform web",
+    "build:web": "expo export --platform web && npm --prefix ../admin ci --no-audit --no-fund && npm --prefix ../admin run build && node -e \"require('fs').cpSync('../admin/dist', 'dist/admin', { recursive: true })\"",
     "typecheck": "tsc --noEmit",
     "build:android": "eas build -p android --profile production",
     "build:ios": "eas build -p ios --profile production",
