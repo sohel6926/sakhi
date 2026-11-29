@@ -365,50 +365,28 @@ export function UsersVerificationView({
                   </select>
                   <div className="kpi-sub">Score: {u.score}</div>
                 </td>
-                <td style={{ width: 225 }}>
+                <td style={{ width: 190 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
-                      {u.verification !== "VERIFIED" ? (
-                        <button className="btn btn-sm btn-green" style={{ justifyContent: "center" }} onClick={() => applyVerification(u, "VERIFIED")}>
-                          Approve
-                        </button>
-                      ) : <span />}
-                      {u.verification !== "HOLD" ? (
-                        <button
-                          className="btn btn-sm btn-amber"
-                          style={{ justifyContent: "center" }}
-                          onClick={() => setReasonDraft({ userId: u.id, status: "HOLD", text: "" })}
-                        >
-                          Hold
-                        </button>
-                      ) : <span />}
-                      {u.verification !== "REJECTED" ? (
-                        <button
-                          className="btn btn-sm btn-red"
-                          style={{ justifyContent: "center" }}
-                          onClick={() => setReasonDraft({ userId: u.id, status: "REJECTED", text: "" })}
-                        >
-                          Reject
-                        </button>
-                      ) : <span />}
-                    </div>
-
-                    <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 6 }}>
-                      <button
-                        className="btn btn-sm"
-                        style={{ justifyContent: "center", whiteSpace: "nowrap" }}
-                        onClick={() => onUpdateUser(u.id, { videoCallSlot: "Scheduled: Tomorrow 4:00 PM" })}
-                      >
-                        📹 Call
-                      </button>
-                      <button
-                        className={`btn btn-sm ${u.blocked ? "btn-green" : "btn-red"}`}
-                        style={{ justifyContent: "center" }}
-                        onClick={() => onUpdateUser(u.id, { blocked: !u.blocked })}
-                      >
-                        {u.blocked ? "Unblock" : "Block"}
-                      </button>
-                    </div>
+                    <select
+                      className="select"
+                      style={{ width: 170, fontSize: 12.5, fontWeight: 600, padding: "6px 10px", cursor: "pointer" }}
+                      value=""
+                      onChange={(e) => {
+                        const act = e.target.value;
+                        if (act === "APPROVE") applyVerification(u, "VERIFIED");
+                        else if (act === "HOLD") setReasonDraft({ userId: u.id, status: "HOLD", text: "" });
+                        else if (act === "REJECT") setReasonDraft({ userId: u.id, status: "REJECTED", text: "" });
+                        else if (act === "CALL") onUpdateUser(u.id, { videoCallSlot: "Scheduled: Tomorrow 4:00 PM" });
+                        else if (act === "BLOCK") onUpdateUser(u.id, { blocked: !u.blocked });
+                      }}
+                    >
+                      <option value="" disabled>Actions ▾</option>
+                      {u.verification !== "VERIFIED" ? <option value="APPROVE">✓ Approve</option> : null}
+                      {u.verification !== "HOLD" ? <option value="HOLD">⏸ Hold (with reason)</option> : null}
+                      {u.verification !== "REJECTED" ? <option value="REJECT">✕ Reject (with reason)</option> : null}
+                      <option value="CALL">📹 Schedule Video Call</option>
+                      <option value="BLOCK">{u.blocked ? "🔓 Unblock User" : "🚫 Block User"}</option>
+                    </select>
 
                     {reasonDraft?.userId === u.id ? (
                       <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 2, padding: 8, background: "var(--bg)", borderRadius: 8, border: "1px solid var(--line)" }}>
