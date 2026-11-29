@@ -183,13 +183,22 @@ export function MarketplaceView({
                   <td>{l.rating ? `${l.rating} ★` : "New"} · {l.orders} orders</td>
                   <td><span className={`badge ${l.status === "ACTIVE" ? "badge-green" : l.status === "PENDING" ? "badge-amber" : "badge-gray"}`}>{l.status}</span></td>
                   <td>
-                    <div className="row">
-                      {l.status !== "ACTIVE" ? <button className="btn btn-sm btn-green" onClick={() => onUpdateListing(l.id, { status: "ACTIVE" })}>Approve</button> : null}
-                      <button className="btn btn-sm" onClick={() => onUpdateListing(l.id, { boosted: !l.boosted })}>{l.boosted ? "Unboost" : "Boost"}</button>
-                      <button className="btn btn-sm btn-red" onClick={() => onUpdateListing(l.id, { status: l.status === "HIDDEN" ? "ACTIVE" : "HIDDEN" })}>
-                        {l.status === "HIDDEN" ? "Restore" : "Hide"}
-                      </button>
-                    </div>
+                    <select
+                      className="select"
+                      style={{ width: 150, fontSize: 12.5, fontWeight: 600, padding: "6px 10px", cursor: "pointer" }}
+                      value=""
+                      onChange={(e) => {
+                        const act = e.target.value;
+                        if (act === "APPROVE") onUpdateListing(l.id, { status: "ACTIVE" });
+                        else if (act === "BOOST") onUpdateListing(l.id, { boosted: !l.boosted });
+                        else if (act === "HIDE") onUpdateListing(l.id, { status: l.status === "HIDDEN" ? "ACTIVE" : "HIDDEN" });
+                      }}
+                    >
+                      <option value="" disabled>Actions ▾</option>
+                      {l.status !== "ACTIVE" ? <option value="APPROVE">✓ Approve</option> : null}
+                      <option value="BOOST">{l.boosted ? "⬇ Unboost" : "🚀 Boost"}</option>
+                      <option value="HIDE">{l.status === "HIDDEN" ? "👁 Restore" : "🙈 Hide"}</option>
+                    </select>
                   </td>
                 </tr>
               ))}
