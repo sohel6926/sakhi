@@ -112,12 +112,13 @@ export function UsersVerificationView({
 }) {
   const [tab, setTab] = useState<"queue" | "all" | "calls">("queue");
   const [search, setSearch] = useState("");
-  const [holdReason, setHoldReason] = useState<Record<string, string>>({});
+  const [reasonDraft, setReasonDraft] = useState<{ userId: string; status: "HOLD" | "REJECTED"; text: string } | null>(null);
   const [syncNote, setSyncNote] = useState<string | null>(null);
 
-  async function applyVerification(u: AdminUser, status: "VERIFIED" | "HOLD" | "REJECTED") {
-    const reason = status === "VERIFIED" ? null : holdReason[u.id]?.trim() || (status === "REJECTED" ? "ID / face match rejected" : "Document or face check unclear — please retry");
+  async function applyVerification(u: AdminUser, status: "VERIFIED" | "HOLD" | "REJECTED", customReason?: string) {
+    const reason = status === "VERIFIED" ? null : customReason?.trim() || (status === "REJECTED" ? "ID / face match rejected" : "Document or face check unclear — please retry");
     onUpdateUser(u.id, { verification: status, holdReason: reason });
+    setReasonDraft(null);
 
     if (apiUrl && adminKey && status !== "REJECTED") {
       try {
@@ -217,45 +218,71 @@ export function UsersVerificationView({
                   </select>
                   <div className="kpi-sub">Score: {u.score}</div>
                 </td>
-                <td>
-                  <div className="row">
-                    {u.verification !== "VERIFIED" ? (
-                      <button className="btn btn-sm btn-green" onClick={() => applyVerification(u, "VERIFIED")}>
-                        Approve
+                <td style={{ minWidth: 210 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <div style={{ display: "flex", gap: 5, flexWrap: "nowrap" }}>
+                      {u.verification !== "VERIFIED" ? (
+                        <button className="btn btn-sm btn-green" onClick={() => applyVerification(u, "VERIFIED")}>
+                          Approve
+                        </button>
+                      ) : null}
+                      {u.verification !== "HOLD" ? (
+                        <button
+                          className="btn btn-sm btn-amber"
+                          onClick={() => setReasonDraft({ userId: u.id, status: "HOLD", text: "" })}
+                        >
+                          Hold
+                        </button>
+                      ) : null}
+                      {u.verification !== "REJECTED" ? (
+                        <button
+                          className="btn btn-sm btn-red"
+                          onClick={() => setReasonDraft({ userId: u.id, status: "REJECTED", text: "" })}
+                        >
+                          Reject
+                        </button>
+                      ) : null}
+                    </div>
+
+                    <div style={{ display: "flex", gap: 5, flexWrap: "nowrap" }}>
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => onUpdateUser(u.id, { videoCallSlot: "Scheduled: Tomorrow 4:00 PM" })}
+                      >
+                        📹 Schedule Call
                       </button>
-                    ) : null}
-                    {u.verification !== "HOLD" ? (
-                      <button className="btn btn-sm btn-amber" onClick={() => applyVerification(u, "HOLD")}>
-                        Hold
+                      <button
+                        className={`btn btn-sm ${u.blocked ? "btn-green" : "btn-red"}`}
+                        onClick={() => onUpdateUser(u.id, { blocked: !u.blocked })}
+                      >
+                        {u.blocked ? "Unblock" : "Block"}
                       </button>
+                    </div>
+
+                    {reasonDraft?.userId === u.id ? (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 5, marginTop: 2, padding: 8, background: "var(--bg)", borderRadius: 8, border: "1px solid var(--line)" }}>
+                        <input
+                          className="input"
+                          style={{ fontSize: 12, padding: "5px 8px" }}
+                          placeholder={`Reason for ${reasonDraft.status.toLowerCase()}…`}
+                          value={reasonDraft.text}
+                          onChange={(e) => setReasonDraft({ ...reasonDraft, text: e.target.value })}
+                          autoFocus
+                        />
+                        <div style={{ display: "flex", gap: 5 }}>
+                          <button
+                            className={`btn btn-sm ${reasonDraft.status === "HOLD" ? "btn-amber" : "btn-red"}`}
+                            onClick={() => applyVerification(u, reasonDraft.status, reasonDraft.text)}
+                          >
+                            Confirm {reasonDraft.status === "HOLD" ? "Hold" : "Reject"}
+                          </button>
+                          <button className="btn btn-sm" onClick={() => setReasonDraft(null)}>
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
                     ) : null}
-                    {u.verification !== "REJECTED" ? (
-                      <button className="btn btn-sm btn-red" onClick={() => applyVerification(u, "REJECTED")}>
-                        Reject
-                      </button>
-                    ) : null}
-                    <button
-                      className="btn btn-sm"
-                      onClick={() => onUpdateUser(u.id, { videoCallSlot: "Scheduled: Tomorrow 4:00 PM" })}
-                    >
-                      Schedule Call
-                    </button>
-                    <button
-                      className={`btn btn-sm ${u.blocked ? "btn-green" : "btn-red"}`}
-                      onClick={() => onUpdateUser(u.id, { blocked: !u.blocked })}
-                    >
-                      {u.blocked ? "Unblock" : "Block"}
-                    </button>
                   </div>
-                  {u.verification !== "VERIFIED" ? (
-                    <input
-                      className="input"
-                      style={{ marginTop: 6, fontSize: 12, padding: "4px 8px" }}
-                      placeholder="Hold / reject reason…"
-                      value={holdReason[u.id] ?? ""}
-                      onChange={(e) => setHoldReason((prev) => ({ ...prev, [u.id]: e.target.value }))}
-                    />
-                  ) : null}
                 </td>
               </tr>
             ))}
