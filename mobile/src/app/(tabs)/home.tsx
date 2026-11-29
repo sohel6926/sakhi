@@ -8,7 +8,7 @@ import type { EventItem, Post, Urgent } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
 const QUICK = [
-  { emoji: "🎉", label: "Kitty", to: "/events" },
+  { emoji: "🎉", label: "Kitty & Events", to: "/events" },
   { emoji: "🌤️", label: "Weekend", to: "/events?tab=weekend" },
   { emoji: "🛍️", label: "Bazaar", to: "/bazaar" },
   { emoji: "🧵", label: "Services", to: "/help" },
