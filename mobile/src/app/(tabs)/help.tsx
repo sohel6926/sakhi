@@ -37,9 +37,6 @@ export default function Help() {
     <Screen>
       <H1>Society Help 🤲</H1>
       <P muted>The tailor aunty, the maid, the spare cylinder: all within your gate.</P>
-      <Row>
-        <Chip label="Services near me" active={tab === "services"} onPress={() => setTab("services")} />
-      </Row>
       {tab === "services" ? <Services /> : <UrgentHelp />}
     </Screen>
   );
