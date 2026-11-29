@@ -24,9 +24,6 @@ export default function Events() {
     <Screen>
       <H1>Plans & Events 🎉</H1>
       <P muted>Host it, split it, remember it: without one WhatsApp fight.</P>
-      <Row>
-        <Chip label="🎉 Kitty & Events" active={tab === "kitty"} onPress={() => setTab("kitty")} />
-      </Row>
       {tab === "kitty" ? <KittyAndEvents /> : <Weekend />}
     </Screen>
   );
