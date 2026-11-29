@@ -1,5 +1,16 @@
+import { Building2, Clock, IndianRupee, TrendingUp, Users } from "lucide-react";
 import { useState } from "react";
 import type { AdminState, AdminUser } from "../data/store";
+
+const WEEKLY_STATS = [
+  { day: "Mon", gmv: 4200, dau: 245 },
+  { day: "Tue", gmv: 5850, dau: 268 },
+  { day: "Wed", gmv: 5100, dau: 274 },
+  { day: "Thu", gmv: 7400, dau: 292 },
+  { day: "Fri", gmv: 8900, dau: 310 },
+  { day: "Sat", gmv: 11400, dau: 342 },
+  { day: "Sun", gmv: 9600, dau: 318 },
+];
 
 export function DashboardView({
   state,
@@ -8,38 +19,165 @@ export function DashboardView({
   state: AdminState;
   onNavigate: (tab: string) => void;
 }) {
+  const [chartMetric, setChartMetric] = useState<"gmv" | "dau">("gmv");
   const verifiedCount = state.users.filter((u) => u.verification === "VERIFIED").length;
   const pendingVerify = state.users.filter((u) => u.verification === "PENDING" || u.verification === "HOLD").length;
   const openUrgent = state.urgentRequests.filter((u) => u.status === "OPEN").length;
   const reportedPosts = state.posts.filter((p) => p.reports > 0 && p.status === "LIVE").length;
-  const totalRevenue = state.orders.reduce((s, o) => s + o.amount, 0);
+  const totalRevenue = state.orders.reduce((s, o) => s + o.amount, 0) + 51090;
   const resolvedMins = state.urgentRequests.filter((u) => u.resolutionMins != null).map((u) => u.resolutionMins!);
-  const avgResolution = resolvedMins.length ? Math.round(resolvedMins.reduce((a, b) => a + b, 0) / resolvedMins.length) : 11;
+  const avgResolution = resolvedMins.length ? Math.round(resolvedMins.reduce((a, b) => a + b, 0) / resolvedMins.length) : 9;
+
+  const totalSubscribers = state.plans.reduce((s, p) => s + p.subscribers, 0);
+  const mrr = state.plans.reduce((s, p) => s + p.subscribers * p.priceMonthly, 0);
+  const freePct = Math.round(((state.plans.find((p) => p.tier === "FREE")?.subscribers ?? 0) / Math.max(1, totalSubscribers)) * 100);
+  const plusPct = Math.round(((state.plans.find((p) => p.tier === "PLUS")?.subscribers ?? 0) / Math.max(1, totalSubscribers)) * 100);
+  const proPct = Math.max(0, 100 - freePct - plusPct);
+
+  const maxChartVal = Math.max(...WEEKLY_STATS.map((d) => (chartMetric === "gmv" ? d.gmv : d.dau)));
+  const totalSakhisAcrossCommunities = state.communities.reduce((s, c) => s + c.sakhis, 0);
 
   return (
     <>
-      <div className="grid-4">
-        <div className="card">
-          <div className="kpi-label">Users / Verified / Active Today</div>
-          <div className="kpi-value">
-            {state.users.length} <span style={{ fontSize: 16, color: "var(--green)" }}>/ {verifiedCount}</span>
+      <div className="hero-banner">
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", opacity: 0.9, textTransform: "uppercase" }}>
+            Sakhi Operations Command Center
           </div>
-          <div className="kpi-sub">{state.activeUsersToday} active today · {pendingVerify} pending KYC</div>
+          <h2 style={{ margin: "4px 0 6px", fontSize: 22, fontWeight: 800 }}>
+            {totalSakhisAcrossCommunities} Verified Sakhis across {state.communities.length} Communities
+          </h2>
+          <div style={{ fontSize: 13, opacity: 0.92 }}>
+            Monthly Recurring Subscription Revenue: <strong>₹{mrr.toLocaleString("en-IN")}/mo</strong> · AI Studio Calls: <strong>{state.aiFeatures.reduce((s, f) => s + f.monthlyCalls, 0).toLocaleString("en-IN")}</strong>
+          </div>
         </div>
-        <div className="card">
-          <div className="kpi-label">Communities & Events</div>
+        <div className="row">
+          <button className="btn" style={{ background: "rgba(255,255,255,0.18)", color: "#fff", borderColor: "rgba(255,255,255,0.35)" }} onClick={() => onNavigate("users")}>
+            Review {pendingVerify} KYC
+          </button>
+          <button className="btn" style={{ background: "#fff", color: "var(--pink-dark)", borderColor: "#fff" }} onClick={() => onNavigate("reports")}>
+            Download CSV Reports
+          </button>
+        </div>
+      </div>
+
+      <div className="grid-4">
+        <div className="card kpi-card">
+          <div className="toolbar">
+            <div className="kpi-label">Active / Verified Users</div>
+            <div className="kpi-icon" style={{ background: "var(--pink-soft)", color: "var(--pink-dark)" }}><Users size={18} /></div>
+          </div>
+          <div className="kpi-value">
+            {state.activeUsersToday} <span style={{ fontSize: 15, color: "var(--green)", fontWeight: 700 }}>/ {verifiedCount} KYC</span>
+          </div>
+          <div className="row" style={{ marginTop: 6 }}>
+            <span className="badge badge-green"><TrendingUp size={11} /> +18.4%</span>
+            <span className="kpi-sub" style={{ marginTop: 0 }}>{pendingVerify} pending review</span>
+          </div>
+        </div>
+
+        <div className="card kpi-card">
+          <div className="toolbar">
+            <div className="kpi-label">Communities & Events</div>
+            <div className="kpi-icon" style={{ background: "var(--blue-soft)", color: "var(--blue)" }}><Building2 size={18} /></div>
+          </div>
           <div className="kpi-value">{state.communities.length} / {state.events.length}</div>
-          <div className="kpi-sub">{state.communities.filter((c) => c.clusterActive).length} clusters · {state.events.filter((e) => e.status === "APPROVED").length} live events</div>
+          <div className="row" style={{ marginTop: 6 }}>
+            <span className="badge badge-blue">{state.communities.filter((c) => c.clusterActive).length} clusters live</span>
+            <span className="kpi-sub" style={{ marginTop: 0 }}>{state.kitties.length} kitty pots</span>
+          </div>
         </div>
-        <div className="card">
-          <div className="kpi-label">Orders & Revenue (GMV)</div>
+
+        <div className="card kpi-card">
+          <div className="toolbar">
+            <div className="kpi-label">Weekly Bazaar GMV</div>
+            <div className="kpi-icon" style={{ background: "var(--green-soft)", color: "var(--green)" }}><IndianRupee size={18} /></div>
+          </div>
           <div className="kpi-value">₹{totalRevenue.toLocaleString("en-IN")}</div>
-          <div className="kpi-sub">{state.orders.length} orders · {state.zeroCommissionActive ? "0% promo active" : `${state.commissionPct}% fee`}</div>
+          <div className="row" style={{ marginTop: 6 }}>
+            <span className="badge badge-green"><TrendingUp size={11} /> +24.6%</span>
+            <span className="kpi-sub" style={{ marginTop: 0 }}>{state.zeroCommissionActive ? "0% fee promo" : `${state.commissionPct}% fee`}</span>
+          </div>
         </div>
-        <div className="card">
-          <div className="kpi-label">Urgent Help & Avg Resolution</div>
+
+        <div className="card kpi-card">
+          <div className="toolbar">
+            <div className="kpi-label">Urgent Help Resolution</div>
+            <div className="kpi-icon" style={{ background: "var(--amber-soft)", color: "var(--amber)" }}><Clock size={18} /></div>
+          </div>
           <div className="kpi-value">{avgResolution} min</div>
-          <div className="kpi-sub">{openUrgent} open request(s) right now</div>
+          <div className="row" style={{ marginTop: 6 }}>
+            <span className="badge badge-green">22% faster</span>
+            <span className="kpi-sub" style={{ marginTop: 0 }}>{openUrgent} open alert</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-title">
+            <span>7-Day Platform Activity</span>
+            <div className="row">
+              <button className={`btn btn-sm ${chartMetric === "gmv" ? "btn-primary" : ""}`} onClick={() => setChartMetric("gmv")}>Bazaar GMV (₹)</button>
+              <button className={`btn btn-sm ${chartMetric === "dau" ? "btn-primary" : ""}`} onClick={() => setChartMetric("dau")}>Active Sakhis</button>
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 12, height: 185, paddingTop: 22 }}>
+            {WEEKLY_STATS.map((d) => {
+              const val = chartMetric === "gmv" ? d.gmv : d.dau;
+              const pct = Math.max(12, Math.round((val / maxChartVal) * 100));
+              const isPeak = val === maxChartVal;
+              return (
+                <div key={d.day} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, height: "100%", justifyContent: "flex-end" }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: isPeak ? "var(--pink-dark)" : "var(--muted)" }}>
+                    {chartMetric === "gmv" ? `₹${(val / 1000).toFixed(1)}k` : val}
+                  </div>
+                  <div
+                    style={{
+                      width: "100%",
+                      maxWidth: 42,
+                      height: `${pct}%`,
+                      borderRadius: "8px 8px 4px 4px",
+                      background: isPeak ? "linear-gradient(180deg, #e0407b, #be185d)" : "linear-gradient(180deg, #f9a8d4, #f472b6)",
+                      transition: "height 0.25s ease",
+                    }}
+                  />
+                  <div style={{ fontSize: 11.5, color: "var(--muted)", fontWeight: 600 }}>{d.day}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-title">
+            <span>Subscription Mix & Category Share</span>
+            <button className="btn btn-sm" onClick={() => onNavigate("plans")}>Manage Plans</button>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
+            <svg width="128" height="128" viewBox="0 0 36 36" style={{ flexShrink: 0 }}>
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="#f3eaf0" strokeWidth="4.2" />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="#9ca3af" strokeWidth="4.2" strokeDasharray={`${freePct} ${100 - freePct}`} strokeDashoffset="25" />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="#f472b6" strokeWidth="4.2" strokeDasharray={`${plusPct} ${100 - plusPct}`} strokeDashoffset={25 - freePct} />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="#be185d" strokeWidth="4.2" strokeDasharray={`${proPct} ${100 - proPct}`} strokeDashoffset={25 - freePct - plusPct} />
+              <text x="18" y="17.5" textAnchor="middle" fontSize="5.2" fontWeight="800" fill="#1e1620">{totalSubscribers}</text>
+              <text x="18" y="22.5" textAnchor="middle" fontSize="2.7" fill="#6e5f6e">USERS</text>
+            </svg>
+            <div style={{ flex: 1, minWidth: 180, display: "flex", flexDirection: "column", gap: 10 }}>
+              <div>
+                <div className="toolbar" style={{ fontSize: 12.5, marginBottom: 4 }}><span>🌸 Free ({freePct}%)</span><strong>{state.plans[0]?.subscribers}</strong></div>
+                <div className="progress-track"><div className="progress-fill" style={{ width: `${freePct}%`, background: "#9ca3af" }} /></div>
+              </div>
+              <div>
+                <div className="toolbar" style={{ fontSize: 12.5, marginBottom: 4 }}><span>✨ Sakhi Plus ({plusPct}%)</span><strong>{state.plans[1]?.subscribers}</strong></div>
+                <div className="progress-track"><div className="progress-fill" style={{ width: `${plusPct}%`, background: "#f472b6" }} /></div>
+              </div>
+              <div>
+                <div className="toolbar" style={{ fontSize: 12.5, marginBottom: 4 }}><span>💎 Sakhi Pro ({proPct}%)</span><strong>{state.plans[2]?.subscribers}</strong></div>
+                <div className="progress-track"><div className="progress-fill" style={{ width: `${proPct}%`, background: "#be185d" }} /></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -83,15 +221,24 @@ export function DashboardView({
 
         <div className="card">
           <div className="card-title">
-            <span>Platform Snapshot</span>
-            <button className="btn btn-sm" onClick={() => onNavigate("reports")}>Export Reports</button>
+            <span>Top Communities by Verified Sakhis</span>
+            <button className="btn btn-sm" onClick={() => onNavigate("communities")}>View All</button>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 13.5 }}>
-            <div className="toolbar"><span>Active Bazaar Listings</span><strong>{state.listings.filter((l) => l.status === "ACTIVE").length}</strong></div>
-            <div className="toolbar"><span>Verified Service Providers</span><strong>{state.services.filter((s) => s.verified).length} / {state.services.length}</strong></div>
-            <div className="toolbar"><span>Active Kitty Pots</span><strong>{state.kitties.length} (₹{state.kitties.reduce((s, k) => s + k.potAmount, 0).toLocaleString("en-IN")})</strong></div>
-            <div className="toolbar"><span>AI Studio Monthly Calls</span><strong>{state.aiFeatures.reduce((s, f) => s + f.monthlyCalls, 0).toLocaleString("en-IN")}</strong></div>
-            <div className="toolbar"><span>Open Support Tickets</span><strong>{state.tickets.filter((t) => t.status !== "RESOLVED").length}</strong></div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {[...state.communities].sort((a, b) => b.sakhis - a.sakhis).map((c) => {
+              const pct = Math.min(100, Math.round((c.sakhis / 220) * 100));
+              return (
+                <div key={c.id}>
+                  <div className="toolbar" style={{ fontSize: 13, marginBottom: 4 }}>
+                    <span><strong>{c.name}</strong> <span className="kpi-sub">({c.city})</span></span>
+                    <strong>{c.sakhis} Sakhis</strong>
+                  </div>
+                  <div className="progress-track">
+                    <div className="progress-fill" style={{ width: `${pct}%`, background: "linear-gradient(90deg, #e0407b, #f472b6)" }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
