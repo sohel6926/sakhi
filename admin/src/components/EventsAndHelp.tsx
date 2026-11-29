@@ -194,7 +194,18 @@ export function SocietyHelpView({
                       {u.status === "OPEN" ? (
                         <button className="btn btn-sm btn-green" onClick={() => onUpdateUrgent(u.id, { status: "RESOLVED", resolutionMins: 14 })}>Mark Resolved</button>
                       ) : null}
-                      <button className="btn btn-sm btn-red" onClick={() => onUpdateUrgent(u.id, { status: "FLAGGED" })}>Flag Abuse</button>
+                      {u.status === "FLAGGED" ? (
+                        <button
+                          className="btn btn-sm btn-green"
+                          onClick={() => onUpdateUrgent(u.id, { status: u.resolutionMins != null ? "RESOLVED" : "OPEN" })}
+                        >
+                          Unflag
+                        </button>
+                      ) : (
+                        <button className="btn btn-sm btn-red" onClick={() => onUpdateUrgent(u.id, { status: "FLAGGED" })}>
+                          Flag Abuse
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
