@@ -9,7 +9,7 @@ import { handleError, useApi } from "@/lib/useApi";
 
 const QUICK = [
   { emoji: "🎉", label: "Kitty & Events", to: "/events" },
-  { emoji: "🌤️", label: "Weekend", to: "/events?tab=weekend" },
+  { emoji: "🌤️", label: "Weekend Plans", to: "/events?tab=weekend" },
   { emoji: "🛍️", label: "Bazaar", to: "/bazaar" },
   { emoji: "🧵", label: "Services", to: "/help" },
   { emoji: "🆘", label: "Urgent", to: "/help?tab=urgent" },
