@@ -218,41 +218,45 @@ export function UsersVerificationView({
                   </select>
                   <div className="kpi-sub">Score: {u.score}</div>
                 </td>
-                <td style={{ minWidth: 210 }}>
+                <td style={{ width: 225 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <div style={{ display: "flex", gap: 5, flexWrap: "nowrap" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
                       {u.verification !== "VERIFIED" ? (
-                        <button className="btn btn-sm btn-green" onClick={() => applyVerification(u, "VERIFIED")}>
+                        <button className="btn btn-sm btn-green" style={{ justifyContent: "center" }} onClick={() => applyVerification(u, "VERIFIED")}>
                           Approve
                         </button>
-                      ) : null}
+                      ) : <span />}
                       {u.verification !== "HOLD" ? (
                         <button
                           className="btn btn-sm btn-amber"
+                          style={{ justifyContent: "center" }}
                           onClick={() => setReasonDraft({ userId: u.id, status: "HOLD", text: "" })}
                         >
                           Hold
                         </button>
-                      ) : null}
+                      ) : <span />}
                       {u.verification !== "REJECTED" ? (
                         <button
                           className="btn btn-sm btn-red"
+                          style={{ justifyContent: "center" }}
                           onClick={() => setReasonDraft({ userId: u.id, status: "REJECTED", text: "" })}
                         >
                           Reject
                         </button>
-                      ) : null}
+                      ) : <span />}
                     </div>
 
-                    <div style={{ display: "flex", gap: 5, flexWrap: "nowrap" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 6 }}>
                       <button
                         className="btn btn-sm"
+                        style={{ justifyContent: "center", whiteSpace: "nowrap" }}
                         onClick={() => onUpdateUser(u.id, { videoCallSlot: "Scheduled: Tomorrow 4:00 PM" })}
                       >
-                        📹 Schedule Call
+                        📹 Call
                       </button>
                       <button
                         className={`btn btn-sm ${u.blocked ? "btn-green" : "btn-red"}`}
+                        style={{ justifyContent: "center" }}
                         onClick={() => onUpdateUser(u.id, { blocked: !u.blocked })}
                       >
                         {u.blocked ? "Unblock" : "Block"}
