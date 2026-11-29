@@ -4,18 +4,28 @@ import type { AdminComment, AdminPost, AdminReportBlock, AdminSos, AdminState, A
 export function ScoreRewardsView({
   state,
   onUpdateWinner,
+  onAddRule,
   onUpdateRule,
+  onRemoveRule,
+  onAddOffer,
   onToggleOffer,
+  onRemoveOffer,
   onUpdateReferralCoins,
 }: {
   state: AdminState;
   onUpdateWinner: (id: string, patch: Partial<AdminWinner>) => void;
+  onAddRule: (action: string, label: string, points: number) => void;
   onUpdateRule: (action: string, points: number) => void;
+  onRemoveRule: (action: string) => void;
+  onAddOffer: (brand: string, title: string, coinsCost: number) => void;
   onToggleOffer: (id: string) => void;
+  onRemoveOffer: (id: string) => void;
   onUpdateReferralCoins: (coins: number) => void;
 }) {
   const [tab, setTab] = useState<"winners" | "leaderboard" | "rules" | "offers">("winners");
   const [scope, setScope] = useState<"Society" | "City" | "All India">("City");
+  const [newRule, setNewRule] = useState({ action: "", label: "", points: "5" });
+  const [newOffer, setNewOffer] = useState({ brand: "", title: "", coins: "100" });
 
   const sortedBoard = [...state.users].sort((a, b) => b.score - a.score);
 
@@ -107,10 +117,24 @@ export function ScoreRewardsView({
               onChange={(e) => onUpdateReferralCoins(Number(e.target.value) || 0)}
             />
           </div>
+          <form
+            className="row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newRule.action.trim() || !newRule.label.trim()) return;
+              onAddRule(newRule.action.trim().toUpperCase().replace(/\s+/g, "_"), newRule.label.trim(), Number(newRule.points) || 0);
+              setNewRule({ action: "", label: "", points: "5" });
+            }}
+          >
+            <input className="input" style={{ flex: 1 }} placeholder="ACTION_KEY" value={newRule.action} onChange={(e) => setNewRule({ ...newRule, action: e.target.value })} />
+            <input className="input" style={{ flex: 2 }} placeholder="Rule description…" value={newRule.label} onChange={(e) => setNewRule({ ...newRule, label: e.target.value })} />
+            <input className="input" style={{ width: 85 }} type="number" value={newRule.points} onChange={(e) => setNewRule({ ...newRule, points: e.target.value })} />
+            <button className="btn btn-primary btn-sm" type="submit">+ Add Rule</button>
+          </form>
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Action</th><th>Rule Description</th><th>Points</th></tr>
+                <tr><th>Action</th><th>Rule Description</th><th>Points</th><th>Remove</th></tr>
               </thead>
               <tbody>
                 {state.scoreRules.map((r) => (
@@ -126,6 +150,7 @@ export function ScoreRewardsView({
                         onChange={(e) => onUpdateRule(r.action, Number(e.target.value) || 0)}
                       />
                     </td>
+                    <td><button className="btn btn-sm btn-red" onClick={() => onRemoveRule(r.action)}>Remove</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -135,24 +160,46 @@ export function ScoreRewardsView({
       )}
 
       {tab === "offers" && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Partner Brand</th><th>Offer Title</th><th>Coins Required</th><th>Status</th><th>Action</th></tr>
-            </thead>
-            <tbody>
-              {state.partnerOffers.map((o) => (
-                <tr key={o.id}>
-                  <td><strong>{o.brand}</strong></td>
-                  <td>{o.title}</td>
-                  <td>{o.coinsCost} coins</td>
-                  <td><span className={`badge ${o.active ? "badge-green" : "badge-gray"}`}>{o.active ? "ACTIVE" : "PAUSED"}</span></td>
-                  <td><button className="btn btn-sm" onClick={() => onToggleOffer(o.id)}>{o.active ? "Pause" : "Activate"}</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <form
+            className="row"
+            style={{ marginBottom: 12 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newOffer.brand.trim() || !newOffer.title.trim()) return;
+              onAddOffer(newOffer.brand.trim(), newOffer.title.trim(), Number(newOffer.coins) || 100);
+              setNewOffer({ brand: "", title: "", coins: "100" });
+            }}
+          >
+            <input className="input" style={{ flex: 1 }} placeholder="Partner brand…" value={newOffer.brand} onChange={(e) => setNewOffer({ ...newOffer, brand: e.target.value })} />
+            <input className="input" style={{ flex: 2 }} placeholder="Offer title…" value={newOffer.title} onChange={(e) => setNewOffer({ ...newOffer, title: e.target.value })} />
+            <input className="input" style={{ width: 95 }} type="number" placeholder="Coins" value={newOffer.coins} onChange={(e) => setNewOffer({ ...newOffer, coins: e.target.value })} />
+            <button className="btn btn-primary btn-sm" type="submit">+ Add Offer</button>
+          </form>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Partner Brand</th><th>Offer Title</th><th>Coins Required</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                {state.partnerOffers.map((o) => (
+                  <tr key={o.id}>
+                    <td><strong>{o.brand}</strong></td>
+                    <td>{o.title}</td>
+                    <td>{o.coinsCost} coins</td>
+                    <td><span className={`badge ${o.active ? "badge-green" : "badge-gray"}`}>{o.active ? "ACTIVE" : "PAUSED"}</span></td>
+                    <td>
+                      <div className="row">
+                        <button className="btn btn-sm" onClick={() => onToggleOffer(o.id)}>{o.active ? "Pause" : "Activate"}</button>
+                        <button className="btn btn-sm btn-red" onClick={() => onRemoveOffer(o.id)}>Remove</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

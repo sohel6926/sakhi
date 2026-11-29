@@ -250,17 +250,51 @@ export function UsersVerificationView({
   users,
   apiUrl,
   adminKey,
+  onAddUser,
   onUpdateUser,
+  onRemoveUser,
 }: {
   users: AdminUser[];
   apiUrl: string;
   adminKey: string;
+  onAddUser: (u: AdminUser) => void;
   onUpdateUser: (id: string, patch: Partial<AdminUser>) => void;
+  onRemoveUser: (id: string) => void;
 }) {
   const [tab, setTab] = useState<"queue" | "all" | "calls">("queue");
   const [search, setSearch] = useState("");
+  const [showAdd, setShowAdd] = useState(false);
+  const [newUser, setNewUser] = useState({ name: "", phone: "", community: "My Home Bhooja", tower: "Tower A", flat: "A-101", plan: "FREE" as AdminUser["plan"] });
+  const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [reasonDraft, setReasonDraft] = useState<{ userId: string; status: "HOLD" | "REJECTED"; text: string } | null>(null);
   const [syncNote, setSyncNote] = useState<string | null>(null);
+
+  function handleAddUser(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newUser.name.trim() || !newUser.phone.trim()) return;
+    onAddUser({
+      id: `u_${Date.now()}`,
+      name: newUser.name.trim(),
+      phone: newUser.phone.trim(),
+      community: newUser.community,
+      tower: newUser.tower,
+      flat: newUser.flat,
+      residentType: "Owner",
+      verification: "VERIFIED",
+      idType: "DigiLocker (Aadhaar)",
+      livenessScore: 99,
+      faceMatchScore: 98,
+      holdReason: null,
+      appealNote: null,
+      videoCallSlot: null,
+      blocked: false,
+      plan: newUser.plan,
+      score: 10,
+      joinedAt: new Date().toISOString().slice(0, 10),
+    });
+    setNewUser({ name: "", phone: "", community: "My Home Bhooja", tower: "Tower A", flat: "A-101", plan: "FREE" });
+    setShowAdd(false);
+  }
 
   async function applyVerification(u: AdminUser, status: "VERIFIED" | "HOLD" | "REJECTED", customReason?: string) {
     const reason = status === "VERIFIED" ? null : customReason?.trim() || (status === "REJECTED" ? "ID / face match rejected" : "Document or face check unclear — please retry");
@@ -307,14 +341,63 @@ export function UsersVerificationView({
             Video-Call Reviews & Appeals ({users.filter((u) => Boolean(u.appealNote) || Boolean(u.videoCallSlot)).length})
           </button>
         </div>
-        <input
-          className="input"
-          style={{ maxWidth: 260 }}
-          placeholder="Search name, phone, community…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="row">
+          <input
+            className="input"
+            style={{ width: 220 }}
+            placeholder="Search name, phone, community…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <button className="btn btn-primary btn-sm" onClick={() => setShowAdd((v) => !v)}>
+            {showAdd ? "Close" : "+ Add User"}
+          </button>
+        </div>
       </div>
+
+      {showAdd ? (
+        <form onSubmit={handleAddUser} style={{ padding: 12, marginBottom: 14, background: "var(--bg)", borderRadius: 10, border: "1px solid var(--line)" }}>
+          <div className="grid-4" style={{ gap: 8 }}>
+            <input className="input" placeholder="Full Name" value={newUser.name} onChange={(e) => setNewUser({ ...newUser, name: e.target.value })} />
+            <input className="input" placeholder="10-digit Phone" value={newUser.phone} onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })} />
+            <input className="input" placeholder="Community" value={newUser.community} onChange={(e) => setNewUser({ ...newUser, community: e.target.value })} />
+            <div className="row" style={{ flexWrap: "nowrap" }}>
+              <input className="input" placeholder="Flat (e.g. A-101)" value={newUser.flat} onChange={(e) => setNewUser({ ...newUser, flat: e.target.value })} />
+              <select className="select" style={{ width: 95 }} value={newUser.plan} onChange={(e) => setNewUser({ ...newUser, plan: e.target.value as AdminUser["plan"] })}>
+                <option value="FREE">FREE</option>
+                <option value="PLUS">PLUS</option>
+                <option value="PRO">PRO</option>
+              </select>
+              <button className="btn btn-primary btn-sm" type="submit">Save</button>
+            </div>
+          </div>
+        </form>
+      ) : null}
+
+      {editingUser ? (
+        <div style={{ padding: 12, marginBottom: 14, background: "var(--bg)", borderRadius: 10, border: "1px solid var(--line)" }}>
+          <div className="row" style={{ marginBottom: 8 }}>
+            <strong>Edit User: {editingUser.name}</strong>
+          </div>
+          <div className="grid-4" style={{ gap: 8 }}>
+            <input className="input" value={editingUser.name} onChange={(e) => setEditingUser({ ...editingUser, name: e.target.value })} placeholder="Name" />
+            <input className="input" value={editingUser.community} onChange={(e) => setEditingUser({ ...editingUser, community: e.target.value })} placeholder="Community" />
+            <input className="input" value={editingUser.flat} onChange={(e) => setEditingUser({ ...editingUser, flat: e.target.value })} placeholder="Flat" />
+            <div className="row">
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  onUpdateUser(editingUser.id, { name: editingUser.name, community: editingUser.community, flat: editingUser.flat });
+                  setEditingUser(null);
+                }}
+              >
+                Save Changes
+              </button>
+              <button className="btn btn-sm" onClick={() => setEditingUser(null)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {syncNote ? <div className="badge badge-blue" style={{ marginBottom: 10 }}>{syncNote}</div> : null}
 
@@ -377,7 +460,9 @@ export function UsersVerificationView({
                         else if (act === "HOLD") setReasonDraft({ userId: u.id, status: "HOLD", text: "" });
                         else if (act === "REJECT") setReasonDraft({ userId: u.id, status: "REJECTED", text: "" });
                         else if (act === "CALL") onUpdateUser(u.id, { videoCallSlot: "Scheduled: Tomorrow 4:00 PM" });
+                        else if (act === "EDIT") setEditingUser(u);
                         else if (act === "BLOCK") onUpdateUser(u.id, { blocked: !u.blocked });
+                        else if (act === "REMOVE") onRemoveUser(u.id);
                       }}
                     >
                       <option value="" disabled>Actions ▾</option>
@@ -385,7 +470,9 @@ export function UsersVerificationView({
                       {u.verification !== "HOLD" ? <option value="HOLD">⏸ Hold (with reason)</option> : null}
                       {u.verification !== "REJECTED" ? <option value="REJECT">✕ Reject (with reason)</option> : null}
                       <option value="CALL">📹 Schedule Video Call</option>
+                      <option value="EDIT">✏️ Edit User</option>
                       <option value="BLOCK">{u.blocked ? "🔓 Unblock User" : "🚫 Block User"}</option>
+                      <option value="REMOVE">🗑 Remove User</option>
                     </select>
 
                     {reasonDraft?.userId === u.id ? (

@@ -185,9 +185,11 @@ export default function App() {
               users={state.users}
               apiUrl={apiUrl}
               adminKey={adminKey}
+              onAddUser={(u) => setState((s) => ({ ...s, users: [u, ...s.users] }))}
               onUpdateUser={(id, patch) =>
                 setState((s) => ({ ...s, users: s.users.map((u) => (u.id === id ? { ...u, ...patch } : u)) }))
               }
+              onRemoveUser={(id) => setState((s) => ({ ...s, users: s.users.filter((u) => u.id !== id) }))}
             />
           )}
 
@@ -198,24 +200,32 @@ export default function App() {
               onUpdateCommunity={(id, patch) =>
                 setState((s) => ({ ...s, communities: s.communities.map((c) => (c.id === id ? { ...c, ...patch } : c)) }))
               }
+              onRemoveCommunity={(id) => setState((s) => ({ ...s, communities: s.communities.filter((c) => c.id !== id) }))}
             />
           )}
 
           {currentItem.id === "marketplace" && (
             <MarketplaceView
               state={state}
+              onAddShop={(sh) => setState((s) => ({ ...s, shops: [sh, ...s.shops] }))}
               onUpdateShop={(id, patch) =>
                 setState((s) => ({ ...s, shops: s.shops.map((sh) => (sh.id === id ? { ...sh, ...patch } : sh)) }))
               }
+              onRemoveShop={(id) => setState((s) => ({ ...s, shops: s.shops.filter((sh) => sh.id !== id) }))}
               onToggleCategory={(name) =>
                 setState((s) => ({ ...s, categories: s.categories.map((c) => (c.name === name ? { ...c, active: !c.active } : c)) }))
               }
               onAddCategory={(name) =>
                 setState((s) => ({ ...s, categories: [...s.categories, { name, active: true }] }))
               }
+              onRemoveCategory={(name) =>
+                setState((s) => ({ ...s, categories: s.categories.filter((c) => c.name !== name) }))
+              }
+              onAddListing={(l) => setState((s) => ({ ...s, listings: [l, ...s.listings] }))}
               onUpdateListing={(id, patch) =>
                 setState((s) => ({ ...s, listings: s.listings.map((l) => (l.id === id ? { ...l, ...patch } : l)) }))
               }
+              onRemoveListing={(id) => setState((s) => ({ ...s, listings: s.listings.filter((l) => l.id !== id) }))}
               onUpdateReview={(id, patch) =>
                 setState((s) => ({ ...s, reviews: s.reviews.map((r) => (r.id === id ? { ...r, ...patch } : r)) }))
               }
@@ -234,39 +244,53 @@ export default function App() {
           {currentItem.id === "plans" && (
             <PlansBillingView
               plans={state.plans}
+              users={state.users}
               onUpdatePlan={(tier, patch) =>
                 setState((s) => ({ ...s, plans: s.plans.map((p) => (p.tier === tier ? { ...p, ...patch } : p)) }))
               }
+              onUpdateUser={(id, patch) =>
+                setState((s) => ({ ...s, users: s.users.map((u) => (u.id === id ? { ...u, ...patch } : u)) }))
+              }
+              onRemoveUser={(id) => setState((s) => ({ ...s, users: s.users.filter((u) => u.id !== id) }))}
             />
           )}
 
           {currentItem.id === "events" && (
             <EventsKittyView
               state={state}
+              onAddEvent={(ev) => setState((s) => ({ ...s, events: [ev, ...s.events] }))}
               onUpdateEvent={(id, patch) =>
                 setState((s) => ({ ...s, events: s.events.map((ev) => (ev.id === id ? { ...ev, ...patch } : ev)) }))
               }
+              onRemoveEvent={(id) => setState((s) => ({ ...s, events: s.events.filter((ev) => ev.id !== id) }))}
               onUpdateStall={(id, patch) =>
                 setState((s) => ({ ...s, stalls: s.stalls.map((st) => (st.id === id ? { ...st, ...patch } : st)) }))
               }
+              onAddKitty={(k) => setState((s) => ({ ...s, kitties: [k, ...s.kitties] }))}
               onUpdateKitty={(id, patch) =>
                 setState((s) => ({ ...s, kitties: s.kitties.map((k) => (k.id === id ? { ...k, ...patch } : k)) }))
               }
+              onRemoveKitty={(id) => setState((s) => ({ ...s, kitties: s.kitties.filter((k) => k.id !== id) }))}
+              onAddOuting={(o) => setState((s) => ({ ...s, outings: [o, ...s.outings] }))}
               onUpdateOuting={(id, patch) =>
                 setState((s) => ({ ...s, outings: s.outings.map((o) => (o.id === id ? { ...o, ...patch } : o)) }))
               }
+              onRemoveOuting={(id) => setState((s) => ({ ...s, outings: s.outings.filter((o) => o.id !== id) }))}
             />
           )}
 
           {currentItem.id === "help" && (
             <SocietyHelpView
               state={state}
+              onAddService={(sv) => setState((s) => ({ ...s, services: [sv, ...s.services] }))}
               onUpdateService={(id, patch) =>
                 setState((s) => ({ ...s, services: s.services.map((sv) => (sv.id === id ? { ...sv, ...patch } : sv)) }))
               }
+              onRemoveService={(id) => setState((s) => ({ ...s, services: s.services.filter((sv) => sv.id !== id) }))}
               onUpdateUrgent={(id, patch) =>
                 setState((s) => ({ ...s, urgentRequests: s.urgentRequests.map((u) => (u.id === id ? { ...u, ...patch } : u)) }))
               }
+              onRemoveUrgent={(id) => setState((s) => ({ ...s, urgentRequests: s.urgentRequests.filter((u) => u.id !== id) }))}
               onToggleAbuseSuspend={(id) =>
                 setState((s) => ({ ...s, abuseFlags: s.abuseFlags.map((ab) => (ab.id === id ? { ...ab, suspended: !ab.suspended } : ab)) }))
               }
@@ -280,11 +304,23 @@ export default function App() {
               onUpdateWinner={(id, patch) =>
                 setState((s) => ({ ...s, winners: s.winners.map((w) => (w.id === id ? { ...w, ...patch } : w)) }))
               }
+              onAddRule={(action, label, points) =>
+                setState((s) => ({ ...s, scoreRules: [...s.scoreRules, { action, label, points }] }))
+              }
               onUpdateRule={(action, points) =>
                 setState((s) => ({ ...s, scoreRules: s.scoreRules.map((r) => (r.action === action ? { ...r, points } : r)) }))
               }
+              onRemoveRule={(action) =>
+                setState((s) => ({ ...s, scoreRules: s.scoreRules.filter((r) => r.action !== action) }))
+              }
+              onAddOffer={(brand, title, coinsCost) =>
+                setState((s) => ({ ...s, partnerOffers: [{ id: `po_${Date.now()}`, brand, title, coinsCost, active: true }, ...s.partnerOffers] }))
+              }
               onToggleOffer={(id) =>
                 setState((s) => ({ ...s, partnerOffers: s.partnerOffers.map((o) => (o.id === id ? { ...o, active: !o.active } : o)) }))
+              }
+              onRemoveOffer={(id) =>
+                setState((s) => ({ ...s, partnerOffers: s.partnerOffers.filter((o) => o.id !== id) }))
               }
               onUpdateReferralCoins={(referralRewardCoins) =>
                 setState((s) => ({ ...s, appSettings: { ...s.appSettings, referralRewardCoins } }))
@@ -328,17 +364,38 @@ export default function App() {
           {currentItem.id === "learn" && (
             <LearnMentorsView
               state={state}
+              onAddCourse={(title, duration) =>
+                setState((s) => ({ ...s, courses: [{ id: `cr_${Date.now()}`, title, duration, enrolled: 0, active: true }, ...s.courses] }))
+              }
               onToggleCourse={(id) =>
                 setState((s) => ({ ...s, courses: s.courses.map((c) => (c.id === id ? { ...c, active: !c.active } : c)) }))
+              }
+              onRemoveCourse={(id) =>
+                setState((s) => ({ ...s, courses: s.courses.filter((c) => c.id !== id) }))
+              }
+              onAddMentor={(name, expertise) =>
+                setState((s) => ({ ...s, mentors: [{ id: `m_${Date.now()}`, name, expertise, slotsBooked: 0, verified: true }, ...s.mentors] }))
               }
               onToggleMentor={(id) =>
                 setState((s) => ({ ...s, mentors: s.mentors.map((m) => (m.id === id ? { ...m, verified: !m.verified } : m)) }))
               }
+              onRemoveMentor={(id) =>
+                setState((s) => ({ ...s, mentors: s.mentors.filter((m) => m.id !== id) }))
+              }
+              onAddMeetup={(title, city) =>
+                setState((s) => ({ ...s, meetups: [{ id: `mt_${Date.now()}`, title, city, date: "2026-12-20", attendees: 0, active: true }, ...s.meetups] }))
+              }
               onToggleMeetup={(id) =>
                 setState((s) => ({ ...s, meetups: s.meetups.map((mt) => (mt.id === id ? { ...mt, active: !mt.active } : mt)) }))
               }
+              onRemoveMeetup={(id) =>
+                setState((s) => ({ ...s, meetups: s.meetups.filter((mt) => mt.id !== id) }))
+              }
               onToggleCollab={(id) =>
                 setState((s) => ({ ...s, collaborations: s.collaborations.map((col) => (col.id === id ? { ...col, active: !col.active } : col)) }))
+              }
+              onRemoveCollab={(id) =>
+                setState((s) => ({ ...s, collaborations: s.collaborations.filter((col) => col.id !== id) }))
               }
             />
           )}
@@ -352,11 +409,17 @@ export default function App() {
                   notifications: [{ id: `n_${Date.now()}`, title, audience, sentAt: "Just now", reach: 480 }, ...s.notifications],
                 }))
               }
+              onRemoveNotification={(id) =>
+                setState((s) => ({ ...s, notifications: s.notifications.filter((n) => n.id !== id) }))
+              }
               onToggleBanner={(id) =>
                 setState((s) => ({ ...s, banners: s.banners.map((b) => (b.id === id ? { ...b, active: !b.active } : b)) }))
               }
               onAddBanner={(title, placement) =>
                 setState((s) => ({ ...s, banners: [{ id: `b_${Date.now()}`, title, placement, active: true }, ...s.banners] }))
+              }
+              onRemoveBanner={(id) =>
+                setState((s) => ({ ...s, banners: s.banners.filter((b) => b.id !== id) }))
               }
             />
           )}
@@ -369,11 +432,23 @@ export default function App() {
               onUpdateTicket={(id, status) =>
                 setState((s) => ({ ...s, tickets: s.tickets.map((t) => (t.id === id ? { ...t, status } : t)) }))
               }
+              onAddCms={(slug, title) =>
+                setState((s) => ({ ...s, cmsPages: [...s.cmsPages, { slug, title, updatedAt: new Date().toISOString().slice(0, 10), content: "" }] }))
+              }
               onUpdateCms={(slug, content) =>
                 setState((s) => ({ ...s, cmsPages: s.cmsPages.map((p) => (p.slug === slug ? { ...p, content } : p)) }))
               }
+              onRemoveCms={(slug) =>
+                setState((s) => ({ ...s, cmsPages: s.cmsPages.filter((p) => p.slug !== slug) }))
+              }
+              onAddLang={(key) =>
+                setState((s) => ({ ...s, languageStrings: [...s.languageStrings, { key, en: "", hi: "", te: "" }] }))
+              }
               onUpdateLang={(key, lang, val) =>
                 setState((s) => ({ ...s, languageStrings: s.languageStrings.map((ls) => (ls.key === key ? { ...ls, [lang]: val } : ls)) }))
+              }
+              onRemoveLang={(key) =>
+                setState((s) => ({ ...s, languageStrings: s.languageStrings.filter((ls) => ls.key !== key) }))
               }
               onUpdateSettings={(patch) => setState((s) => ({ ...s, appSettings: { ...s.appSettings, ...patch } }))}
             />

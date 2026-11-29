@@ -5,16 +5,19 @@ export function CommunitiesView({
   communities,
   onAddCommunity,
   onUpdateCommunity,
+  onRemoveCommunity,
 }: {
   communities: AdminCommunity[];
   onAddCommunity: (c: AdminCommunity) => void;
   onUpdateCommunity: (id: string, patch: Partial<AdminCommunity>) => void;
+  onRemoveCommunity: (id: string) => void;
 }) {
   const [name, setName] = useState("");
   const [area, setArea] = useState("");
   const [city, setCity] = useState("Hyderabad");
   const [pinCode, setPinCode] = useState("");
   const [towers, setTowers] = useState("Tower A, Tower B");
+  const [editing, setEditing] = useState<AdminCommunity | null>(null);
   const [nearbyName, setNearbyName] = useState<Record<string, string>>({});
   const [nearbyDist, setNearbyDist] = useState<Record<string, string>>({});
 
@@ -66,6 +69,19 @@ export function CommunitiesView({
 
       <div className="card">
         <div className="card-title">Communities, RWA Partners, Towers & Nearby Mapping ({communities.length})</div>
+        {editing ? (
+          <div style={{ padding: 12, marginBottom: 14, background: "var(--bg)", borderRadius: 10, border: "1px solid var(--line)" }}>
+            <div className="grid-4" style={{ gap: 8 }}>
+              <input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="Name" />
+              <input className="input" value={editing.area} onChange={(e) => setEditing({ ...editing, area: e.target.value })} placeholder="Area" />
+              <input className="input" value={editing.towers.join(", ")} onChange={(e) => setEditing({ ...editing, towers: e.target.value.split(",").map((t) => t.trim()).filter(Boolean) })} placeholder="Towers" />
+              <div className="row">
+                <button className="btn btn-primary btn-sm" onClick={() => { onUpdateCommunity(editing.id, editing); setEditing(null); }}>Save</button>
+                <button className="btn btn-sm" onClick={() => setEditing(null)}>Cancel</button>
+              </div>
+            </div>
+          </div>
+        ) : null}
         <div className="table-wrap">
           <table>
             <thead>
@@ -121,6 +137,8 @@ export function CommunitiesView({
                           Approve
                         </button>
                       ) : null}
+                      <button className="btn btn-sm" onClick={() => setEditing(c)}>Edit</button>
+                      <button className="btn btn-sm btn-red" onClick={() => onRemoveCommunity(c.id)}>Remove</button>
                     </div>
                   </td>
                 </tr>
@@ -135,20 +153,30 @@ export function CommunitiesView({
 
 export function MarketplaceView({
   state,
+  onAddShop,
   onUpdateShop,
+  onRemoveShop,
   onToggleCategory,
   onAddCategory,
+  onRemoveCategory,
+  onAddListing,
   onUpdateListing,
+  onRemoveListing,
   onUpdateReview,
   onUpdateOrder,
   onUpdatePayout,
   onUpdateCommission,
 }: {
   state: AdminState;
+  onAddShop: (sh: AdminShop) => void;
   onUpdateShop: (id: string, patch: Partial<AdminShop>) => void;
+  onRemoveShop: (id: string) => void;
   onToggleCategory: (name: string) => void;
   onAddCategory: (name: string) => void;
+  onRemoveCategory: (name: string) => void;
+  onAddListing: (l: AdminListing) => void;
   onUpdateListing: (id: string, patch: Partial<AdminListing>) => void;
+  onRemoveListing: (id: string) => void;
   onUpdateReview: (id: string, patch: Partial<AdminReview>) => void;
   onUpdateOrder: (id: string, patch: Partial<AdminOrder>) => void;
   onUpdatePayout: (id: string, patch: Partial<AdminPayout>) => void;
@@ -156,6 +184,9 @@ export function MarketplaceView({
 }) {
   const [tab, setTab] = useState<"listings" | "shops" | "orders" | "reviews" | "payouts" | "settings">("listings");
   const [newCat, setNewCat] = useState("");
+  const [newListing, setNewListing] = useState({ title: "", seller: "Priya Sharma", category: "FOOD", price: "250" });
+  const [editingListing, setEditingListing] = useState<AdminListing | null>(null);
+  const [newShop, setNewShop] = useState({ shopName: "", owner: "", category: "FOOD" });
 
   return (
     <div className="card">
@@ -169,62 +200,125 @@ export function MarketplaceView({
       </div>
 
       {tab === "listings" && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Listing</th><th>Seller & Community</th><th>Category / Price</th><th>Rating / Orders</th><th>Status</th><th>Actions</th></tr>
-            </thead>
-            <tbody>
-              {state.listings.map((l) => (
-                <tr key={l.id}>
-                  <td><strong>{l.title}</strong> {l.boosted ? <span className="badge badge-pink">BOOSTED</span> : null}</td>
-                  <td>{l.seller}<div className="kpi-sub">{l.community}</div></td>
-                  <td>{l.category} · <strong>₹{l.price}</strong></td>
-                  <td>{l.rating ? `${l.rating} ★` : "New"} · {l.orders} orders</td>
-                  <td><span className={`badge ${l.status === "ACTIVE" ? "badge-green" : l.status === "PENDING" ? "badge-amber" : "badge-gray"}`}>{l.status}</span></td>
-                  <td>
-                    <select
-                      className="select"
-                      style={{ width: 150, fontSize: 12.5, fontWeight: 600, padding: "6px 10px", cursor: "pointer" }}
-                      value=""
-                      onChange={(e) => {
-                        const act = e.target.value;
-                        if (act === "APPROVE") onUpdateListing(l.id, { status: "ACTIVE" });
-                        else if (act === "BOOST") onUpdateListing(l.id, { boosted: !l.boosted });
-                        else if (act === "HIDE") onUpdateListing(l.id, { status: l.status === "HIDDEN" ? "ACTIVE" : "HIDDEN" });
-                      }}
-                    >
-                      <option value="" disabled>Actions ▾</option>
-                      {l.status !== "ACTIVE" ? <option value="APPROVE">✓ Approve</option> : null}
-                      <option value="BOOST">{l.boosted ? "⬇ Unboost" : "🚀 Boost"}</option>
-                      <option value="HIDE">{l.status === "HIDDEN" ? "👁 Restore" : "🙈 Hide"}</option>
-                    </select>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <form
+            className="row"
+            style={{ marginBottom: 12 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newListing.title.trim()) return;
+              onAddListing({
+                id: `l_${Date.now()}`,
+                title: newListing.title.trim(),
+                seller: newListing.seller.trim() || "Priya Sharma",
+                community: "My Home Bhooja",
+                category: newListing.category,
+                price: Number(newListing.price) || 100,
+                status: "ACTIVE",
+                boosted: false,
+                rating: 5,
+                orders: 0,
+              });
+              setNewListing({ title: "", seller: "Priya Sharma", category: "FOOD", price: "250" });
+            }}
+          >
+            <input className="input" style={{ flex: 2, minWidth: 160 }} placeholder="New listing title…" value={newListing.title} onChange={(e) => setNewListing({ ...newListing, title: e.target.value })} />
+            <input className="input" style={{ flex: 1, minWidth: 120 }} placeholder="Seller" value={newListing.seller} onChange={(e) => setNewListing({ ...newListing, seller: e.target.value })} />
+            <input className="input" style={{ width: 90 }} type="number" placeholder="Price" value={newListing.price} onChange={(e) => setNewListing({ ...newListing, price: e.target.value })} />
+            <button className="btn btn-primary btn-sm" type="submit">+ Add Listing</button>
+          </form>
+
+          {editingListing ? (
+            <div className="row" style={{ marginBottom: 12, padding: 10, background: "var(--bg)", borderRadius: 8, border: "1px solid var(--line)" }}>
+              <input className="input" style={{ flex: 1 }} value={editingListing.title} onChange={(e) => setEditingListing({ ...editingListing, title: e.target.value })} />
+              <input className="input" style={{ width: 95 }} type="number" value={editingListing.price} onChange={(e) => setEditingListing({ ...editingListing, price: Number(e.target.value) || 0 })} />
+              <button className="btn btn-primary btn-sm" onClick={() => { onUpdateListing(editingListing.id, { title: editingListing.title, price: editingListing.price }); setEditingListing(null); }}>Save</button>
+              <button className="btn btn-sm" onClick={() => setEditingListing(null)}>Cancel</button>
+            </div>
+          ) : null}
+
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Listing</th><th>Seller & Community</th><th>Category / Price</th><th>Rating / Orders</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody>
+                {state.listings.map((l) => (
+                  <tr key={l.id}>
+                    <td><strong>{l.title}</strong> {l.boosted ? <span className="badge badge-pink">BOOSTED</span> : null}</td>
+                    <td>{l.seller}<div className="kpi-sub">{l.community}</div></td>
+                    <td>{l.category} · <strong>₹{l.price}</strong></td>
+                    <td>{l.rating ? `${l.rating} ★` : "New"} · {l.orders} orders</td>
+                    <td><span className={`badge ${l.status === "ACTIVE" ? "badge-green" : l.status === "PENDING" ? "badge-amber" : "badge-gray"}`}>{l.status}</span></td>
+                    <td>
+                      <select
+                        className="select"
+                        style={{ width: 150, fontSize: 12.5, fontWeight: 600, padding: "6px 10px", cursor: "pointer" }}
+                        value=""
+                        onChange={(e) => {
+                          const act = e.target.value;
+                          if (act === "APPROVE") onUpdateListing(l.id, { status: "ACTIVE" });
+                          else if (act === "EDIT") setEditingListing(l);
+                          else if (act === "BOOST") onUpdateListing(l.id, { boosted: !l.boosted });
+                          else if (act === "HIDE") onUpdateListing(l.id, { status: l.status === "HIDDEN" ? "ACTIVE" : "HIDDEN" });
+                          else if (act === "REMOVE") onRemoveListing(l.id);
+                        }}
+                      >
+                        <option value="" disabled>Actions ▾</option>
+                        {l.status !== "ACTIVE" ? <option value="APPROVE">✓ Approve</option> : null}
+                        <option value="EDIT">✏️ Edit</option>
+                        <option value="BOOST">{l.boosted ? "⬇ Unboost" : "🚀 Boost"}</option>
+                        <option value="HIDE">{l.status === "HIDDEN" ? "👁 Restore" : "🙈 Hide"}</option>
+                        <option value="REMOVE">🗑 Remove</option>
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {tab === "shops" && (
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th>Shop Name</th><th>Seller & Community</th><th>Category</th><th>Items / Rating</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
-              {state.shops.map((sh) => (
-                <tr key={sh.id}>
-                  <td><strong>{sh.shopName}</strong></td>
-                  <td>{sh.owner}<div className="kpi-sub">{sh.community}</div></td>
-                  <td>{sh.category}</td>
-                  <td>{sh.itemsCount} items · {sh.rating} ★</td>
-                  <td><span className={`badge ${sh.active ? "badge-green" : "badge-red"}`}>{sh.active ? "ACTIVE" : "SUSPENDED"}</span></td>
-                  <td><button className={`btn btn-sm ${sh.active ? "btn-red" : "btn-green"}`} onClick={() => onUpdateShop(sh.id, { active: !sh.active })}>{sh.active ? "Suspend" : "Activate"}</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <form
+            className="row"
+            style={{ marginBottom: 12 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newShop.shopName.trim() || !newShop.owner.trim()) return;
+              onAddShop({ id: `sh_${Date.now()}`, shopName: newShop.shopName.trim(), owner: newShop.owner.trim(), community: "My Home Bhooja", category: newShop.category, itemsCount: 0, rating: 5, active: true });
+              setNewShop({ shopName: "", owner: "", category: "FOOD" });
+            }}
+          >
+            <input className="input" style={{ flex: 1 }} placeholder="Shop name…" value={newShop.shopName} onChange={(e) => setNewShop({ ...newShop, shopName: e.target.value })} />
+            <input className="input" style={{ flex: 1 }} placeholder="Owner name…" value={newShop.owner} onChange={(e) => setNewShop({ ...newShop, owner: e.target.value })} />
+            <button className="btn btn-primary btn-sm" type="submit">+ Add Shop</button>
+          </form>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Shop Name</th><th>Seller & Community</th><th>Category</th><th>Items / Rating</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                {state.shops.map((sh) => (
+                  <tr key={sh.id}>
+                    <td><strong>{sh.shopName}</strong></td>
+                    <td>{sh.owner}<div className="kpi-sub">{sh.community}</div></td>
+                    <td>{sh.category}</td>
+                    <td>{sh.itemsCount} items · {sh.rating} ★</td>
+                    <td><span className={`badge ${sh.active ? "badge-green" : "badge-red"}`}>{sh.active ? "ACTIVE" : "SUSPENDED"}</span></td>
+                    <td>
+                      <div className="row">
+                        <button className={`btn btn-sm ${sh.active ? "btn-amber" : "btn-green"}`} onClick={() => onUpdateShop(sh.id, { active: !sh.active })}>{sh.active ? "Suspend" : "Activate"}</button>
+                        <button className="btn btn-sm btn-red" onClick={() => onRemoveShop(sh.id)}>Remove</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {tab === "orders" && (
@@ -330,9 +424,12 @@ export function MarketplaceView({
             <div className="kpi-label" style={{ marginBottom: 8 }}>Bazaar Categories</div>
             <div className="row" style={{ marginBottom: 8 }}>
               {state.categories.map((cat) => (
-                <button key={cat.name} className={`btn btn-sm ${cat.active ? "btn-green" : ""}`} onClick={() => onToggleCategory(cat.name)}>
-                  {cat.name} {cat.active ? "✓" : "✕"}
-                </button>
+                <div key={cat.name} className="row" style={{ gap: 2 }}>
+                  <button className={`btn btn-sm ${cat.active ? "btn-green" : ""}`} onClick={() => onToggleCategory(cat.name)}>
+                    {cat.name} {cat.active ? "✓" : "✕"}
+                  </button>
+                  <button className="btn btn-sm btn-red" onClick={() => onRemoveCategory(cat.name)} title="Remove category">×</button>
+                </div>
               ))}
             </div>
             <div className="row">
