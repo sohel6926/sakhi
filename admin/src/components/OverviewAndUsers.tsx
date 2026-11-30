@@ -262,6 +262,7 @@ export function UsersVerificationView({
   onRemoveUser: (id: string) => void;
 }) {
   const [tab, setTab] = useState<"queue" | "all" | "calls">("queue");
+  const [planFilter, setPlanFilter] = useState<"ALL" | "FREE" | "PLUS" | "PRO">("ALL");
   const [search, setSearch] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [newUser, setNewUser] = useState({ name: "", phone: "", community: "My Home Bhooja", tower: "Tower A", flat: "A-101", plan: "FREE" as AdminUser["plan"] });
@@ -319,6 +320,7 @@ export function UsersVerificationView({
     const q = search.toLowerCase();
     const matches = !q || u.name.toLowerCase().includes(q) || u.phone.includes(q) || u.community.toLowerCase().includes(q);
     if (!matches) return false;
+    if (planFilter !== "ALL" && u.plan !== planFilter) return false;
     if (tab === "queue") return u.verification === "PENDING" || u.verification === "HOLD";
     if (tab === "calls") return Boolean(u.videoCallSlot) || Boolean(u.appealNote) || u.verification === "HOLD";
     return true;
@@ -342,6 +344,17 @@ export function UsersVerificationView({
           </button>
         </div>
         <div className="row">
+          <select
+            className="select"
+            style={{ width: 145, fontWeight: 600, fontSize: 13 }}
+            value={planFilter}
+            onChange={(e) => setPlanFilter(e.target.value as "ALL" | "FREE" | "PLUS" | "PRO")}
+          >
+            <option value="ALL">All Plans ({users.length})</option>
+            <option value="FREE">🌸 Free ({users.filter((u) => u.plan === "FREE").length})</option>
+            <option value="PLUS">✨ Plus ({users.filter((u) => u.plan === "PLUS").length})</option>
+            <option value="PRO">💎 Pro ({users.filter((u) => u.plan === "PRO").length})</option>
+          </select>
           <input
             className="input"
             style={{ width: 220 }}
@@ -414,7 +427,14 @@ export function UsersVerificationView({
             </tr>
           </thead>
           <tbody>
-            {filtered.map((u) => (
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={6} style={{ textAlign: "center", padding: "36px 16px", color: "var(--muted)" }}>
+                  No users found matching current filters ({planFilter !== "ALL" ? `Plan: ${planFilter}` : ""}{search ? ` Search: "${search}"` : ""})
+                </td>
+              </tr>
+            ) : (
+              filtered.map((u) => (
               <tr key={u.id}>
                 <td>
                   <strong>{u.name}</strong>
@@ -501,7 +521,7 @@ export function UsersVerificationView({
                   </div>
                 </td>
               </tr>
-            ))}
+            )))}
           </tbody>
         </table>
       </div>
