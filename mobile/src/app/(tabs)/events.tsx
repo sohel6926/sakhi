@@ -22,7 +22,7 @@ export default function Events() {
 
   return (
     <Screen>
-      <H1>Plans & Events 🎉</H1>
+      <H1>{tab === "kitty" ? "Kitty & Events 🎉" : "Weekend Plans 🌤️"}</H1>
       <P muted>Host it, split it, remember it: without one WhatsApp fight.</P>
       {tab === "kitty" ? <KittyAndEvents /> : <Weekend />}
     </Screen>

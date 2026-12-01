@@ -35,7 +35,7 @@ export default function Help() {
   const setTab = (t: "services" | "urgent") => router.setParams({ tab: t });
   return (
     <Screen>
-      <H1>Society Help 🤲</H1>
+      <H1>{tab === "services" ? "Community Help 🤲" : "Urgent Help 🆘"}</H1>
       <P muted>The tailor aunty, the maid, the spare cylinder: all within your gate.</P>
       {tab === "services" ? <Services /> : <UrgentHelp />}
     </Screen>
