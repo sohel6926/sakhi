@@ -755,9 +755,82 @@ function buildMemberProfile(n: (typeof state.neighbours)[number]): MemberProfile
   };
 }
 
-function getMe(): Me {
-  if (!state.me) state.me = structuredClone(PRIYA_TEMPLATE);
+const MEMBERS_STORAGE_KEY = "sakhi.demoMembers";
+
+const SEED_MEMBERS: Record<string, Me> = {
+  "9849012345": structuredClone(PRIYA_TEMPLATE),
+  "9849099221": {
+    ...structuredClone(PRIYA_TEMPLATE),
+    id: "u_kavitha",
+    name: "Kavitha Iyer",
+    occupation: "Tiffin Kitchen Founder",
+    tower: "Tower B",
+    flat: "B-302",
+    coins: 480,
+    score: { score: 112, tier: { name: "Diamond Sakhi", emoji: "💎", min: 100 }, next: null },
+  },
+  "9849011223": {
+    ...structuredClone(PRIYA_TEMPLATE),
+    id: "u_ananya",
+    name: "Ananya Reddy",
+    occupation: "Baker & Pastry Chef",
+    tower: "Tower A",
+    flat: "A-704",
+    coins: 290,
+    score: { score: 94, tier: { name: "Gold Sakhi", emoji: "🥇", min: 60 }, next: { name: "Diamond Sakhi", emoji: "💎", pointsAway: 6 } },
+  },
+  "9849044556": {
+    ...structuredClone(PRIYA_TEMPLATE),
+    id: "u_sneha",
+    name: "Sneha Nair",
+    occupation: "Product Manager",
+    tower: "Tower D",
+    flat: "D-502",
+    coins: 210,
+    score: { score: 51, tier: { name: "Silver Sakhi", emoji: "🥈", min: 35 }, next: { name: "Gold Sakhi", emoji: "🥇", pointsAway: 9 } },
+  },
+};
+
+function loadMembers(): Record<string, Me> {
+  try {
+    const raw = globalThis.localStorage?.getItem(MEMBERS_STORAGE_KEY);
+    if (raw) return { ...structuredClone(SEED_MEMBERS), ...JSON.parse(raw) };
+  } catch {}
+  return structuredClone(SEED_MEMBERS);
+}
+
+const registeredMembersByPhone: Record<string, Me> = loadMembers();
+let activePhone = "9849012345";
+
+function persistMembers() {
+  try {
+    globalThis.localStorage?.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(registeredMembersByPhone));
+  } catch {}
+}
+
+function isRegisteredMember(m: Me | undefined | null): boolean {
+  return Boolean(m && m.name && m.community && m.verification !== "PROVISIONAL");
+}
+
+function phoneFromToken(authToken?: string | null): string | null {
+  if (!authToken?.startsWith("demo-token-")) return null;
+  return authToken.slice("demo-token-".length) || null;
+}
+
+function getMe(authToken?: string | null): Me {
+  const tokenPhone = phoneFromToken(authToken);
+  if (tokenPhone) activePhone = tokenPhone;
+  if (!state.me || (tokenPhone && registeredMembersByPhone[tokenPhone] && state.me.id !== registeredMembersByPhone[tokenPhone].id)) {
+    state.me = registeredMembersByPhone[activePhone] ? structuredClone(registeredMembersByPhone[activePhone]) : structuredClone(PRIYA_TEMPLATE);
+  }
   return state.me;
+}
+
+function saveActiveMe() {
+  if (state.me && activePhone) {
+    registeredMembersByPhone[activePhone] = structuredClone(state.me);
+    persistMembers();
+  }
 }
 
 export async function mockApi<T>(rawPath: string, method: string, body: any, authToken: string | null): Promise<T> {
@@ -769,40 +842,63 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
 
   // Auth
   if (path === "/auth/otp/request" && method === "POST") {
-    return { ok: true, resendInSeconds: 24, devHint: "Demo mode: enter 123456 (try 9849012345 for pre-filled Priya)" } as T;
+    const phone = String(body?.phone ?? "").trim();
+    const existingMember = isRegisteredMember(registeredMembersByPhone[phone]);
+    return {
+      ok: true,
+      existingMember,
+      resendInSeconds: 24,
+      devHint: existingMember
+        ? "Registered member found — verify OTP to sign in immediately."
+        : "New number — verify OTP to continue setting up your profile.",
+    } as T;
   }
   if (path === "/auth/otp/verify" && method === "POST") {
-    const phone = String(body?.phone ?? "");
-    state.me = phone === "9849012345" ? structuredClone(PRIYA_TEMPLATE) : structuredClone(NEW_USER_TEMPLATE);
-    return { token: `demo-token-${phone}` } as T;
+    const phone = String(body?.phone ?? "").trim();
+    activePhone = phone;
+    const saved = registeredMembersByPhone[phone];
+    const existingMember = isRegisteredMember(saved);
+    if (saved) {
+      state.me = structuredClone(saved);
+    } else {
+      state.me = { ...structuredClone(NEW_USER_TEMPLATE), id: `u_${phone}` };
+      registeredMembersByPhone[phone] = structuredClone(state.me);
+      persistMembers();
+    }
+    return { token: `demo-token-${phone}`, existingMember } as T;
   }
 
   // Session / Me
   if (path === "/me" && method === "GET") {
     if (!authToken) throw Object.assign(new Error("Unauthorized"), { status: 401 });
-    return getMe() as T;
+    return getMe(authToken) as T;
   }
   if (path === "/me" && method === "PATCH") {
-    const me = getMe();
+    const me = getMe(authToken);
     if (body?.name) me.name = body.name;
     if (body?.occupation !== undefined) me.occupation = body.occupation;
     if (body?.profileDetails !== undefined) me.profileDetails = body.profileDetails;
+    saveActiveMe();
     return me as T;
   }
   if (path === "/me" && method === "DELETE") {
+    delete registeredMembersByPhone[activePhone];
+    persistMembers();
     state.me = null;
     return { ok: true } as T;
   }
   if (path === "/me/community" && method === "POST") {
-    const me = getMe();
+    const me = getMe(authToken);
     me.community = COMMUNITIES.find((c) => c.id === body?.communityId) ?? COMMUNITIES[0];
     me.tower = body?.tower ?? "Tower A";
     me.flat = body?.flat ?? "A-402";
+    saveActiveMe();
     return me as T;
   }
   if (path === "/me/verification" && method === "POST") {
-    const me = getMe();
+    const me = getMe(authToken);
     me.verification = "VERIFIED";
+    saveActiveMe();
     return me as T;
   }
   if (path === "/me/score" && method === "GET") {

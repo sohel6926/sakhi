@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Button, H1, Input, P, Screen, Small } from "@/components/ui";
+import { Button, H1, Input, Note, P, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { nextRoute, useSession } from "@/lib/session";
 import { handleError } from "@/lib/useApi";
 
 export default function Otp() {
-  const { phone } = useLocalSearchParams<{ phone: string }>();
+  const { phone, existing } = useLocalSearchParams<{ phone: string; existing?: string }>();
   const { signIn } = useSession();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
@@ -44,6 +44,11 @@ export default function Otp() {
     <Screen edges={["bottom"]}>
       <H1>Enter the code</H1>
       <P muted>Sent to +91 {phone}</P>
+      {existing === "1" ? (
+        <Note tone="green">👋 Welcome back! You're already a registered member — verify your OTP to log in immediately.</Note>
+      ) : existing === "0" ? (
+        <Note tone="pink">✨ New number — verify your OTP to continue setting up your profile & community details.</Note>
+      ) : null}
       <Input
         value={code}
         onChangeText={(t) => setCode(t.replace(/\D/g, "").slice(0, 6))}

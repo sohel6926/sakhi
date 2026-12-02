@@ -14,8 +14,8 @@ export default function Phone() {
   async function send() {
     setLoading(true);
     try {
-      await api("/auth/otp/request", { body: { phone } });
-      router.push({ pathname: "/otp", params: { phone } });
+      const res = await api<{ ok?: boolean; existingMember?: boolean }>("/auth/otp/request", { body: { phone } });
+      router.push({ pathname: "/otp", params: { phone, existing: res?.existingMember ? "1" : "0" } });
     } catch (e) {
       handleError(e);
     } finally {
@@ -36,7 +36,7 @@ export default function Phone() {
         </View>
       </Row>
       <Note>🔒 Your number is never shown to anyone in the app: not to neighbours, not to buyers.</Note>
-      <Note tone="pink">👩 Sakhi is a women-only space. Every account is checked before it can post, sell or message.</Note>
+      <Note tone="pink">👩 Already registered? Verify your mobile number to log in immediately. New members will continue to add their details.</Note>
       <Button title="Send OTP" onPress={send} disabled={!valid} loading={loading} />
     </Screen>
   );
