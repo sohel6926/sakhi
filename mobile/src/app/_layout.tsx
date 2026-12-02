@@ -35,6 +35,8 @@ function Root() {
       <Stack.Screen name="event-detail" options={{ headerShown: true, title: "Event details" }} />
       <Stack.Screen name="outing-detail" options={{ headerShown: true, title: "Weekend plan details" }} />
       <Stack.Screen name="listing-detail" options={{ headerShown: true, title: "Store details" }} />
+      <Stack.Screen name="service-detail" options={{ headerShown: true, title: "Service details" }} />
+      <Stack.Screen name="post-detail" options={{ headerShown: true, title: "Post & comments" }} />
       <Stack.Screen name="urgent-new" options={{ presentation: "modal", headerShown: true, title: "Ask for urgent help" }} />
       <Stack.Screen name="kitty" options={{ headerShown: true, title: "Kitty pot" }} />
       <Stack.Screen name="settings" options={{ headerShown: true, title: "Account & privacy" }} />

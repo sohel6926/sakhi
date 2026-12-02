@@ -1,4 +1,5 @@
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback } from "react";
 import { Alert, Pressable, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, Note, P, Row, Screen, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -32,6 +33,14 @@ export default function Home() {
   const urgent = useApi<Urgent[]>("/urgent");
   const live = urgent.data?.find((u) => u.status === "OPEN" && !u.mine);
   const nextEvent = events.data?.[0];
+
+  useFocusEffect(
+    useCallback(() => {
+      feed.reload();
+      events.reload();
+      urgent.reload();
+    }, [])
+  );
 
   async function like(p: Post) {
     feed.setData((d) => d?.map((x) => (x.id === p.id ? { ...x, likedByMe: !x.likedByMe, likes: x.likes + (x.likedByMe ? -1 : 1) } : x)) ?? d);
@@ -116,7 +125,7 @@ export default function Home() {
       {nextEvent ? (
         <>
           <SectionHeader title="Happening in your society" action="See all" onAction={() => router.push("/events")} />
-          <Card onPress={() => router.push("/events")}>
+          <Card onPress={() => router.push({ pathname: "/event-detail", params: { id: nextEvent.id } })}>
             <Row gap={12}>
               <View style={{ backgroundColor: colors.pinkSoft, borderRadius: 12, padding: 8, alignItems: "center", width: 54 }}>
                 <Text style={{ fontWeight: "800", fontSize: 18, color: colors.pink }}>{eventDate(nextEvent.startsAt).day}</Text>
@@ -140,7 +149,7 @@ export default function Home() {
 
       <SectionHeader title="From your neighbours" />
       {feed.data?.map((p) => (
-        <Card key={p.id}>
+        <Card key={p.id} onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })}>
           <Row>
             <Avatar name={p.author.name} size={36} tone="purple" />
             <View style={{ flex: 1 }}>
@@ -150,7 +159,7 @@ export default function Home() {
                 {p.author.verified ? <Text style={{ color: colors.green }}>✔</Text> : null}
               </Row>
               <Small>
-                {p.author.tower ? `Tower ${p.author.tower} · ` : ""}
+                {p.author.tower ? `${p.author.tower} · ` : ""}
                 {timeAgo(p.createdAt)}
               </Small>
             </View>
@@ -163,7 +172,9 @@ export default function Home() {
                 {p.likedByMe ? "❤️" : "🤍"} {p.likes}
               </Text>
             </Pressable>
-            <Text>💬 {p.comments}</Text>
+            <Pressable onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })} hitSlop={8}>
+              <Text>💬 {p.comments}</Text>
+            </Pressable>
             {p.price ? <Text style={{ color: colors.pink, fontWeight: "700" }}>🛍️ {rupees(p.price)}</Text> : null}
             <Pressable onPress={() => Share.share({ message: `${p.author.name} on Sakhi: ${p.text}` })} hitSlop={8} style={{ marginLeft: "auto" }}>
               <Text>↗ Share</Text>

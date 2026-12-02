@@ -54,7 +54,7 @@ function Services() {
       </ScrollView>
       <Small>Ranked by distance from your door, never by who paid for ads.</Small>
       {data?.map((s) => (
-        <Card key={s.id}>
+        <Card key={s.id} onPress={() => router.push({ pathname: "/service-detail", params: { id: s.id } })}>
           <Row style={{ alignItems: "flex-start" }}>
             <Avatar name={s.name} size={40} tone="amber" />
             <View style={{ flex: 1, gap: 2 }}>
@@ -72,13 +72,15 @@ function Services() {
               {s.review ? <Small style={{ fontStyle: "italic" }}>💬 "{s.review}"</Small> : null}
             </View>
           </Row>
-          <Button
-            title="Ask / book"
-            small
-            kind="secondary"
-            style={{ alignSelf: "flex-start" }}
-            onPress={() => Alert.alert("Request sent", `${s.name.split(" ")[0]} will get your request through Sakhi. Your number stays masked.`)}
-          />
+          <Row style={{ justifyContent: "space-between" }}>
+            <Button
+              title="Ask / book"
+              small
+              kind="secondary"
+              onPress={() => Alert.alert("Request sent", `${s.name.split(" ")[0]} will get your request through Sakhi. Your number stays masked.`)}
+            />
+            <Small style={{ color: colors.pink, fontWeight: "700" }}>View details ›</Small>
+          </Row>
         </Card>
       ))}
       <Card>

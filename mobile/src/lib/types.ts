@@ -36,6 +36,13 @@ export type Me = {
 
 export type PublicUser = { id: string; name: string | null; tower: string | null; occupation: string | null; verified: boolean };
 
+export type PostComment = {
+  id: string;
+  text: string;
+  createdAt: string;
+  author: PublicUser;
+};
+
 export type Post = {
   id: string;
   text: string;
@@ -47,6 +54,7 @@ export type Post = {
   likes: number;
   likedByMe: boolean;
   author: PublicUser;
+  commentsList?: PostComment[];
 };
 
 export type Attendee = PublicUser & { community?: string };
@@ -164,6 +172,16 @@ export type Service = {
   verifiedBy: number;
   availableNow: boolean;
   review: string | null;
+  about?: string;
+  hours?: string;
+  languages?: string[];
+  servicesList?: { name: string; price: string; detail?: string }[];
+  contact?: {
+    phoneMasked: string;
+    bookingNote: string;
+    responseTime: string;
+  };
+  reviewsList?: StoreReview[];
 };
 
 export type Urgent = {

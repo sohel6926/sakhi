@@ -1,0 +1,123 @@
+import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { Pressable, Share, Text, View } from "react-native";
+import { Avatar, Badge, Button, Card, H2, Input, Loading, P, Row, Screen, Small } from "@/components/ui";
+import { api } from "@/lib/api";
+import { colors, rupees, timeAgo } from "@/lib/theme";
+import type { Post } from "@/lib/types";
+import { handleError, useApi } from "@/lib/useApi";
+
+export default function PostDetail() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data: p, loading, reload, setData } = useApi<Post>(`/posts/${id}`);
+  const [commentText, setCommentText] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  if (loading && !p) return <Screen><Loading /></Screen>;
+  if (!p) return <Screen><P muted>Post not found.</P></Screen>;
+
+  async function toggleLike() {
+    if (!p) return;
+    setData((prev) => (prev ? { ...prev, likedByMe: !prev.likedByMe, likes: prev.likes + (prev.likedByMe ? -1 : 1) } : prev));
+    api(`/posts/${p.id}/like`, { method: "POST" }).catch(() => reload());
+  }
+
+  async function addComment() {
+    if (!p || commentText.trim().length < 1) return;
+    setSubmitting(true);
+    try {
+      await api(`/posts/${p.id}/comments`, { method: "POST", body: { text: commentText.trim() } });
+      setCommentText("");
+      await reload();
+    } catch (e) {
+      handleError(e);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const comments = p.commentsList ?? [];
+
+  return (
+    <Screen edges={["bottom"]} onRefresh={reload} refreshing={loading}>
+      <Card>
+        <Row>
+          <Avatar name={p.author.name} size={42} tone="purple" />
+          <View style={{ flex: 1 }}>
+            <Row gap={6}>
+              <Text style={{ fontWeight: "700", fontSize: 15 }}>{p.author.name}</Text>
+              {p.kind === "SELL" ? <Badge label="Seller" /> : null}
+              {p.kind === "GRATITUDE" ? <Badge label="Gratitude" tone="amber" /> : null}
+              {p.author.verified ? <Text style={{ color: colors.green }}>✔</Text> : null}
+            </Row>
+            <Small>
+              {p.author.occupation ? `${p.author.occupation} · ` : ""}
+              {p.author.tower ? `${p.author.tower} · ` : ""}
+              {timeAgo(p.createdAt)}
+            </Small>
+          </View>
+        </Row>
+
+        <P style={{ fontSize: 15, lineHeight: 22 }}>{p.text}</P>
+        {p.emoji ? <Text style={{ fontSize: 52, textAlign: "center", backgroundColor: colors.amberSoft, borderRadius: 14, paddingVertical: 16 }}>{p.emoji}</Text> : null}
+
+        <Row gap={18} style={{ paddingTop: 4 }}>
+          <Pressable onPress={toggleLike} hitSlop={8}>
+            <Text style={{ fontWeight: "600" }}>
+              {p.likedByMe ? "❤️" : "🤍"} {p.likes}
+            </Text>
+          </Pressable>
+          <Text style={{ fontWeight: "600", color: colors.pink }}>💬 {comments.length || p.comments} comments</Text>
+          {p.price ? <Text style={{ color: colors.pink, fontWeight: "700" }}>🛍️ {rupees(p.price)}</Text> : null}
+          <Pressable onPress={() => Share.share({ message: `${p.author.name} on Sakhi: ${p.text}` })} hitSlop={8} style={{ marginLeft: "auto" }}>
+            <Text>↗ Share</Text>
+          </Pressable>
+        </Row>
+      </Card>
+
+      <Card>
+        <H2>Comments ({comments.length})</H2>
+        {comments.length === 0 ? (
+          <Small>No comments yet. Be the first neighbour to reply!</Small>
+        ) : (
+          comments.map((c) => (
+            <View key={c.id} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.line, gap: 4 }}>
+              <Row gap={8}>
+                <Avatar name={c.author.name} size={30} />
+                <View style={{ flex: 1 }}>
+                  <Row gap={6}>
+                    <Text style={{ fontWeight: "700", fontSize: 13 }}>{c.author.name}</Text>
+                    {c.author.verified ? <Text style={{ color: colors.green, fontSize: 12 }}>✔</Text> : null}
+                    <Small>
+                      {c.author.tower ? `${c.author.tower} · ` : ""}
+                      {timeAgo(c.createdAt)}
+                    </Small>
+                  </Row>
+                </View>
+              </Row>
+              <P style={{ marginLeft: 38 }}>{c.text}</P>
+            </View>
+          ))
+        )}
+
+        <View style={{ gap: 8, marginTop: 6 }}>
+          <Input
+            label="Add a comment"
+            value={commentText}
+            onChangeText={setCommentText}
+            placeholder="Write a helpful reply to your neighbour…"
+            multiline
+          />
+          <Button
+            title="Post Comment"
+            small
+            onPress={addComment}
+            loading={submitting}
+            disabled={commentText.trim().length < 1}
+            style={{ alignSelf: "flex-start" }}
+          />
+        </View>
+      </Card>
+    </Screen>
+  );
+}

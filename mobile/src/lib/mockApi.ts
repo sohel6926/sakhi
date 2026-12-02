@@ -102,11 +102,31 @@ const state = {
       emoji: "🍪",
       kind: "UPDATE",
       price: null,
-      comments: 6,
+      comments: 3,
       createdAt: hoursAgo(1.5),
       likes: 18,
       likedByMe: false,
       author: { id: "u_ananya", name: "Ananya Reddy", tower: "Tower A", occupation: "Baker", verified: true },
+      commentsList: [
+        {
+          id: "c1",
+          text: "Please save 1 box for B-1204! Coming down at 5:15 PM 💕",
+          createdAt: hoursAgo(1.1),
+          author: { id: "u_priya", name: "Priya Sharma", tower: "Tower B", occupation: "Home baker", verified: true },
+        },
+        {
+          id: "c2",
+          text: "The rose pistachio batch last week was heavenly! Two boxes for me please.",
+          createdAt: hoursAgo(0.8),
+          author: { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", occupation: "Jewellery designer", verified: true },
+        },
+        {
+          id: "c3",
+          text: "Are these sugar-free or jaggery sweetened? Asking for my mom!",
+          createdAt: hoursAgo(0.4),
+          author: { id: "u_sneha", name: "Sneha Nair", tower: "Tower D", occupation: "Product manager", verified: true },
+        },
+      ],
     },
     {
       id: "p2",
@@ -114,11 +134,25 @@ const state = {
       emoji: "🚗",
       kind: "UPDATE",
       price: null,
-      comments: 4,
+      comments: 2,
       createdAt: hoursAgo(4),
       likes: 11,
       likedByMe: true,
       author: { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", occupation: "Jewellery designer", verified: true },
+      commentsList: [
+        {
+          id: "c4",
+          text: "I'm heading to Inorbit around 4:15 PM! Let's share a cab from Main Gate 1.",
+          createdAt: hoursAgo(3.2),
+          author: { id: "u_kavitha", name: "Kavitha Iyer", tower: "Tower B", occupation: "Tiffin kitchen", verified: true },
+        },
+        {
+          id: "c5",
+          text: "Could you grab a pack of Ikea tealight candles if it's not too much trouble? Will GPay right away 🙏",
+          createdAt: hoursAgo(2.5),
+          author: { id: "u_roshni", name: "Roshni Verma", tower: "Tower E", occupation: "Boutique owner", verified: true },
+        },
+      ],
     },
     {
       id: "p3",
@@ -126,11 +160,25 @@ const state = {
       emoji: "🙏",
       kind: "GRATITUDE",
       price: null,
-      comments: 9,
+      comments: 2,
       createdAt: hoursAgo(9),
       likes: 32,
       likedByMe: false,
       author: { id: "u_sneha", name: "Sneha Nair", tower: "Tower D", occupation: "Product manager", verified: true },
+      commentsList: [
+        {
+          id: "c6",
+          text: "Anytime Sneha! Hope the little one is feeling much better this morning 💛",
+          createdAt: hoursAgo(8),
+          author: { id: "u_kavitha", name: "Kavitha Iyer", tower: "Tower B", occupation: "Tiffin kitchen", verified: true },
+        },
+        {
+          id: "c7",
+          text: "This is why Sakhi feels like family 🌸",
+          createdAt: hoursAgo(6),
+          author: { id: "u_divya", name: "Divya Menon", tower: "Tower A", occupation: "Yoga coach", verified: true },
+        },
+      ],
     },
   ] as Post[],
   events: [
@@ -433,6 +481,25 @@ const state = {
       verifiedBy: 18,
       availableNow: true,
       review: "Super neat stitching and always delivers before the kitty party!",
+      about:
+        "18+ years experience in custom designer blouses, saree falls & pico, salwar suits, and quick alterations. Offers free home pickup & trial fitting inside My Home Bhooja.",
+      hours: "Mon–Sat · 9:30 AM – 7:30 PM",
+      languages: ["Telugu", "Hindi", "Tamil"],
+      servicesList: [
+        { name: "Saree Falls & Pico", price: "₹120", detail: "Same-day express option available" },
+        { name: "Simple Lining Blouse", price: "₹450", detail: "Perfect fit guaranteed with 1 free alteration" },
+        { name: "Designer / Boat-Neck / Padded Blouse", price: "₹850", detail: "Piping, tassels & back-hook customisation" },
+        { name: "Kurti / Dress Alteration", price: "₹150", detail: "Length, sleeve & side-fit adjustments" },
+      ],
+      contact: {
+        phoneMasked: "+91 98491 •••• 34 (Verified by 18 residents)",
+        bookingNote: "Request home measurement pickup via Sakhi · number masked until accepted",
+        responseTime: "Replies within 15 mins",
+      },
+      reviewsList: [
+        { author: "Priya Sharma", tower: "Tower B", rating: 5, comment: "Super neat stitching and always delivers before the kitty party!" },
+        { author: "Meghana Rao", tower: "Tower C", rating: 5, comment: "Her padded blouse fitting is better than Banjara Hills boutiques." },
+      ],
     },
     {
       id: "s2",
@@ -446,6 +513,23 @@ const state = {
       verifiedBy: 12,
       availableNow: true,
       review: "Hygienic, punctual, makes amazing phulkas and dal.",
+      about:
+        "Warm, dependable home cook working across Towers A, B & C for 6 years. Specialises in soft phulkas, North Indian sabzis, South Indian tiffin, and kids' lunchboxes.",
+      hours: "Daily · 6:30 AM – 11:00 AM & 5:00 PM – 8:30 PM",
+      languages: ["Hindi", "Telugu"],
+      servicesList: [
+        { name: "1 Time Cooking (Breakfast + Lunch)", price: "₹4,500 / month", detail: "For 2–3 family members" },
+        { name: "2 Times Cooking (Morning + Evening)", price: "₹7,500 / month", detail: "Includes fresh rotis & dinner prep" },
+        { name: "Party / Kitty Small-Batch Helper", price: "₹700 / visit", detail: "2–3 hours kitchen prep for home gatherings" },
+      ],
+      contact: {
+        phoneMasked: "+91 97012 •••• 88 (Verified by 12 residents)",
+        bookingNote: "Book a 3-day paid trial or check morning slot availability",
+        responseTime: "Replies within 30 mins",
+      },
+      reviewsList: [
+        { author: "Sneha Nair", tower: "Tower D", rating: 5, comment: "Hygienic, punctual, makes amazing phulkas and dal." },
+      ],
     },
     {
       id: "s3",
@@ -459,6 +543,23 @@ const state = {
       verifiedBy: 23,
       availableNow: false,
       review: "Fixed our tripping MCB in 15 mins without overcharging.",
+      about:
+        "Society-approved electrician for MCB trips, inverter battery checks, ceiling fan/geyser installation, and kitchen appliance wiring.",
+      hours: "Daily · 8:00 AM – 9:00 PM (Emergency support)",
+      languages: ["Telugu", "Hindi", "English"],
+      servicesList: [
+        { name: "Inspection & Minor Switch / Socket Fix", price: "₹199", detail: "Adjusted in final bill if work proceeds" },
+        { name: "Ceiling Fan / Exhaust Installation", price: "₹299", detail: "Includes balancing & regulator check" },
+        { name: "Inverter & Battery Health Check", price: "₹350", detail: "Distilled water top-up & terminal cleaning" },
+      ],
+      contact: {
+        phoneMasked: "+91 98664 •••• 09 (Society Gate Verified)",
+        bookingNote: "Gate pass pre-approved for My Home Bhooja residents",
+        responseTime: "Arrives within 20 mins",
+      },
+      reviewsList: [
+        { author: "Kavitha Iyer", tower: "Tower B", rating: 5, comment: "Fixed our tripping MCB in 15 mins without overcharging." },
+      ],
     },
   ] as Service[],
   urgent: [
@@ -572,6 +673,33 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       p.likes += p.likedByMe ? 1 : -1;
     }
     return { ok: true } as T;
+  }
+  const postDetailMatch = path.match(/^\/posts\/([^/]+)$/);
+  if (postDetailMatch && method === "GET") {
+    const p = state.posts.find((x) => x.id === postDetailMatch[1]);
+    if (!p) throw Object.assign(new Error("Post not found"), { status: 404 });
+    return p as T;
+  }
+  const postCommentMatch = path.match(/^\/posts\/([^/]+)\/comments$/);
+  if (postCommentMatch && method === "POST") {
+    const p = state.posts.find((x) => x.id === postCommentMatch[1]);
+    const me = getMe();
+    if (!p) throw Object.assign(new Error("Post not found"), { status: 404 });
+    const comment = {
+      id: `c_${Date.now()}`,
+      text: String(body?.text ?? "").trim(),
+      createdAt: new Date().toISOString(),
+      author: {
+        id: me.id,
+        name: me.name ?? "Priya Sharma",
+        tower: me.tower ?? "Tower B",
+        occupation: me.occupation ?? "Sakhi member",
+        verified: me.verification === "VERIFIED",
+      },
+    };
+    p.commentsList = [...(p.commentsList ?? []), comment];
+    p.comments = p.commentsList.length;
+    return comment as T;
   }
 
   // Events & Kitty
@@ -791,6 +919,12 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
   if (path === "/services" && method === "GET") {
     const cat = params.get("category");
     return state.services.filter((s) => !cat || s.category === cat) as T;
+  }
+  const serviceDetailMatch = path.match(/^\/services\/([^/]+)$/);
+  if (serviceDetailMatch && method === "GET") {
+    const s = state.services.find((x) => x.id === serviceDetailMatch[1]);
+    if (!s) throw Object.assign(new Error("Service not found"), { status: 404 });
+    return s as T;
   }
   if (path === "/urgent" && method === "GET") return state.urgent as T;
   if (path === "/urgent" && method === "POST") {
