@@ -34,7 +34,10 @@ export default function MeTab() {
       <Row gap={12}>
         <Avatar name={me.name} size={60} />
         <View style={{ flex: 1 }}>
-          <H1 style={{ fontSize: 20 }}>{me.name}</H1>
+          <Row style={{ justifyContent: "space-between" }}>
+            <H1 style={{ fontSize: 20 }}>{me.name}</H1>
+            <Button title="✏️ Edit" small kind="secondary" onPress={() => router.push("/profile?edit=1")} />
+          </Row>
           <Small>
             {me.occupation ? `${me.occupation} · ` : ""}
             {me.community?.name}
@@ -45,6 +48,50 @@ export default function MeTab() {
           </Row>
         </View>
       </Row>
+
+      <Card>
+        <Row style={{ justifyContent: "space-between" }}>
+          <Small style={{ fontWeight: "700" }}>ABOUT & INTERESTS</Small>
+          <Pressable onPress={() => router.push("/profile?edit=1")}>
+            <Text style={{ color: colors.pink, fontWeight: "600", fontSize: 12 }}>Edit ›</Text>
+          </Pressable>
+        </Row>
+        {me.profileDetails?.bio ? <Text style={{ color: colors.ink, lineHeight: 20 }}>{me.profileDetails.bio}</Text> : null}
+        {(me.profileDetails?.age || me.profileDetails?.hometown || me.profileDetails?.education || me.profileDetails?.lifeStage || me.profileDetails?.diet || me.profileDetails?.fitness || me.profileDetails?.pets || me.profileDetails?.zodiac) ? (
+          <Row style={{ flexWrap: "wrap" }}>
+            {me.profileDetails?.age ? <Badge label={`🎂 ${me.profileDetails.age}`} tone="grey" /> : null}
+            {me.profileDetails?.hometown ? <Badge label={`📍 From ${me.profileDetails.hometown}`} tone="grey" /> : null}
+            {me.profileDetails?.education ? <Badge label={`🎓 ${me.profileDetails.education}`} tone="grey" /> : null}
+            {me.profileDetails?.lifeStage ? <Badge label={me.profileDetails.lifeStage} tone="purple" /> : null}
+            {me.profileDetails?.diet ? <Badge label={me.profileDetails.diet} tone="green" /> : null}
+            {me.profileDetails?.fitness ? <Badge label={me.profileDetails.fitness} tone="amber" /> : null}
+            {me.profileDetails?.pets ? <Badge label={me.profileDetails.pets} tone="pink" /> : null}
+            {me.profileDetails?.zodiac ? <Badge label={me.profileDetails.zodiac} tone="purple" /> : null}
+          </Row>
+        ) : null}
+        {me.profileDetails?.languages?.length ? (
+          <Small>🗣️ Speaks: {me.profileDetails.languages.join(", ")}</Small>
+        ) : null}
+        {me.profileDetails?.hobbies?.length ? (
+          <Row style={{ flexWrap: "wrap" }}>
+            {me.profileDetails.hobbies.map((h) => (
+              <Badge key={h} label={h} tone="pink" />
+            ))}
+          </Row>
+        ) : null}
+        {me.profileDetails?.lookingFor?.length ? (
+          <Small>✨ Here for: {me.profileDetails.lookingFor.join(" · ")}</Small>
+        ) : null}
+        {me.profileDetails?.prompts?.map((p) => (
+          <View key={p.question} style={{ backgroundColor: colors.bg, borderRadius: 10, padding: 10, gap: 2 }}>
+            <Small style={{ fontWeight: "700", color: colors.pinkDark }}>{p.question}</Small>
+            <Text style={{ color: colors.ink, fontSize: 13 }}>{p.answer}</Text>
+          </View>
+        ))}
+        {!me.profileDetails?.bio && !me.profileDetails?.hobbies?.length && !me.profileDetails?.prompts?.length ? (
+          <Small>Add your bio, hobbies & icebreakers so neighbours can get to know you (all optional).</Small>
+        ) : null}
+      </Card>
 
       <GradientCard colors={me.plan.tier === "FREE" ? gradients.brand : gradients.gold} onPress={() => router.push("/plans")}>
         <Row style={{ justifyContent: "space-between" }}>

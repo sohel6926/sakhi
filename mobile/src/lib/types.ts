@@ -1,9 +1,28 @@
 export type Tier = "FREE" | "PLUS" | "PRO";
 
+export type ProfilePrompt = { question: string; answer: string };
+
+export type ProfileDetails = {
+  bio?: string | null;
+  age?: string | null;
+  hometown?: string | null;
+  education?: string | null;
+  languages?: string[];
+  hobbies?: string[];
+  lookingFor?: string[];
+  lifeStage?: string | null;
+  diet?: string | null;
+  fitness?: string | null;
+  pets?: string | null;
+  zodiac?: string | null;
+  prompts?: ProfilePrompt[];
+};
+
 export type Me = {
   id: string;
   name: string | null;
   occupation: string | null;
+  profileDetails?: ProfileDetails | null;
   tower: string | null;
   flat: string | null;
   verification: "PROVISIONAL" | "PENDING" | "VERIFIED" | "HOLD";

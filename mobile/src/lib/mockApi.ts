@@ -48,6 +48,24 @@ const PRIYA_TEMPLATE: Me = {
   id: "u_priya",
   name: "Priya Sharma",
   occupation: "Home baker & kitty host",
+  profileDetails: {
+    bio: "Weekend eggless baker, sunrise walker, and always up for chai & saree swaps in My Home Bhooja.",
+    age: "34",
+    hometown: "Jaipur, Rajasthan",
+    education: "B.Com · Osmania University",
+    languages: ["English", "Hindi", "Telugu"],
+    hobbies: ["🍳 Cooking & Baking", "☕ Coffee & Chai", "🚶‍♀️ Morning Walks", "📚 Reading", "🌿 Gardening"],
+    lookingFor: ["☕ Chai & coffee buddies", "🎉 Kitty party group", "🛍️ Grow my home business"],
+    lifeStage: "Mom of little ones",
+    diet: "Eggetarian",
+    fitness: "Early bird 🌅",
+    pets: "Love pets",
+    zodiac: "♎ Libra",
+    prompts: [
+      { question: "My ideal Sunday looks like…", answer: "Filter coffee on the balcony, a walk around the central lawn, and baking chocolate truffle cake." },
+      { question: "I'm looking for neighbours who…", answer: "Enjoy relaxed evening walks, book swaps, and zero-drama kitty mornings!" },
+    ],
+  },
   tower: "Tower B",
   flat: "B-1204",
   verification: "VERIFIED",
@@ -63,6 +81,7 @@ const NEW_USER_TEMPLATE: Me = {
   id: "u_guest",
   name: null,
   occupation: null,
+  profileDetails: null,
   tower: null,
   flat: null,
   verification: "PROVISIONAL",
@@ -338,6 +357,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     const me = getMe();
     if (body?.name) me.name = body.name;
     if (body?.occupation !== undefined) me.occupation = body.occupation;
+    if (body?.profileDetails !== undefined) me.profileDetails = body.profileDetails;
     return me as T;
   }
   if (path === "/me" && method === "DELETE") {
