@@ -165,6 +165,8 @@ export default function MeTab() {
       </Card>
 
       {[
+        { label: "👯‍♀️ My Friends Circle, Common Friends & Requests", onPress: () => router.push("/friends") },
+        { label: "📋 My Activity (Events, Contacts & History)", onPress: () => router.push("/activity") },
         { label: "💬 Invite a neighbour · earn 40 pts", onPress: () => Share.share({ message: "Join me on Sakhi, the women-only app for our society 🌸 https://sakhi.in/app" }) },
         { label: "🛡️ Account, privacy & safety", onPress: () => router.push("/settings") },
       ].map((i) => (

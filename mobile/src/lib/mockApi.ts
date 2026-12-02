@@ -1,4 +1,4 @@
-import type { EventItem, Kitty, Listing, Me, Outing, Plan, Post, PublicUser, Service, Tier, Urgent } from "./types";
+import type { ActivityItem, EventItem, FriendStatus, FriendsOverview, Kitty, Listing, Me, MemberProfile, Outing, Plan, Post, PublicUser, Service, Tier, Urgent } from "./types";
 
 const NOW = Date.now();
 const hoursFromNow = (h: number) => new Date(NOW + h * 3600_000).toISOString();
@@ -578,7 +578,182 @@ const state = {
   ] as Urgent[],
   mySpares: ["MEDICINE", "POWER"],
   nearbySpares: { GAS: 2, MEDICINE: 5, POWER: 4, CHILD: 3, RIDE: 2 } as Record<string, number>,
+  neighbours: [
+    {
+      id: "u_ananya",
+      name: "Ananya Reddy",
+      tower: "Tower A",
+      community: "My Home Bhooja",
+      occupation: "Baker & Pastry Chef",
+      verified: true,
+      bio: "Baking eggless almond cookies & sourdough in Tower A. Always happy to swap recipes!",
+      hobbies: ["🍳 Cooking & Baking", "☕ Coffee & Chai", "📚 Reading"],
+      circleIds: ["u_kavitha", "u_sneha", "u_meghana", "u_divya"],
+    },
+    {
+      id: "u_kavitha",
+      name: "Kavitha Iyer",
+      tower: "Tower B",
+      community: "My Home Bhooja",
+      occupation: "Tiffin Kitchen Founder",
+      verified: true,
+      bio: "Running Kavitha's Home Tiffin Kitchen in Tower B. Morning walker & filter coffee addict.",
+      hobbies: ["🍳 Cooking & Baking", "🚶‍♀️ Morning Walks", "🌿 Gardening"],
+      circleIds: ["u_ananya", "u_sneha", "u_meghana", "u_pooja"],
+    },
+    {
+      id: "u_sneha",
+      name: "Sneha Nair",
+      tower: "Tower D",
+      community: "My Home Bhooja",
+      occupation: "Product Manager",
+      verified: true,
+      bio: "WFH product lead, mom of a 4-year-old, and weekend badminton player.",
+      hobbies: ["🧘‍♀️ Yoga & Wellness", "☕ Coffee & Chai", "🎲 Board Games"],
+      circleIds: ["u_ananya", "u_kavitha", "u_divya", "u_roshni"],
+    },
+    {
+      id: "u_meghana",
+      name: "Meghana Rao",
+      tower: "Tower C",
+      community: "My Home Bhooja",
+      occupation: "Jewellery & Craft Designer",
+      verified: true,
+      bio: "Designing lightweight kundan jewellery & hosting terracotta painting workshops.",
+      hobbies: ["🎨 Painting & Crafts", "💄 Fashion & Styling", "✈️ Travel & Day Trips"],
+      circleIds: ["u_ananya", "u_kavitha", "u_roshni", "u_pooja"],
+    },
+    {
+      id: "u_divya",
+      name: "Divya Menon",
+      tower: "Tower A",
+      community: "Aparna Sarovar Zenith",
+      occupation: "Yoga & Wellness Coach",
+      verified: true,
+      bio: "Leading 6:30 AM lakeside walks & sunrise yoga sessions. Love meeting new neighbours!",
+      hobbies: ["🧘‍♀️ Yoga & Wellness", "🚶‍♀️ Morning Walks", "🐾 Pets"],
+      circleIds: ["u_ananya", "u_sneha"],
+    },
+    {
+      id: "u_roshni",
+      name: "Roshni Verma",
+      tower: "Tower E",
+      community: "My Home Bhooja",
+      occupation: "Boutique Owner",
+      verified: true,
+      bio: "Curating handloom sarees and organising Shilparamam craft trails.",
+      hobbies: ["💄 Fashion & Styling", "✈️ Travel & Day Trips", "🎶 Music & Singing"],
+      circleIds: ["u_sneha", "u_meghana"],
+    },
+    {
+      id: "u_pooja",
+      name: "Pooja Gupta",
+      tower: "Tower C",
+      community: "My Home Bhooja",
+      occupation: "Vedic Maths Tutor",
+      verified: true,
+      bio: "Teaching CBSE/ICSE Maths & Vedic speed math for classes 4–8.",
+      hobbies: ["📚 Reading", "🎲 Board Games", "🌿 Gardening"],
+      circleIds: ["u_kavitha", "u_meghana"],
+    },
+  ],
+  friendIds: ["u_ananya", "u_kavitha", "u_sneha"] as string[],
+  sentRequestIds: [] as string[],
+  receivedRequestIds: ["u_divya", "u_roshni"] as string[],
+  activities: [
+    {
+      id: "act_1",
+      category: "EVENT",
+      title: "Registered for Saree & Chai Evening",
+      subtitle: "Clubhouse Lawn · ₹250/head · Hosted by Priya Sharma",
+      createdAt: hoursAgo(2),
+      route: "/event-detail?id=e1",
+    },
+    {
+      id: "act_2",
+      category: "OUTING",
+      title: "Joined Durgam Cheruvu Morning Walk + Filter Coffee",
+      subtitle: "Durgam Cheruvu Park · Cab pool from Main Gate 1",
+      createdAt: hoursAgo(5),
+      route: "/outing-detail?id=o1",
+    },
+    {
+      id: "act_3",
+      category: "CONTACT",
+      title: "Commented on Ananya Reddy's post",
+      subtitle: "\"Please save 1 box for B-1204! Coming down at 5:15 PM\"",
+      withWho: "Ananya Reddy",
+      withTower: "Tower A",
+      createdAt: hoursAgo(1.1),
+      route: "/post-detail?id=p1",
+    },
+    {
+      id: "act_4",
+      category: "ORDER",
+      title: "Ordered from Kavitha's Home Tiffin Kitchen",
+      subtitle: "Morning Tiffin Box · ₹180 · Direct UPI",
+      withWho: "Kavitha Iyer",
+      withTower: "Tower B",
+      createdAt: hoursAgo(18),
+      route: "/listing-detail?id=l1",
+    },
+    {
+      id: "act_5",
+      category: "SERVICE",
+      title: "Contacted Lakshmi Tailoring & Falls/Pico",
+      subtitle: "Requested blouse measurement pickup",
+      withWho: "Lakshmi Tailoring",
+      withTower: "Tower A Basement",
+      createdAt: hoursAgo(30),
+      route: "/service-detail?id=s1",
+    },
+    {
+      id: "act_6",
+      category: "FRIEND",
+      title: "Became friends with Sneha Nair",
+      subtitle: "Tower D · My Home Bhooja",
+      withWho: "Sneha Nair",
+      withTower: "Tower D",
+      createdAt: hoursAgo(48),
+      route: "/member-detail?id=u_sneha",
+    },
+  ] as ActivityItem[],
 };
+
+function logActivity(item: Omit<ActivityItem, "id" | "createdAt">) {
+  state.activities.unshift({
+    ...item,
+    id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    createdAt: new Date().toISOString(),
+  });
+}
+
+function getFriendStatus(userId: string): FriendStatus {
+  if (state.friendIds.includes(userId)) return "FRIEND";
+  if (state.sentRequestIds.includes(userId)) return "SENT";
+  if (state.receivedRequestIds.includes(userId)) return "RECEIVED";
+  return "NONE";
+}
+
+function buildMemberProfile(n: (typeof state.neighbours)[number]): MemberProfile {
+  const commonIds = n.circleIds.filter((cid) => state.friendIds.includes(cid));
+  const commonFriends = commonIds
+    .map((cid) => state.neighbours.find((x) => x.id === cid))
+    .filter((x): x is (typeof state.neighbours)[number] => Boolean(x))
+    .map((x) => ({ id: x.id, name: x.name, tower: x.tower }));
+  return {
+    id: n.id,
+    name: n.name,
+    tower: n.tower,
+    community: n.community,
+    occupation: n.occupation,
+    verified: n.verified,
+    bio: n.bio,
+    hobbies: n.hobbies,
+    friendStatus: getFriendStatus(n.id),
+    commonFriends,
+  };
+}
 
 function getMe(): Me {
   if (!state.me) state.me = structuredClone(PRIYA_TEMPLATE);
@@ -699,6 +874,14 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     };
     p.commentsList = [...(p.commentsList ?? []), comment];
     p.comments = p.commentsList.length;
+    logActivity({
+      category: "CONTACT",
+      title: `Commented on ${p.author.name}'s post`,
+      subtitle: `"${comment.text.slice(0, 70)}${comment.text.length > 70 ? "…" : ""}"`,
+      withWho: p.author.name ?? "Neighbour",
+      withTower: p.author.tower ?? undefined,
+      route: `/post-detail?id=${p.id}`,
+    });
     return comment as T;
   }
 
@@ -760,6 +943,14 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
           });
         }
         ev.attendees = list;
+        logActivity({
+          category: "EVENT",
+          title: `Registered for ${ev.title}`,
+          subtitle: `${ev.venue} · ${ev.pricePerHead ? `₹${ev.pricePerHead}/head` : "Free"}`,
+          withWho: ev.host?.name ?? undefined,
+          withTower: ev.host?.tower ?? undefined,
+          route: `/event-detail?id=${ev.id}`,
+        });
       } else {
         ev.attendees = list.filter((a) => a.id !== me.id);
       }
@@ -860,6 +1051,14 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
           });
         }
         o.attendees = list;
+        logActivity({
+          category: "OUTING",
+          title: `Joined ${o.title}`,
+          subtitle: `${o.place} · ${o.cost}`,
+          withWho: o.host?.name ?? undefined,
+          withTower: o.host?.tower ?? undefined,
+          route: `/outing-detail?id=${o.id}`,
+        });
       } else {
         o.attendees = list.filter((a) => a.id !== me.id);
       }
@@ -907,7 +1106,20 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     return listing as T;
   }
   const orderMatch = path.match(/^\/listings\/([^/]+)\/order$/);
-  if (orderMatch && method === "POST") return { ok: true } as T;
+  if (orderMatch && method === "POST") {
+    const l = state.listings.find((x) => x.id === orderMatch[1]);
+    if (l) {
+      logActivity({
+        category: "ORDER",
+        title: `Ordered from ${l.storeName ?? l.title}`,
+        subtitle: `${l.title} · ₹${l.price} · Direct UPI`,
+        withWho: l.seller.name ?? "Seller",
+        withTower: l.seller.tower ?? undefined,
+        route: `/listing-detail?id=${l.id}`,
+      });
+    }
+    return { ok: true } as T;
+  }
   const boostMatch = path.match(/^\/listings\/([^/]+)\/boost$/);
   if (boostMatch && method === "POST") {
     const l = state.listings.find((x) => x.id === boostMatch[1]);
@@ -1043,6 +1255,102 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
         { rank: 5, userId: "u_sneha", name: "Sneha Nair", area: "Gachibowli", points: 51, helps: 3, isMe: false },
       ],
     } as T;
+  }
+
+  // Friends & Member Profiles
+  if (path === "/friends" && method === "GET") {
+    const all = state.neighbours.map(buildMemberProfile);
+    const overview: FriendsOverview = {
+      friends: all.filter((m) => m.friendStatus === "FRIEND"),
+      incoming: all.filter((m) => m.friendStatus === "RECEIVED"),
+      sent: all.filter((m) => m.friendStatus === "SENT"),
+      discover: all.filter((m) => m.friendStatus === "NONE"),
+    };
+    return overview as T;
+  }
+  const memberDetailMatch = path.match(/^\/members\/([^/]+)$/);
+  if (memberDetailMatch && method === "GET") {
+    const n = state.neighbours.find((x) => x.id === memberDetailMatch[1]);
+    if (!n) throw Object.assign(new Error("Member not found"), { status: 404 });
+    return buildMemberProfile(n) as T;
+  }
+  const friendReqMatch = path.match(/^\/friends\/([^/]+)\/request$/);
+  if (friendReqMatch && method === "POST") {
+    const uid = friendReqMatch[1];
+    const n = state.neighbours.find((x) => x.id === uid);
+    if (n && !state.friendIds.includes(uid) && !state.sentRequestIds.includes(uid)) {
+      if (state.receivedRequestIds.includes(uid)) {
+        state.receivedRequestIds = state.receivedRequestIds.filter((x) => x !== uid);
+        state.friendIds.push(uid);
+        logActivity({
+          category: "FRIEND",
+          title: `Accepted friend request from ${n.name}`,
+          subtitle: `${n.tower} · ${n.community}`,
+          withWho: n.name,
+          withTower: n.tower,
+          route: `/member-detail?id=${n.id}`,
+        });
+      } else {
+        state.sentRequestIds.push(uid);
+        logActivity({
+          category: "FRIEND",
+          title: `Sent friend request to ${n.name}`,
+          subtitle: `Waiting for ${n.name.split(" ")[0]} to accept`,
+          withWho: n.name,
+          withTower: n.tower,
+          route: `/member-detail?id=${n.id}`,
+        });
+      }
+    }
+    return { ok: true, status: getFriendStatus(uid) } as T;
+  }
+  const friendAcceptMatch = path.match(/^\/friends\/([^/]+)\/accept$/);
+  if (friendAcceptMatch && method === "POST") {
+    const uid = friendAcceptMatch[1];
+    const n = state.neighbours.find((x) => x.id === uid);
+    state.receivedRequestIds = state.receivedRequestIds.filter((x) => x !== uid);
+    if (!state.friendIds.includes(uid)) state.friendIds.push(uid);
+    if (n) {
+      logActivity({
+        category: "FRIEND",
+        title: `You and ${n.name} are now friends`,
+        subtitle: `${n.tower} · ${n.community}`,
+        withWho: n.name,
+        withTower: n.tower,
+        route: `/member-detail?id=${n.id}`,
+      });
+    }
+    return { ok: true, status: "FRIEND" } as T;
+  }
+  const friendDeclineMatch = path.match(/^\/friends\/([^/]+)\/decline$/);
+  if (friendDeclineMatch && method === "POST") {
+    const uid = friendDeclineMatch[1];
+    state.receivedRequestIds = state.receivedRequestIds.filter((x) => x !== uid);
+    state.sentRequestIds = state.sentRequestIds.filter((x) => x !== uid);
+    return { ok: true, status: getFriendStatus(uid) } as T;
+  }
+
+  // Activity Log
+  if (path === "/activity" && method === "GET") {
+    const eventsRegistered = state.events.filter((e) => e.rsvpd);
+    const outingsJoined = state.outings.filter((o) => o.joined);
+    return {
+      items: state.activities,
+      eventsRegistered,
+      outingsJoined,
+      friendsCount: state.friendIds.length,
+    } as T;
+  }
+  if (path === "/activity/contact" && method === "POST") {
+    logActivity({
+      category: body?.category ?? "CONTACT",
+      title: String(body?.title ?? "Contacted a neighbour"),
+      subtitle: String(body?.subtitle ?? ""),
+      withWho: body?.withWho,
+      withTower: body?.withTower,
+      route: body?.route,
+    });
+    return { ok: true } as T;
   }
 
   return {} as T;

@@ -37,6 +37,9 @@ function Root() {
       <Stack.Screen name="listing-detail" options={{ headerShown: true, title: "Store details" }} />
       <Stack.Screen name="service-detail" options={{ headerShown: true, title: "Service details" }} />
       <Stack.Screen name="post-detail" options={{ headerShown: true, title: "Post & comments" }} />
+      <Stack.Screen name="friends" options={{ headerShown: true, title: "Friends Circle" }} />
+      <Stack.Screen name="member-detail" options={{ headerShown: true, title: "Sakhi Profile" }} />
+      <Stack.Screen name="activity" options={{ headerShown: true, title: "My Activity" }} />
       <Stack.Screen name="urgent-new" options={{ presentation: "modal", headerShown: true, title: "Ask for urgent help" }} />
       <Stack.Screen name="kitty" options={{ headerShown: true, title: "Kitty pot" }} />
       <Stack.Screen name="settings" options={{ headerShown: true, title: "Account & privacy" }} />

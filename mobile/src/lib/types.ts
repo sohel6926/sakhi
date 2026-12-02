@@ -207,3 +207,38 @@ export type Plan = {
   features: string[];
   example: { who: string; story: string };
 };
+
+export type FriendStatus = "NONE" | "SENT" | "RECEIVED" | "FRIEND";
+
+export type MemberProfile = {
+  id: string;
+  name: string;
+  tower: string;
+  community: string;
+  occupation: string | null;
+  verified: boolean;
+  bio?: string;
+  hobbies?: string[];
+  friendStatus: FriendStatus;
+  commonFriends: { id: string; name: string; tower: string }[];
+};
+
+export type FriendsOverview = {
+  friends: MemberProfile[];
+  incoming: MemberProfile[];
+  sent: MemberProfile[];
+  discover: MemberProfile[];
+};
+
+export type ActivityCategory = "EVENT" | "OUTING" | "CONTACT" | "FRIEND" | "ORDER" | "SERVICE";
+
+export type ActivityItem = {
+  id: string;
+  category: ActivityCategory;
+  title: string;
+  subtitle: string;
+  withWho?: string;
+  withTower?: string;
+  createdAt: string;
+  route?: string;
+};

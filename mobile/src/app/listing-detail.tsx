@@ -194,7 +194,20 @@ export default function ListingDetail() {
             title="💬 Message Seller"
             small
             kind="secondary"
-            onPress={() => showAlert("Chat Opened 💬", `Message sent to ${l.seller.name}. ${contact.responseTime}.`)}
+            onPress={async () => {
+              await api("/activity/contact", {
+                method: "POST",
+                body: {
+                  category: "CONTACT",
+                  title: `Messaged ${l.seller.name}`,
+                  subtitle: `Inquired about ${l.storeName ?? l.title}`,
+                  withWho: l.seller.name ?? "Seller",
+                  withTower: l.seller.tower ?? undefined,
+                  route: `/listing-detail?id=${l.id}`,
+                },
+              }).catch(() => {});
+              showAlert("Chat Opened 💬", `Message sent to ${l.seller.name}. ${contact.responseTime}.`);
+            }}
           />
           <Button
             title="Share Store"

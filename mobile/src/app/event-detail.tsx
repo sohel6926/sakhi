@@ -1,13 +1,15 @@
-import { useLocalSearchParams } from "expo-router";
-import { Share, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { Pressable, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, H2, Loading, Note, P, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
+import { useSession } from "@/lib/session";
 import { colors, eventDate, gradients, rupees } from "@/lib/theme";
 import type { EventItem } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
 export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { me } = useSession();
   const { data: ev, loading, reload } = useApi<EventItem>(`/events/${id}`);
 
   if (loading && !ev) return <Screen><Loading /></Screen>;
@@ -98,17 +100,22 @@ export default function EventDetail() {
           <Small>Verified residents</Small>
         </Row>
         {attendees.map((a) => (
-          <Row key={a.id} gap={10} style={{ paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: colors.line }}>
-            <Avatar name={a.name} size={36} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: "600", fontSize: 14 }}>{a.name}</Text>
-              <Small>
-                {a.occupation ? `${a.occupation} · ` : ""}
-                From {a.tower}{a.community ? `, ${a.community}` : ""}
-              </Small>
-            </View>
-            {a.verified ? <Badge label="Verified" tone="green" /> : null}
-          </Row>
+          <Pressable
+            key={a.id}
+            onPress={() => a.id !== me?.id && router.push({ pathname: "/member-detail", params: { id: a.id } })}
+          >
+            <Row gap={10} style={{ paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+              <Avatar name={a.name} size={36} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: "600", fontSize: 14 }}>{a.name}</Text>
+                <Small>
+                  {a.occupation ? `${a.occupation} · ` : ""}
+                  From {a.tower}{a.community ? `, ${a.community}` : ""}
+                </Small>
+              </View>
+              {a.id !== me?.id ? <Small style={{ color: colors.pink, fontWeight: "700" }}>Profile ›</Small> : <Badge label="You" tone="pink" />}
+            </Row>
+          </Pressable>
         ))}
         {extraCount > 0 ? <Small>+ {extraCount} other verified neighbours from nearby towers are also attending</Small> : null}
       </Card>

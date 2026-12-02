@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, H2, Loading, Note, P, Row, Screen, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
+import { api } from "@/lib/api";
 import { colors, gradients } from "@/lib/theme";
 import type { Service } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -97,7 +98,20 @@ export default function ServiceDetail() {
       <Row gap={10}>
         <Button
           title="Ask / Book Now"
-          onPress={() => showAlert("Request sent 🎉", `${s.name.split(" ")[0]} will get your request through Sakhi. Your number stays masked.`)}
+          onPress={async () => {
+            await api("/activity/contact", {
+              method: "POST",
+              body: {
+                category: "SERVICE",
+                title: `Contacted ${s.name}`,
+                subtitle: `Sent booking / inquiry request (${s.location})`,
+                withWho: s.name,
+                withTower: s.location,
+                route: `/service-detail?id=${s.id}`,
+              },
+            }).catch(() => {});
+            showAlert("Request sent 🎉", `${s.name.split(" ")[0]} will get your request through Sakhi. Your number stays masked.`);
+          }}
           style={{ flex: 1 }}
         />
         <Button

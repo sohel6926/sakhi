@@ -5,7 +5,7 @@ import { Avatar, Badge, Button, Card, GradientCard, H1, Note, P, Row, Screen, Se
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, eventDate, gradients, rupees, timeAgo } from "@/lib/theme";
-import type { EventItem, Post, Urgent } from "@/lib/types";
+import type { EventItem, FriendsOverview, Post, Urgent } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
 const QUICK = [
@@ -31,6 +31,7 @@ export default function Home() {
   const feed = useApi<Post[]>("/feed");
   const events = useApi<EventItem[]>("/events");
   const urgent = useApi<Urgent[]>("/urgent");
+  const friendsData = useApi<FriendsOverview>("/friends");
   const live = urgent.data?.find((u) => u.status === "OPEN" && !u.mine);
   const nextEvent = events.data?.[0];
 
@@ -39,8 +40,29 @@ export default function Home() {
       feed.reload();
       events.reload();
       urgent.reload();
+      friendsData.reload();
     }, [])
   );
+
+  function friendStatusFor(userId: string) {
+    if (friendsData.data?.friends.some((f) => f.id === userId)) return "FRIEND";
+    if (friendsData.data?.sent.some((f) => f.id === userId)) return "SENT";
+    if (friendsData.data?.incoming.some((f) => f.id === userId)) return "RECEIVED";
+    return "NONE";
+  }
+
+  async function handleFriendTap(userId: string) {
+    const st = friendStatusFor(userId);
+    if (st === "NONE") {
+      await api(`/friends/${userId}/request`, { method: "POST" });
+      friendsData.reload();
+    } else if (st === "RECEIVED") {
+      await api(`/friends/${userId}/accept`, { method: "POST" });
+      friendsData.reload();
+    } else {
+      router.push({ pathname: "/member-detail", params: { id: userId } });
+    }
+  }
 
   async function like(p: Post) {
     feed.setData((d) => d?.map((x) => (x.id === p.id ? { ...x, likedByMe: !x.likedByMe, likes: x.likes + (x.likedByMe ? -1 : 1) } : x)) ?? d);
@@ -88,6 +110,23 @@ export default function Home() {
           </Pressable>
         ))}
       </View>
+
+      <Row gap={10}>
+        <Button
+          title={`👯‍♀️ Friends Circle${friendsData.data?.incoming.length ? ` (${friendsData.data.incoming.length} new)` : ""}`}
+          small
+          kind="secondary"
+          style={{ flex: 1 }}
+          onPress={() => router.push("/friends")}
+        />
+        <Button
+          title="📋 My Activity"
+          small
+          kind="secondary"
+          style={{ flex: 1 }}
+          onPress={() => router.push("/activity")}
+        />
+      </Row>
 
       {live ? (
         <Card style={{ borderColor: colors.red, borderWidth: 1.5 }}>
@@ -148,40 +187,54 @@ export default function Home() {
       ) : null}
 
       <SectionHeader title="From your neighbours" />
-      {feed.data?.map((p) => (
-        <Card key={p.id} onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })}>
-          <Row>
-            <Avatar name={p.author.name} size={36} tone="purple" />
-            <View style={{ flex: 1 }}>
-              <Row gap={6}>
-                <Text style={{ fontWeight: "700" }}>{p.author.name}</Text>
-                {p.kind === "SELL" ? <Badge label="Seller" /> : null}
-                {p.author.verified ? <Text style={{ color: colors.green }}>✔</Text> : null}
-              </Row>
-              <Small>
-                {p.author.tower ? `${p.author.tower} · ` : ""}
-                {timeAgo(p.createdAt)}
-              </Small>
-            </View>
-          </Row>
-          <P>{p.text}</P>
-          {p.emoji ? <Text style={{ fontSize: 48, textAlign: "center", backgroundColor: colors.amberSoft, borderRadius: 14, paddingVertical: 14 }}>{p.emoji}</Text> : null}
-          <Row gap={16}>
-            <Pressable onPress={() => like(p)} hitSlop={8}>
-              <Text>
-                {p.likedByMe ? "❤️" : "🤍"} {p.likes}
-              </Text>
-            </Pressable>
-            <Pressable onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })} hitSlop={8}>
-              <Text>💬 {p.comments}</Text>
-            </Pressable>
-            {p.price ? <Text style={{ color: colors.pink, fontWeight: "700" }}>🛍️ {rupees(p.price)}</Text> : null}
-            <Pressable onPress={() => Share.share({ message: `${p.author.name} on Sakhi: ${p.text}` })} hitSlop={8} style={{ marginLeft: "auto" }}>
-              <Text>↗ Share</Text>
-            </Pressable>
-          </Row>
-        </Card>
-      ))}
+      {feed.data?.map((p) => {
+        const fst = p.author.id !== me?.id ? friendStatusFor(p.author.id) : null;
+        return (
+          <Card key={p.id} onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })}>
+            <Row>
+              <Pressable onPress={() => p.author.id !== me?.id && router.push({ pathname: "/member-detail", params: { id: p.author.id } })}>
+                <Avatar name={p.author.name} size={36} tone="purple" />
+              </Pressable>
+              <Pressable style={{ flex: 1 }} onPress={() => p.author.id !== me?.id && router.push({ pathname: "/member-detail", params: { id: p.author.id } })}>
+                <Row gap={6}>
+                  <Text style={{ fontWeight: "700" }}>{p.author.name}</Text>
+                  {p.kind === "SELL" ? <Badge label="Seller" /> : null}
+                  {p.author.verified ? <Text style={{ color: colors.green }}>✔</Text> : null}
+                </Row>
+                <Small>
+                  {p.author.tower ? `${p.author.tower} · ` : ""}
+                  {timeAgo(p.createdAt)}
+                </Small>
+              </Pressable>
+              {fst === "NONE" ? (
+                <Button title="＋ Add Friend" small kind="secondary" onPress={() => handleFriendTap(p.author.id)} />
+              ) : fst === "SENT" ? (
+                <Badge label="⏳ Sent" tone="amber" />
+              ) : fst === "RECEIVED" ? (
+                <Button title="✓ Accept" small onPress={() => handleFriendTap(p.author.id)} />
+              ) : fst === "FRIEND" ? (
+                <Badge label="👯‍♀️ Friend" tone="pink" />
+              ) : null}
+            </Row>
+            <P>{p.text}</P>
+            {p.emoji ? <Text style={{ fontSize: 48, textAlign: "center", backgroundColor: colors.amberSoft, borderRadius: 14, paddingVertical: 14 }}>{p.emoji}</Text> : null}
+            <Row gap={16}>
+              <Pressable onPress={() => like(p)} hitSlop={8}>
+                <Text>
+                  {p.likedByMe ? "❤️" : "🤍"} {p.likes}
+                </Text>
+              </Pressable>
+              <Pressable onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })} hitSlop={8}>
+                <Text>💬 {p.comments}</Text>
+              </Pressable>
+              {p.price ? <Text style={{ color: colors.pink, fontWeight: "700" }}>🛍️ {rupees(p.price)}</Text> : null}
+              <Pressable onPress={() => Share.share({ message: `${p.author.name} on Sakhi: ${p.text}` })} hitSlop={8} style={{ marginLeft: "auto" }}>
+                <Text>↗ Share</Text>
+              </Pressable>
+            </Row>
+          </Card>
+        );
+      })}
     </Screen>
   );
 }
