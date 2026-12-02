@@ -1,11 +1,10 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { Badge, Button, Card, Chip, Empty, GradientCard, H1, Input, Loading, Note, Row, Screen, SectionHeader, Small } from "@/components/ui";
-import { api } from "@/lib/api";
 import { colors, rupees } from "@/lib/theme";
 import type { Listing } from "@/lib/types";
-import { handleError, useApi } from "@/lib/useApi";
+import { useApi } from "@/lib/useApi";
 
 const CATS = [
   { key: "", label: "All" },
@@ -22,23 +21,6 @@ export default function Bazaar() {
   const [q, setQ] = useState("");
   const path = `/listings?${new URLSearchParams({ ...(cat ? { category: cat } : {}), ...(q ? { q } : {}) }).toString()}`;
   const { data, loading, reload } = useApi<Listing[]>(path);
-
-  function order(l: Listing) {
-    Alert.alert(l.title, `${rupees(l.price)}${l.unit ?? ""} from ${l.seller.name} (Tower ${l.seller.tower}).\nYou pay her directly by UPI on delivery.`, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Place order",
-        onPress: async () => {
-          try {
-            await api(`/listings/${l.id}/order`, { body: { qty: 1 } });
-            Alert.alert("Order placed 🎉", `${l.seller.name?.split(" ")[0]} will confirm shortly. Delivered inside your gate.`);
-          } catch (e) {
-            handleError(e);
-          }
-        },
-      },
-    ]);
-  }
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
@@ -65,7 +47,7 @@ export default function Bazaar() {
       {data && data.length === 0 ? <Empty emoji="🧺" text="Nothing here yet. Be the first to sell in this category!" /> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {data?.map((l) => (
-          <Card key={l.id} style={{ width: "48.4%" }} onPress={() => order(l)}>
+          <Card key={l.id} style={{ width: "48.4%" }} onPress={() => router.push({ pathname: "/listing-detail", params: { id: l.id } })}>
             <View style={{ backgroundColor: colors.amberSoft, borderRadius: 14, alignItems: "center", paddingVertical: 16 }}>
               <Text style={{ fontSize: 40 }}>{l.emoji}</Text>
             </View>
@@ -80,9 +62,12 @@ export default function Bazaar() {
             <Small numberOfLines={1}>
               {l.seller.name} · T{l.seller.tower}
             </Small>
-            <Small>
-              ⭐ {l.rating.toFixed(1)} ({l.ratingCount})
-            </Small>
+            <Row style={{ justifyContent: "space-between" }}>
+              <Small>
+                ⭐ {l.rating.toFixed(1)} ({l.ratingCount})
+              </Small>
+              <Small style={{ color: colors.pink, fontWeight: "700" }}>Store ›</Small>
+            </Row>
           </Card>
         ))}
       </View>

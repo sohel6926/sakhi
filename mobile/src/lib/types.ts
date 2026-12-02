@@ -49,6 +49,8 @@ export type Post = {
   author: PublicUser;
 };
 
+export type Attendee = PublicUser & { community?: string };
+
 export type EventItem = {
   id: string;
   title: string;
@@ -61,6 +63,10 @@ export type EventItem = {
   going: number;
   seatsLeft: number;
   rsvpd: boolean;
+  description?: string;
+  highlights?: string[];
+  host?: Attendee;
+  attendees?: Attendee[];
 };
 
 export type Kitty = {
@@ -87,6 +93,34 @@ export type Outing = {
   dayTrip: boolean;
   going: number;
   joined: boolean;
+  capacity?: number;
+  pickupPoint?: string;
+  description?: string;
+  highlights?: string[];
+  host?: Attendee;
+  attendees?: Attendee[];
+};
+
+export type StoreMenuItem = {
+  id: string;
+  name: string;
+  detail: string;
+  price: number;
+  unit?: string;
+  tag?: string;
+};
+
+export type StorePhoto = {
+  emoji: string;
+  caption: string;
+  bg: string;
+};
+
+export type StoreReview = {
+  author: string;
+  tower: string;
+  rating: number;
+  comment: string;
 };
 
 export type Listing = {
@@ -101,6 +135,21 @@ export type Listing = {
   ratingCount: number;
   boosted: boolean;
   seller: PublicUser & { pro: boolean };
+  storeName?: string;
+  aboutStore?: string;
+  hours?: string;
+  deliveryNote?: string;
+  menuTitle?: string;
+  menuItems?: StoreMenuItem[];
+  photos?: StorePhoto[];
+  contact?: {
+    phoneMasked: string;
+    whatsappNote: string;
+    pickupPoint: string;
+    upiId: string;
+    responseTime: string;
+  };
+  reviewsList?: StoreReview[];
 };
 
 export type Service = {

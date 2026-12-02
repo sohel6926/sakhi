@@ -1,5 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { Badge, Button, Card, Chip, GradientCard, H1, Note, P, Row, Screen, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -32,6 +32,12 @@ export default function Events() {
 function KittyAndEvents() {
   const kitties = useApi<Kitty[]>("/kitties/mine");
   const events = useApi<EventItem[]>("/events");
+
+  useFocusEffect(
+    useCallback(() => {
+      events.reload();
+    }, [])
+  );
 
   async function rsvp(e: EventItem) {
     try {
@@ -75,7 +81,7 @@ function KittyAndEvents() {
       {events.data?.map((e) => {
         const d = eventDate(e.startsAt);
         return (
-          <Card key={e.id}>
+          <Card key={e.id} onPress={() => router.push({ pathname: "/event-detail", params: { id: e.id } })}>
             <Row gap={12} style={{ alignItems: "flex-start" }}>
               <View style={{ backgroundColor: colors.pinkSoft, borderRadius: 12, padding: 8, alignItems: "center", width: 54 }}>
                 <Text style={{ fontWeight: "800", fontSize: 18, color: colors.pink }}>{d.day}</Text>
@@ -88,6 +94,11 @@ function KittyAndEvents() {
                 <Small>
                   {e.venue} · {d.time} · {e.pricePerHead ? rupees(e.pricePerHead) : "Free"}
                 </Small>
+                {e.host ? (
+                  <Small>
+                    Hosted by {e.host.name} ({e.host.tower})
+                  </Small>
+                ) : null}
                 {e.theme ? <Small>Theme: {e.theme}</Small> : null}
                 <Row>
                   <Badge label={e.category.toLowerCase()} tone="purple" />
@@ -97,7 +108,10 @@ function KittyAndEvents() {
                 </Row>
               </View>
             </Row>
-            <Button title={e.rsvpd ? "✓ You're going" : "RSVP"} small kind={e.rsvpd ? "secondary" : "primary"} onPress={() => rsvp(e)} style={{ alignSelf: "flex-start" }} />
+            <Row style={{ justifyContent: "space-between" }}>
+              <Button title={e.rsvpd ? "✓ You're going" : "RSVP"} small kind={e.rsvpd ? "secondary" : "primary"} onPress={() => rsvp(e)} />
+              <Small style={{ color: colors.pink, fontWeight: "700" }}>View details ›</Small>
+            </Row>
           </Card>
         );
       })}
@@ -111,6 +125,12 @@ function Weekend() {
   // Optimistic selection while saving; otherwise the server's copy.
   const [pending, setPending] = useState<string[] | null>(null);
   const slots = pending ?? avail.data?.mySlots ?? [];
+
+  useFocusEffect(
+    useCallback(() => {
+      outings.reload();
+    }, [])
+  );
 
   async function toggle(slot: string) {
     const next = slots.includes(slot) ? slots.filter((s) => s !== slot) : [...slots, slot];
@@ -155,7 +175,10 @@ function Weekend() {
         ) : null}
       </Card>
 
-      <SectionHeader title="Suggested this weekend" />
+      <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <SectionHeader title="Suggested this weekend" />
+        <Button title="＋ Plan a Weekend" small kind="secondary" onPress={() => router.push("/new-outing")} />
+      </Row>
       {upcoming.map((o) => (
         <OutingCard key={o.id} o={o} onJoin={() => join(o)} />
       ))}
@@ -170,8 +193,10 @@ function Weekend() {
 
 function OutingCard({ o, onJoin }: { o: Outing; onJoin: () => void }) {
   const d = eventDate(o.startsAt);
+  const totalSlots = Math.max(o.going, o.capacity ?? 12);
+  const slotsLeft = Math.max(0, totalSlots - o.going);
   return (
-    <Card>
+    <Card onPress={() => router.push({ pathname: "/outing-detail", params: { id: o.id } })}>
       <Row gap={12}>
         <Text style={{ fontSize: 34 }}>{o.emoji}</Text>
         <View style={{ flex: 1, gap: 2 }}>
@@ -179,16 +204,26 @@ function OutingCard({ o, onJoin }: { o: Outing; onJoin: () => void }) {
           <Small>
             {d.weekday} · {d.time} · {o.place} · {o.cost}
           </Small>
+          {o.host ? (
+            <Small>
+              Organised by {o.host.name} ({o.host.tower})
+            </Small>
+          ) : null}
           <Row style={{ flexWrap: "wrap" }}>
             {o.tags.map((t) => (
               <Badge key={t} label={t} tone="purple" />
             ))}
             {o.cabPool ? <Badge label="🚗 Cab pool from gate" tone="green" /> : null}
-            <Small>{o.going} going</Small>
+            <Small style={{ color: colors.green }}>
+              {o.going} going · {slotsLeft} left
+            </Small>
           </Row>
         </View>
       </Row>
-      <Button title={o.joined ? "✓ You're in" : "I'm in"} small kind={o.joined ? "secondary" : "primary"} onPress={onJoin} style={{ alignSelf: "flex-start" }} />
+      <Row style={{ justifyContent: "space-between" }}>
+        <Button title={o.joined ? "✓ You're in" : "I'm in"} small kind={o.joined ? "secondary" : "primary"} onPress={onJoin} />
+        <Small style={{ color: colors.pink, fontWeight: "700" }}>View details ›</Small>
+      </Row>
     </Card>
   );
 }

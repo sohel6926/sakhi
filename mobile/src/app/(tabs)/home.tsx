@@ -51,13 +51,15 @@ export default function Home() {
   return (
     <Screen onRefresh={() => (feed.reload(), events.reload(), urgent.reload())} refreshing={feed.loading && !!feed.data}>
       <Row style={{ justifyContent: "space-between" }}>
-        <Row gap={10}>
-          <Avatar name={me?.name} size={44} />
-          <View>
-            <Small>{greeting()}</Small>
-            <H1 style={{ fontSize: 20 }}>{me?.name}</H1>
-          </View>
-        </Row>
+        <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1 }]}>
+          <Row gap={10}>
+            <Avatar name={me?.name} size={44} />
+            <View>
+              <Small>{greeting()}</Small>
+              <H1 style={{ fontSize: 20 }}>{me?.name}</H1>
+            </View>
+          </Row>
+        </Pressable>
         <Pressable onPress={() => router.push("/new-post")} style={{ backgroundColor: colors.pink, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 }}>
           <Text style={{ color: "#fff", fontWeight: "700" }}>＋ Post</Text>
         </Pressable>

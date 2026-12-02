@@ -146,6 +146,18 @@ const state = {
       going: 19,
       seatsLeft: 11,
       rsvpd: true,
+      description:
+        "An easygoing evening over masala chai, bun maska, tambourine games, and saree drape tips on the Clubhouse Lawn. Bring along any pastel floral saree or dupatta you love!",
+      highlights: ["Masala chai & filter coffee counter", "2-round Tambola & icebreaker games", "Polaroid photo corner", "Light evening snacks included"],
+      host: { id: "u_priya", name: "Priya Sharma", tower: "Tower B", community: "My Home Bhooja", occupation: "Home baker & kitty host", verified: true },
+      attendees: [
+        { id: "u_priya", name: "Priya Sharma", tower: "Tower B", community: "My Home Bhooja", occupation: "Home baker", verified: true },
+        { id: "u_ananya", name: "Ananya Reddy", tower: "Tower A", community: "My Home Bhooja", occupation: "Baker", verified: true },
+        { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", community: "My Home Bhooja", occupation: "Jewellery designer", verified: true },
+        { id: "u_kavitha", name: "Kavitha Iyer", tower: "Tower B", community: "My Home Bhooja", occupation: "Tiffin kitchen", verified: true },
+        { id: "u_sneha", name: "Sneha Nair", tower: "Tower D", community: "My Home Bhooja", occupation: "Product manager", verified: true },
+        { id: "u_divya", name: "Divya Menon", tower: "Tower A", community: "Aparna Sarovar Zenith", occupation: "Yoga coach", verified: true },
+      ],
     },
     {
       id: "e2",
@@ -159,6 +171,16 @@ const state = {
       going: 12,
       seatsLeft: 8,
       rsvpd: false,
+      description:
+        "Hands-on beginner-friendly terracotta planter & diya painting session. All brushes, acrylic colours, aprons, and 2 planters are provided — take your creations home!",
+      highlights: ["2 terracotta planters + paints included", "Guided mandala & floral motifs", "Cold coffee & cookies served", "Beginner friendly · zero experience needed"],
+      host: { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", community: "My Home Bhooja", occupation: "Craft & jewellery artist", verified: true },
+      attendees: [
+        { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", community: "My Home Bhooja", occupation: "Jewellery designer", verified: true },
+        { id: "u_pooja", name: "Pooja Gupta", tower: "Tower C", community: "My Home Bhooja", occupation: "Tutor", verified: true },
+        { id: "u_roshni", name: "Roshni Verma", tower: "Tower E", community: "My Home Bhooja", occupation: "Boutique owner", verified: true },
+        { id: "u_ananya", name: "Ananya Reddy", tower: "Tower A", community: "My Home Bhooja", occupation: "Baker", verified: true },
+      ],
     },
   ] as EventItem[],
   kitties: [
@@ -198,6 +220,19 @@ const state = {
       dayTrip: false,
       going: 8,
       joined: true,
+      capacity: 12,
+      pickupPoint: "My Home Bhooja Main Gate 1 · 6:30 AM",
+      description:
+        "A brisk 4 km lakeside walk along Durgam Cheruvu followed by steaming filter coffee & hot idlis near Inorbit Road. Back inside the society before 9 AM!",
+      highlights: ["3 shared cabs leaving Main Gate 1", "4 km shaded lakeside track", "Post-walk filter coffee & tiffin stop", "Live group location sharing enabled"],
+      host: { id: "u_divya", name: "Divya Menon", tower: "Tower A", community: "My Home Bhooja", occupation: "Yoga & wellness coach", verified: true },
+      attendees: [
+        { id: "u_divya", name: "Divya Menon", tower: "Tower A", community: "My Home Bhooja", occupation: "Yoga coach", verified: true },
+        { id: "u_priya", name: "Priya Sharma", tower: "Tower B", community: "My Home Bhooja", occupation: "Home baker", verified: true },
+        { id: "u_sneha", name: "Sneha Nair", tower: "Tower D", community: "My Home Bhooja", occupation: "Product manager", verified: true },
+        { id: "u_kavitha", name: "Kavitha Iyer", tower: "Tower B", community: "My Home Bhooja", occupation: "Tiffin kitchen", verified: true },
+        { id: "u_ananya", name: "Ananya Reddy", tower: "Tower A", community: "Aparna Sarovar Zenith", occupation: "Baker", verified: true },
+      ],
     },
     {
       id: "o2",
@@ -211,6 +246,17 @@ const state = {
       dayTrip: true,
       going: 6,
       joined: false,
+      capacity: 10,
+      pickupPoint: "Clubhouse Porch · 2:30 PM",
+      description:
+        "Explore handloom weavers, Kalamkari stalls, terracotta jewellery, and regional street snacks with fellow sakhis. Perfect for festival gifting & saree hunting!",
+      highlights: ["Air-conditioned pooled cabs from Clubhouse", "Curated handloom & Kalamkari stall map", "Chai & chaat break at the amphitheatre", "Entry ticket ₹60 included in estimate"],
+      host: { id: "u_roshni", name: "Roshni Verma", tower: "Tower E", community: "My Home Bhooja", occupation: "Boutique owner", verified: true },
+      attendees: [
+        { id: "u_roshni", name: "Roshni Verma", tower: "Tower E", community: "My Home Bhooja", occupation: "Boutique owner", verified: true },
+        { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", community: "My Home Bhooja", occupation: "Jewellery designer", verified: true },
+        { id: "u_pooja", name: "Pooja Gupta", tower: "Tower C", community: "My Home Bhooja", occupation: "Tutor", verified: true },
+      ],
     },
   ] as Outing[],
   listings: [
@@ -226,6 +272,35 @@ const state = {
       ratingCount: 42,
       boosted: true,
       seller: { id: "u_kavitha", name: "Kavitha Iyer", tower: "Tower B", occupation: "Tiffin kitchen", verified: true, pro: true },
+      storeName: "Kavitha's Home Tiffin Kitchen",
+      aboutStore:
+        "Pure-veg homestyle Tamil & Telugu kitchen in Tower B. Zero preservatives, cold-pressed sesame/groundnut oil, and fresh stone-ground batters made daily at 5:30 AM.",
+      hours: "Mon–Sun · 7:00 AM – 10:30 AM & 6:30 PM – 9:00 PM",
+      deliveryNote: "Free doorstep delivery inside My Home Bhooja · 25–35 mins",
+      menuTitle: "Menu & Meal Boxes",
+      photos: [
+        { emoji: "🥞", caption: "Mini Ghee Podi Idli Box", bg: "#FEF3C7" },
+        { emoji: "🍲", caption: "Tiffin Sambar & Coconut Chutney", bg: "#FCE7F3" },
+        { emoji: "🌾", caption: "Ragi & Foxtail Millet Batter", bg: "#DCFCE7" },
+        { emoji: "☕", caption: "Brass Dabara Filter Coffee", bg: "#EDE9FE" },
+      ],
+      menuItems: [
+        { id: "m1", name: "Morning Tiffin Box (4 Idli + 2 Vada)", detail: "Served hot with tiffin sambar, coconut & tomato chutneys", price: 180, unit: "box", tag: "Bestseller" },
+        { id: "m2", name: "Ghee Podi Button Idli (12 pcs)", detail: "Tossed in homemade karivepaku podi & pure cow ghee", price: 160, unit: "box", tag: "Chef special" },
+        { id: "m3", name: "Stone-Ground Millet Dosa Batter", detail: "Zero soda, fermented overnight — makes 12–14 crispy dosas", price: 140, unit: "1 kg tub" },
+        { id: "m4", name: "Weekly Breakfast Subscription (Mon–Fri)", detail: "5 morning boxes with rotating idli, pongal, upma & pesarattu", price: 799, unit: "week", tag: "Save ₹100" },
+      ],
+      contact: {
+        phoneMasked: "+91 98490 •••• 21 (Verified)",
+        whatsappNote: "WhatsApp / Call unlocked for verified society residents",
+        pickupPoint: "Tower B · Flat B-302 (or doorstep delivery)",
+        upiId: "kavitha.tiffin@okaxis",
+        responseTime: "Replies within 10 mins",
+      },
+      reviewsList: [
+        { author: "Sneha Nair", tower: "Tower D", rating: 5, comment: "The millet batter and sambar taste just like my mom's kitchen!" },
+        { author: "Priya Sharma", tower: "Tower B", rating: 5, comment: "Always delivered piping hot before 8 AM even on rainy days." },
+      ],
     },
     {
       id: "l2",
@@ -239,6 +314,32 @@ const state = {
       ratingCount: 19,
       boosted: false,
       seller: { id: "u_meghana", name: "Meghana Rao", tower: "Tower C", occupation: "Jewellery", verified: true, pro: false },
+      storeName: "Meghana Jewels & Craft Studio",
+      aboutStore:
+        "Hand-assembled festive jewellery, silk-thread bangles, and saree pins designed for lightweight all-day comfort during kitty parties and weddings.",
+      hours: "Tue–Sun · 11:00 AM – 7:30 PM (Try-ons by appointment)",
+      deliveryNote: "Same-day society handover · Custom shade orders take 48 hrs",
+      menuTitle: "Jewellery Catalogue",
+      photos: [
+        { emoji: "💎", caption: "Pastel Mint Kundan Jhumkas", bg: "#FCE7F3" },
+        { emoji: "✨", caption: "Pearl Chandbalis", bg: "#FEF3C7" },
+        { emoji: "🌸", caption: "Silk-Thread Bangle Set", bg: "#EDE9FE" },
+      ],
+      menuItems: [
+        { id: "f1", name: "Pastel Meenakari Kundan Jhumkas", detail: "Available in mint, blush pink, lilac, ivory & emerald", price: 450, unit: "pair", tag: "Bestseller" },
+        { id: "f2", name: "Featherlight Pearl Chandbalis", detail: "Nickel-free hooks · under 12g weight", price: 580, unit: "pair" },
+        { id: "f3", name: "Custom Matched Silk-Thread Bangles (Set of 6)", detail: "Send your saree photo for exact thread shade matching", price: 390, unit: "set", tag: "Custom" },
+      ],
+      contact: {
+        phoneMasked: "+91 98492 •••• 77 (Verified)",
+        whatsappNote: "Ping to view shade cards or book a quick home try-on",
+        pickupPoint: "Tower C · Flat C-904",
+        upiId: "meghana.jewels@okicici",
+        responseTime: "Replies within 20 mins",
+      },
+      reviewsList: [
+        { author: "Roshni Verma", tower: "Tower E", rating: 5, comment: "Matched my pastel organza saree shade to perfection!" },
+      ],
     },
     {
       id: "l3",
@@ -252,6 +353,32 @@ const state = {
       ratingCount: 27,
       boosted: false,
       seller: { id: "u_priya", name: "Priya Sharma", tower: "Tower B", occupation: "Home baker", verified: true, pro: false },
+      storeName: "Priya's Bakehouse",
+      aboutStore:
+        "100% eggless boutique home bakery inside Tower B. Made to order using Belgian cocoa, dairy cream, and zero premixes or artificial preservatives.",
+      hours: "Daily · 9:00 AM – 8:00 PM (Pre-order 4 hours ahead)",
+      deliveryNote: "Free hand-delivery inside community · Custom toppers available",
+      menuTitle: "Bakery Menu",
+      photos: [
+        { emoji: "🎂", caption: "500g Dark Truffle Cake", bg: "#FCE7F3" },
+        { emoji: "🧁", caption: "Rose & Pistachio Cupcakes", bg: "#FEF3C7" },
+        { emoji: "🍪", caption: "Almond Butter Cookies", bg: "#DCFCE7" },
+      ],
+      menuItems: [
+        { id: "b1", name: "Eggless Dark Chocolate Truffle Cake", detail: "500g silky 55% dark chocolate ganache", price: 550, unit: "500g", tag: "Bestseller" },
+        { id: "b2", name: "Lotus Biscoff / Rose Rasmalai Tub Cake", detail: "Moist tres-leches style dessert tub (serves 3–4)", price: 420, unit: "tub" },
+        { id: "b3", name: "Assorted Almond & Rose Cookies (15 pcs)", detail: "Whole-wheat jaggery gift box for kitty return gifts", price: 320, unit: "box", tag: "Kitty fav" },
+      ],
+      contact: {
+        phoneMasked: "+91 98490 •••• 45 (Verified)",
+        whatsappNote: "Message with flavour, weight & birthday message text",
+        pickupPoint: "Tower B · Flat B-1204",
+        upiId: "priya.bakes@okhdfcbank",
+        responseTime: "Replies within 15 mins",
+      },
+      reviewsList: [
+        { author: "Ananya Reddy", tower: "Tower A", rating: 5, comment: "Ordered twice for kitty parties — vanishes in 5 minutes!" },
+      ],
     },
     {
       id: "l4",
@@ -265,6 +392,32 @@ const state = {
       ratingCount: 11,
       boosted: false,
       seller: { id: "u_pooja", name: "Pooja Gupta", tower: "Tower C", occupation: "Tutor", verified: true, pro: false },
+      storeName: "Pooja's Concept Learning Studio",
+      aboutStore:
+        "10+ years teaching CBSE/ICSE Mathematics and Science with mental-math speed tricks, weekly concept tests, and tiny batches of max 4 students per group.",
+      hours: "Mon–Fri · 4:00 PM – 7:00 PM | Sat Doubt Clearing",
+      deliveryNote: "In-person at Tower C Flat C-401 · Safe walk inside gated society",
+      menuTitle: "Batches, Subjects & Fee Structure",
+      photos: [
+        { emoji: "🧮", caption: "Vedic Maths Speed Tricks", bg: "#EDE9FE" },
+        { emoji: "📐", caption: "CBSE / ICSE Concept Lab", bg: "#DBEAFE" },
+        { emoji: "📝", caption: "Weekly Olympiad Practice", bg: "#FEF3C7" },
+      ],
+      menuItems: [
+        { id: "t1", name: "Vedic Maths & Mental Speed (Classes 4–8)", detail: "Mon–Fri 5–6 PM · Max 4 students per batch", price: 2400, unit: "month", tag: "2 seats left" },
+        { id: "t2", name: "CBSE / ICSE Maths & Science Foundation", detail: "Mon–Fri 6–7 PM · Includes chapter worksheets & mock tests", price: 3200, unit: "month" },
+        { id: "t3", name: "Trial Assessment & Demo Class", detail: "45-min 1-on-1 diagnostic session with parent feedback", price: 199, unit: "session", tag: "New" },
+      ],
+      contact: {
+        phoneMasked: "+91 98495 •••• 19 (Verified)",
+        whatsappNote: "Message with child's grade & preferred evening batch",
+        pickupPoint: "Tower C · Flat C-401",
+        upiId: "pooja.classes@oksbi",
+        responseTime: "Replies within 30 mins",
+      },
+      reviewsList: [
+        { author: "Kavitha Iyer", tower: "Tower B", rating: 5, comment: "My daughter's maths confidence shot up within a single term." },
+      ],
     },
   ] as Listing[],
   services: [
@@ -423,7 +576,22 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
 
   // Events & Kitty
   if (path === "/events" && method === "GET") return state.events as T;
+  const evDetailMatch = path.match(/^\/events\/([^/]+)$/);
+  if (evDetailMatch && method === "GET") {
+    const ev = state.events.find((x) => x.id === evDetailMatch[1]);
+    if (!ev) throw Object.assign(new Error("Event not found"), { status: 404 });
+    return ev as T;
+  }
   if (path === "/events" && method === "POST") {
+    const me = getMe();
+    const hostEntry = {
+      id: me.id,
+      name: me.name ?? "Priya Sharma",
+      tower: me.tower ?? "Tower B",
+      community: me.community?.name ?? "My Home Bhooja",
+      occupation: me.occupation ?? "Sakhi member",
+      verified: true,
+    };
     const ev: EventItem = {
       id: `e_${Date.now()}`,
       title: body?.title ?? "Community Meetup",
@@ -432,10 +600,13 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       startsAt: body?.startsAt ?? hoursFromNow(48),
       pricePerHead: Number(body?.pricePerHead) || 0,
       theme: body?.theme ?? null,
-      category: "SOCIAL",
+      category: body?.category ?? "SOCIAL",
       going: 1,
-      seatsLeft: Number(body?.capacity) || 20,
+      seatsLeft: Math.max(0, (Number(body?.capacity) || 20) - 1),
       rsvpd: true,
+      description: body?.description ?? "Hosted inside your verified society community. Join neighbours for chai, conversation & fun!",
+      host: hostEntry,
+      attendees: [hostEntry],
     };
     state.events.unshift(ev);
     return ev as T;
@@ -443,10 +614,27 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
   const rsvpMatch = path.match(/^\/events\/([^/]+)\/rsvp$/);
   if (rsvpMatch && method === "POST") {
     const ev = state.events.find((x) => x.id === rsvpMatch[1]);
+    const me = getMe();
     if (ev) {
       ev.rsvpd = !ev.rsvpd;
       ev.going += ev.rsvpd ? 1 : -1;
       ev.seatsLeft += ev.rsvpd ? -1 : 1;
+      const list = ev.attendees ?? [];
+      if (ev.rsvpd) {
+        if (!list.some((a) => a.id === me.id)) {
+          list.unshift({
+            id: me.id,
+            name: me.name ?? "You",
+            tower: me.tower ?? "Tower B",
+            community: me.community?.name ?? "My Home Bhooja",
+            occupation: me.occupation ?? "Member",
+            verified: me.verification === "VERIFIED",
+          });
+        }
+        ev.attendees = list;
+      } else {
+        ev.attendees = list.filter((a) => a.id !== me.id);
+      }
     }
     return { ok: true } as T;
   }
@@ -487,12 +675,66 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     return { ok: true } as T;
   }
   if (path === "/outings" && method === "GET") return state.outings as T;
+  const outingDetailMatch = path.match(/^\/outings\/([^/]+)$/);
+  if (outingDetailMatch && method === "GET") {
+    const o = state.outings.find((x) => x.id === outingDetailMatch[1]);
+    if (!o) throw Object.assign(new Error("Weekend plan not found"), { status: 404 });
+    return o as T;
+  }
+  if (path === "/outings" && method === "POST") {
+    const me = getMe();
+    const hostEntry = {
+      id: me.id,
+      name: me.name ?? "Priya Sharma",
+      tower: me.tower ?? "Tower B",
+      community: me.community?.name ?? "My Home Bhooja",
+      occupation: me.occupation ?? "Sakhi member",
+      verified: true,
+    };
+    const o: Outing = {
+      id: `o_${Date.now()}`,
+      title: body?.title ?? "Weekend Hangout",
+      emoji: body?.emoji ?? "🌤️",
+      place: body?.place ?? "Nearby Café",
+      startsAt: body?.startsAt ?? hoursFromNow(48),
+      cost: body?.cost?.trim() || "Free / self-pay",
+      tags: Array.isArray(body?.tags) && body.tags.length ? body.tags : ["Weekend", "Social"],
+      cabPool: Boolean(body?.cabPool),
+      dayTrip: Boolean(body?.dayTrip),
+      going: 1,
+      joined: true,
+      capacity: Math.max(2, Number(body?.capacity) || 10),
+      pickupPoint: body?.pickupPoint?.trim() || "Main Gate 1",
+      description: body?.description?.trim() || "Verified society outing — shared live location and reach-home check-in included.",
+      host: hostEntry,
+      attendees: [hostEntry],
+    };
+    state.outings.unshift(o);
+    return o as T;
+  }
   const outingJoinMatch = path.match(/^\/outings\/([^/]+)\/join$/);
   if (outingJoinMatch && method === "POST") {
     const o = state.outings.find((x) => x.id === outingJoinMatch[1]);
+    const me = getMe();
     if (o) {
       o.joined = !o.joined;
       o.going += o.joined ? 1 : -1;
+      const list = o.attendees ?? [];
+      if (o.joined) {
+        if (!list.some((a) => a.id === me.id)) {
+          list.unshift({
+            id: me.id,
+            name: me.name ?? "You",
+            tower: me.tower ?? "Tower B",
+            community: me.community?.name ?? "My Home Bhooja",
+            occupation: me.occupation ?? "Member",
+            verified: me.verification === "VERIFIED",
+          });
+        }
+        o.attendees = list;
+      } else {
+        o.attendees = list.filter((a) => a.id !== me.id);
+      }
     }
     return { ok: true } as T;
   }
@@ -511,6 +753,12 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
         .filter((l) => l.seller.id === me.id)
         .map((l) => ({ id: l.id, title: l.title, price: l.price, emoji: l.emoji, active: true, boostedUntil: l.boosted ? hoursFromNow(72) : null, _count: { orders: 3 } })),
     } as T;
+  }
+  const listingDetailMatch = path.match(/^\/listings\/([^/]+)$/);
+  if (listingDetailMatch && method === "GET") {
+    const l = state.listings.find((x) => x.id === listingDetailMatch[1]);
+    if (!l) throw Object.assign(new Error("Store not found"), { status: 404 });
+    return l as T;
   }
   if (path === "/listings" && method === "POST") {
     const me = getMe();
