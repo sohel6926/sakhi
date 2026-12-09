@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Image, ScrollView, Text, View } from "react-native";
 import { Badge, Button, Card, Chip, Empty, GradientCard, H1, Input, Loading, Row, Screen, SectionHeader, Small } from "@/components/ui";
 import { colors, formatTower, rupees } from "@/lib/theme";
 import type { Listing } from "@/lib/types";
@@ -58,8 +58,12 @@ export default function Bazaar() {
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {data?.map((l) => (
           <Card key={l.id} style={{ width: "48.4%" }} onPress={() => router.push({ pathname: "/listing-detail", params: { id: l.id } })}>
-            <View style={{ backgroundColor: colors.amberSoft, borderRadius: 14, alignItems: "center", paddingVertical: 16 }}>
-              <Text style={{ fontSize: 40 }}>{l.emoji}</Text>
+            <View style={{ backgroundColor: colors.amberSoft, borderRadius: 14, alignItems: "center", paddingVertical: l.photos?.[0]?.imageUri ? 0 : 16, overflow: "hidden" }}>
+              {l.photos?.[0]?.imageUri ? (
+                <Image source={{ uri: l.photos[0].imageUri }} style={{ width: "100%", height: 96 }} resizeMode="cover" />
+              ) : (
+                <Text style={{ fontSize: 40 }}>{l.emoji}</Text>
+              )}
             </View>
             {l.boosted ? <Badge label="📢 Promoted" tone="amber" /> : l.seller.pro ? <Badge label="💎 Pro seller" tone="purple" /> : null}
             <Text style={{ fontWeight: "700" }} numberOfLines={2}>

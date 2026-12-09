@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import { Button, Chip, Input, Note, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { PaymentMode } from "@/lib/types";
+import type { PaymentMode, StorePhoto } from "@/lib/types";
 import { handleError } from "@/lib/useApi";
 
 const EVENT_CATS = ["KITTY", "WORKSHOP", "FESTIVAL", "NETWORKING", "KIDS"] as const;
@@ -55,6 +56,7 @@ function NewEvent() {
   const [category, setCategory] = useState<(typeof EVENT_CATS)[number]>("KITTY");
   const [visibility, setVisibility] = useState<"SOCIETY" | "NEARBY" | "CITY">("SOCIETY");
   const [paymentMode, setPaymentMode] = useState<PaymentMode>("BOTH");
+  const [photos, setPhotos] = useState<StorePhoto[]>([]);
   const [loading, setLoading] = useState(false);
 
   async function go() {
@@ -72,6 +74,7 @@ function NewEvent() {
           category,
           visibility: category === "KITTY" ? "SOCIETY" : visibility,
           paymentMode,
+          photos,
         },
       });
       router.back();
@@ -124,6 +127,7 @@ function NewEvent() {
           <Chip label="🔄 Both" active={paymentMode === "BOTH"} onPress={() => setPaymentMode("BOTH")} />
         </Row>
       </View>
+      <PhotoPicker photos={photos} onChange={setPhotos} label="Upload Event / Party Photos (optional)" emojiFallback="🎉" />
       <Note>Hosting needs a verified account. Hosting an event that actually happens earns +40 Sakhi points.</Note>
       <Button title="Create event" onPress={go} loading={loading} disabled={title.trim().length < 3 || venue.trim().length < 2} />
     </Screen>

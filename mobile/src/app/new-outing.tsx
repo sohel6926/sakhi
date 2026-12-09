@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import { Button, Chip, Input, Note, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { PaymentMode } from "@/lib/types";
+import type { PaymentMode, StorePhoto } from "@/lib/types";
 import { handleError } from "@/lib/useApi";
 
 const EMOJIS = ["☕", "🚶‍♀️", "🛍️", "🎨", "🚗", "🥗", "🌿", "🎬"];
@@ -25,6 +26,7 @@ export default function NewOuting() {
   const [cabPool, setCabPool] = useState(true);
   const [tags, setTags] = useState<string[]>(["Morning", "Coffee"]);
   const [paymentMode, setPaymentMode] = useState<PaymentMode>("BOTH");
+  const [photos, setPhotos] = useState<StorePhoto[]>([]);
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -50,6 +52,7 @@ export default function NewOuting() {
           dayTrip,
           tags,
           paymentMode,
+          photos,
           description: description.trim() || undefined,
         },
       });
@@ -121,6 +124,8 @@ export default function NewOuting() {
           <Chip label="🔄 Both" active={paymentMode === "BOTH"} onPress={() => setPaymentMode("BOTH")} />
         </Row>
       </View>
+
+      <PhotoPicker photos={photos} onChange={setPhotos} label="Upload Outing / Destination Photos (optional)" emojiFallback={emoji} />
 
       <Input
         label="Plan details & what to carry (optional)"

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { Pressable, Share, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, H2, Loading, Note, P, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -79,6 +79,20 @@ export default function EventDetail() {
             </View>
           </Row>
         </Card>
+      ) : null}
+
+      {ev.photos?.length ? (
+        <View style={{ gap: 8 }}>
+          <H2>Event Photos</H2>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+            {ev.photos.map((ph, idx) => (
+              <View key={`${ph.caption}-${idx}`} style={{ width: 156, borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: colors.line, backgroundColor: ph.bg }}>
+                {ph.imageUri ? <Image source={{ uri: ph.imageUri }} style={{ width: 156, height: 112 }} resizeMode="cover" /> : null}
+                <Small style={{ padding: 8, textAlign: "center", fontWeight: "700", color: colors.ink }}>{ph.caption}</Small>
+              </View>
+            ))}
+          </ScrollView>
+        </View>
       ) : null}
 
       <Card>

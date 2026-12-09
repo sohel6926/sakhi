@@ -51,6 +51,8 @@ export type MyStore = {
   upiId: string;
   responseTime: string;
   paymentMode?: PaymentMode;
+  photos?: StorePhoto[];
+  menuItems?: StoreMenuItem[];
 };
 
 export type Me = {
@@ -116,6 +118,7 @@ export type EventItem = {
   distanceKm?: number;
   openToNearby?: boolean;
   paymentMode?: PaymentMode;
+  photos?: StorePhoto[];
 };
 
 export type Kitty = {
@@ -153,6 +156,7 @@ export type Outing = {
   distanceKm?: number;
   openToNearby?: boolean;
   paymentMode?: PaymentMode;
+  photos?: StorePhoto[];
 };
 
 export type StoreMenuItem = {
@@ -168,6 +172,7 @@ export type StorePhoto = {
   emoji: string;
   caption: string;
   bg: string;
+  imageUri?: string;
 };
 
 export type StoreReview = {

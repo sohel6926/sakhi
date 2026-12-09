@@ -1164,6 +1164,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       societyName: "Your society",
       openToNearby: visibility !== "SOCIETY",
       paymentMode: (body?.paymentMode ?? "BOTH") as PaymentMode,
+      photos: Array.isArray(body?.photos) ? body.photos : undefined,
       description: body?.description ?? "Hosted inside your verified society community. Join neighbours for chai, conversation & fun!",
       host: hostEntry,
       attendees: [hostEntry],
@@ -1274,6 +1275,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       capacity: Math.max(2, Number(body?.capacity) || 10),
       pickupPoint: body?.pickupPoint?.trim() || "Main Gate 1",
       paymentMode: (body?.paymentMode ?? "BOTH") as PaymentMode,
+      photos: Array.isArray(body?.photos) ? body.photos : undefined,
       description: body?.description?.trim() || "Verified society outing — shared live location and reach-home check-in included.",
       host: hostEntry,
       attendees: [hostEntry],
@@ -1359,22 +1361,29 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       upiId: String(body?.upiId ?? "").trim(),
       responseTime: String(body?.responseTime ?? "Replies within 15 mins").trim(),
       paymentMode: (body?.paymentMode ?? "BOTH") as PaymentMode,
+      photos: Array.isArray(body?.photos) ? body.photos : undefined,
+      menuItems: Array.isArray(body?.menuItems) ? body.menuItems : undefined,
     };
     me.store = store;
     if (store.upiId) state.wallet.payoutUpi = store.upiId;
     saveActiveMe();
 
-    const firstTitle = String(body?.firstItemTitle ?? "").trim();
-    const firstPrice = Number(body?.firstItemPrice) || 0;
-    if (firstTitle && firstPrice > 0) {
+    const menuItems = Array.isArray(body?.menuItems) && body.menuItems.length
+      ? body.menuItems
+      : (String(body?.firstItemTitle ?? "").trim() && Number(body?.firstItemPrice) > 0)
+        ? [{ id: `mi_${Date.now()}`, name: String(body.firstItemTitle).trim(), detail: store.aboutStore, price: Number(body.firstItemPrice), unit: body?.firstItemUnit?.trim() || undefined, tag: "New" }]
+        : [];
+
+    if (menuItems.length > 0) {
+      const first = menuItems[0];
       const listing: Listing = {
         id: `l_${Date.now()}`,
-        title: firstTitle,
+        title: first.name,
         description: store.aboutStore,
         emoji: store.emoji,
         category: store.category,
-        price: firstPrice,
-        unit: body?.firstItemUnit?.trim() || null,
+        price: first.price,
+        unit: first.unit || null,
         rating: 5.0,
         ratingCount: 1,
         boosted: false,
@@ -1382,14 +1391,13 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
         societyName: me.community?.name ?? "Your society",
         fulfillment: store.fulfillment,
         paymentMode: store.paymentMode,
+        photos: store.photos,
         seller: { id: me.id, name: me.name ?? "Sakhi", tower: me.tower, occupation: me.occupation, verified: true, pro: me.plan.tier === "PRO" },
         storeName: store.storeName,
         aboutStore: store.aboutStore,
         hours: store.hours,
         deliveryNote: store.fulfillment === "DELIVERY" ? `Free in-gate delivery inside ${me.community?.name ?? "your society"}` : `Pickup from ${store.pickupPoint}`,
-        menuItems: [
-          { id: `mi_${Date.now()}`, name: firstTitle, detail: store.aboutStore, price: firstPrice, unit: body?.firstItemUnit?.trim() || undefined, tag: "New" },
-        ],
+        menuItems,
         contact: {
           phoneMasked: "+91 98490 •••• (Verified)",
           whatsappNote: "Direct chat & call available for verified neighbours",
@@ -1424,6 +1432,8 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       ratingCount: 1,
       boosted: false,
       paymentMode: (body?.paymentMode ?? "BOTH") as PaymentMode,
+      photos: Array.isArray(body?.photos) ? body.photos : undefined,
+      menuItems: Array.isArray(body?.menuItems) && body.menuItems.length ? body.menuItems : undefined,
       seller: { id: me.id, name: me.name ?? "Priya Sharma", tower: me.tower, occupation: me.occupation, verified: true, pro: me.plan.tier === "PRO" },
     };
     state.listings.unshift(listing);

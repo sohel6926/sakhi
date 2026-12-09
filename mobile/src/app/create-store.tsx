@@ -1,11 +1,13 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import { Button, Card, Chip, H1, H2, Input, Note, P, Row, Screen, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import type { PaymentMode } from "@/lib/types";
+import { colors, rupees } from "@/lib/theme";
+import type { PaymentMode, StoreMenuItem, StorePhoto } from "@/lib/types";
 import { handleError } from "@/lib/useApi";
 
 const STORE_CATS = [
@@ -35,20 +37,52 @@ export default function CreateStoreScreen() {
   const [upiId, setUpiId] = useState(existing?.upiId ?? "");
   const [responseTime, setResponseTime] = useState(existing?.responseTime ?? "Replies within 15 mins");
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(existing?.paymentMode ?? "BOTH");
+  const [photos, setPhotos] = useState<StorePhoto[]>(existing?.photos ?? []);
+  const [menuItems, setMenuItems] = useState<StoreMenuItem[]>(existing?.menuItems ?? []);
 
   const [firstItemTitle, setFirstItemTitle] = useState("");
   const [firstItemPrice, setFirstItemPrice] = useState("");
   const [firstItemUnit, setFirstItemUnit] = useState("");
+  const [firstItemDetail, setFirstItemDetail] = useState("");
   const [loading, setLoading] = useState(false);
 
+  function addMenuItem() {
+    if (firstItemTitle.trim().length < 2 || !Number(firstItemPrice)) return;
+    setMenuItems((prev) => [
+      ...prev,
+      {
+        id: `mi_${Date.now()}_${prev.length}`,
+        name: firstItemTitle.trim(),
+        detail: firstItemDetail.trim() || aboutStore.trim() || "Made fresh to order",
+        price: Number(firstItemPrice),
+        unit: firstItemUnit.trim() || undefined,
+      },
+    ]);
+    setFirstItemTitle("");
+    setFirstItemPrice("");
+    setFirstItemUnit("");
+    setFirstItemDetail("");
+  }
+
+  const hasPendingItem = firstItemTitle.trim().length >= 2 && Number(firstItemPrice) > 0;
   const canSubmit =
     storeName.trim().length >= 2 &&
     aboutStore.trim().length >= 5 &&
-    (Boolean(existing) || (firstItemTitle.trim().length >= 2 && Number(firstItemPrice) > 0));
+    (Boolean(existing) || menuItems.length > 0 || hasPendingItem);
 
   async function saveStore() {
     setLoading(true);
     try {
+      const finalMenu = [...menuItems];
+      if (hasPendingItem) {
+        finalMenu.push({
+          id: `mi_${Date.now()}`,
+          name: firstItemTitle.trim(),
+          detail: firstItemDetail.trim() || aboutStore.trim() || "Made fresh to order",
+          price: Number(firstItemPrice),
+          unit: firstItemUnit.trim() || undefined,
+        });
+      }
       await api("/stores", {
         method: "POST",
         body: {
@@ -63,9 +97,8 @@ export default function CreateStoreScreen() {
           upiId: upiId.trim(),
           responseTime: responseTime.trim(),
           paymentMode,
-          firstItemTitle: firstItemTitle.trim() || undefined,
-          firstItemPrice: Number(firstItemPrice) || undefined,
-          firstItemUnit: firstItemUnit.trim() || undefined,
+          photos,
+          menuItems: finalMenu,
         },
       });
       await refresh();
@@ -108,15 +141,33 @@ export default function CreateStoreScreen() {
           placeholder="What you make/offer, ingredients or quality promise, custom order notice…"
           multiline
         />
+        <PhotoPicker photos={photos} onChange={setPhotos} label="Store & Product Photos (optional)" emojiFallback={cat.emoji} />
       </Card>
 
       <Card>
-        <H2>{existing ? "2. Add a New Menu / Catalogue Item (optional)" : "2. Your First Menu / Catalogue Item *"}</H2>
-        <Input label={existing ? "Item / Service Name (optional)" : "Item / Service Name *"} value={firstItemTitle} onChangeText={setFirstItemTitle} placeholder="e.g. Eggless Chocolate Truffle Cake" />
+        <Row style={{ justifyContent: "space-between" }}>
+          <H2>2. Menu / Catalogue Items ({menuItems.length})</H2>
+        </Row>
+        <Small>Add one or multiple items/services to your store menu.</Small>
+
+        {menuItems.map((item, idx) => (
+          <Row key={item.id} style={{ padding: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.bg, justifyContent: "space-between" }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontWeight: "700", color: colors.ink }}>
+                {idx + 1}. {item.name} — {rupees(item.price)}
+                {item.unit ? ` / ${item.unit}` : ""}
+              </Text>
+              <Small>{item.detail}</Small>
+            </View>
+            <Button title="✕" small kind="ghost" onPress={() => setMenuItems((prev) => prev.filter((x) => x.id !== item.id))} />
+          </Row>
+        ))}
+
+        <Input label="Item / Service Name" value={firstItemTitle} onChangeText={setFirstItemTitle} placeholder="e.g. Eggless Chocolate Truffle Cake" />
         <Row gap={10}>
           <View style={{ flex: 1 }}>
             <Input
-              label={existing ? "Price (₹)" : "Price (₹) *"}
+              label="Price (₹)"
               value={firstItemPrice}
               onChangeText={(t) => setFirstItemPrice(t.replace(/\D/g, ""))}
               keyboardType="number-pad"
@@ -127,6 +178,8 @@ export default function CreateStoreScreen() {
             <Input label="Unit / Per (optional)" value={firstItemUnit} onChangeText={setFirstItemUnit} placeholder="500g, box, month" />
           </View>
         </Row>
+        <Input label="Item Description (optional)" value={firstItemDetail} onChangeText={setFirstItemDetail} placeholder="Short detail about this item" />
+        <Button title="＋ Add Another Item to Menu" small kind="secondary" onPress={addMenuItem} disabled={!hasPendingItem} style={{ alignSelf: "flex-start" }} />
       </Card>
 
       <Card>

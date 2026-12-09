@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Share, Text, View } from "react-native";
+import { Image, ScrollView, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, H2, Loading, Note, P, Row, Screen, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
@@ -100,16 +100,21 @@ export default function ListingDetail() {
                 width: 156,
                 backgroundColor: ph.bg,
                 borderRadius: 16,
-                padding: 14,
+                padding: ph.imageUri ? 0 : 14,
                 alignItems: "center",
                 justifyContent: "center",
-                gap: 8,
+                gap: ph.imageUri ? 0 : 8,
                 borderWidth: 1,
                 borderColor: colors.line,
+                overflow: "hidden",
               }}
             >
-              <Text style={{ fontSize: 44 }}>{ph.emoji}</Text>
-              <Small style={{ textAlign: "center", fontWeight: "700", color: colors.ink }}>{ph.caption}</Small>
+              {ph.imageUri ? (
+                <Image source={{ uri: ph.imageUri }} style={{ width: 156, height: 112 }} resizeMode="cover" />
+              ) : (
+                <Text style={{ fontSize: 44 }}>{ph.emoji}</Text>
+              )}
+              <Small style={{ textAlign: "center", fontWeight: "700", color: colors.ink, padding: ph.imageUri ? 8 : 0 }}>{ph.caption}</Small>
             </View>
           ))}
         </ScrollView>
