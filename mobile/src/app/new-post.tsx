@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Button, Chip, Input, Note, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
+import type { PaymentMode } from "@/lib/types";
 import { handleError } from "@/lib/useApi";
 
 const EVENT_CATS = ["KITTY", "WORKSHOP", "FESTIVAL", "NETWORKING", "KIDS"] as const;
@@ -53,6 +54,7 @@ function NewEvent() {
   const [capacity, setCapacity] = useState("24");
   const [category, setCategory] = useState<(typeof EVENT_CATS)[number]>("KITTY");
   const [visibility, setVisibility] = useState<"SOCIETY" | "NEARBY" | "CITY">("SOCIETY");
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("BOTH");
   const [loading, setLoading] = useState(false);
 
   async function go() {
@@ -69,6 +71,7 @@ function NewEvent() {
           capacity: Number(capacity) || 24,
           category,
           visibility: category === "KITTY" ? "SOCIETY" : visibility,
+          paymentMode,
         },
       });
       router.back();
@@ -112,6 +115,14 @@ function NewEvent() {
           <Chip label="🏙️ My city" active={category !== "KITTY" && visibility === "CITY"} onPress={() => category !== "KITTY" && setVisibility("CITY")} />
         </Row>
         <Small>Kitty parties are always members-only.</Small>
+      </View>
+      <View style={{ gap: 6 }}>
+        <Small style={{ fontWeight: "600" }}>Accepted payment options</Small>
+        <Row style={{ flexWrap: "wrap" }}>
+          <Chip label="💵 COD / Pay at venue" active={paymentMode === "COD"} onPress={() => setPaymentMode("COD")} />
+          <Chip label="💳 Pre-payment" active={paymentMode === "PREPAID"} onPress={() => setPaymentMode("PREPAID")} />
+          <Chip label="🔄 Both" active={paymentMode === "BOTH"} onPress={() => setPaymentMode("BOTH")} />
+        </Row>
       </View>
       <Note>Hosting needs a verified account. Hosting an event that actually happens earns +40 Sakhi points.</Note>
       <Button title="Create event" onPress={go} loading={loading} disabled={title.trim().length < 3 || venue.trim().length < 2} />

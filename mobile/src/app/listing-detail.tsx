@@ -118,6 +118,9 @@ export default function ListingDetail() {
       <Card>
         <H2>About the Store</H2>
         <P>{l.aboutStore ?? l.description ?? "Trusted home-run business inside your gated community."}</P>
+        <Small style={{ fontWeight: "700", color: colors.ink }}>
+          💳 Payment accepted: {l.paymentMode === "COD" ? "Cash on Delivery (COD)" : l.paymentMode === "PREPAID" ? "Pre-payment only" : "COD & Pre-payment"}
+        </Small>
         {l.hours ? <Small>🕒 Hours: {l.hours}</Small> : null}
         {l.deliveryNote ? <Small style={{ color: colors.green }}>🛵 {l.deliveryNote}</Small> : null}
       </Card>

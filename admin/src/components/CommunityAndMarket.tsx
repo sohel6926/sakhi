@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AdminCommunity, AdminListing, AdminOrder, AdminPayout, AdminReview, AdminShop, AdminState } from "../data/store";
+import type { AdminCommunity, AdminListing, AdminOrder, AdminPayout, AdminReview, AdminShop, AdminState, AdminWalletRequest } from "../data/store";
 
 export function CommunitiesView({
   communities,
@@ -165,6 +165,9 @@ export function MarketplaceView({
   onUpdateReview,
   onUpdateOrder,
   onUpdatePayout,
+  onAddWalletRequest,
+  onUpdateWalletRequest,
+  onRemoveWalletRequest,
   onUpdateCommission,
 }: {
   state: AdminState;
@@ -180,6 +183,9 @@ export function MarketplaceView({
   onUpdateReview: (id: string, patch: Partial<AdminReview>) => void;
   onUpdateOrder: (id: string, patch: Partial<AdminOrder>) => void;
   onUpdatePayout: (id: string, patch: Partial<AdminPayout>) => void;
+  onAddWalletRequest: (w: AdminWalletRequest) => void;
+  onUpdateWalletRequest: (id: string, patch: Partial<AdminWalletRequest>) => void;
+  onRemoveWalletRequest: (id: string) => void;
   onUpdateCommission: (pct: number, zeroPromo: boolean) => void;
 }) {
   const [tab, setTab] = useState<"listings" | "shops" | "orders" | "reviews" | "payouts" | "settings">("listings");
@@ -195,7 +201,9 @@ export function MarketplaceView({
         <button className={`tab ${tab === "shops" ? "active" : ""}`} onClick={() => setTab("shops")}>Sellers & Shops ({state.shops.length})</button>
         <button className={`tab ${tab === "orders" ? "active" : ""}`} onClick={() => setTab("orders")}>Orders ({state.orders.length})</button>
         <button className={`tab ${tab === "reviews" ? "active" : ""}`} onClick={() => setTab("reviews")}>Reviews ({state.reviews.length})</button>
-        <button className={`tab ${tab === "payouts" ? "active" : ""}`} onClick={() => setTab("payouts")}>Payouts ({state.payouts.length})</button>
+        <button className={`tab ${tab === "payouts" ? "active" : ""}`} onClick={() => setTab("payouts")}>
+          Wallet & Payouts ({state.walletRequests.filter((w) => w.status === "PENDING").length} due 24h)
+        </button>
         <button className={`tab ${tab === "settings" ? "active" : ""}`} onClick={() => setTab("settings")}>Commission & Categories</button>
       </div>
 
@@ -270,7 +278,8 @@ export function MarketplaceView({
                     <td>{l.category} · <strong>₹{l.price}</strong><div className="kpi-sub">{l.rating ? `${l.rating} ★` : "New"} · {l.orders} orders</div></td>
                     <td>
                       <span className="badge badge-blue">{l.scope ?? "SOCIETY"}</span>{" "}
-                      <span className="badge badge-green">{l.fulfillment ?? "DELIVERY"}</span>
+                      <span className="badge badge-green">{l.fulfillment ?? "DELIVERY"}</span>{" "}
+                      <span className="badge badge-amber">{l.paymentMode ?? "BOTH"}</span>
                     </td>
                     <td><span className={`badge ${l.status === "ACTIVE" ? "badge-green" : l.status === "PENDING" ? "badge-amber" : "badge-gray"}`}>{l.status}</span></td>
                     <td>
@@ -393,30 +402,87 @@ export function MarketplaceView({
       )}
 
       {tab === "payouts" && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Payout ID</th><th>Seller</th><th>UPI ID</th><th>Amount</th><th>Status</th><th>Action</th></tr>
-            </thead>
-            <tbody>
-              {state.payouts.map((p) => (
-                <tr key={p.id}>
-                  <td><strong>{p.id}</strong></td>
-                  <td>{p.seller} ({p.ordersCount} orders)</td>
-                  <td><code>{p.upi}</code></td>
-                  <td><strong>₹{p.amount.toLocaleString("en-IN")}</strong></td>
-                  <td><span className={`badge ${p.status === "PAID" ? "badge-green" : "badge-amber"}`}>{p.status}</span></td>
-                  <td>
-                    {p.status === "PENDING" ? (
-                      <button className="btn btn-sm btn-primary" onClick={() => onUpdatePayout(p.id, { status: "PAID" })}>Release Payout</button>
-                    ) : (
-                      <span className="kpi-sub">Settled</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div>
+            <div className="toolbar" style={{ marginBottom: 8 }}>
+              <strong>Virtual Wallet Withdrawal Requests (Admin Payout within 24h)</strong>
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={() =>
+                  onAddWalletRequest({
+                    id: `WDR-${Math.floor(300 + Math.random() * 600)}`,
+                    user: "Ananya Reddy",
+                    sourceType: "Store / Seller",
+                    upiOrBank: "ananya.bakes@okaxis",
+                    walletBalance: 2400,
+                    amount: 1000,
+                    status: "PENDING",
+                    requestedAt: "Just now (due within 24h)",
+                  })
+                }
+              >
+                + Log Withdrawal Request
+              </button>
+            </div>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Request ID</th><th>User & Source</th><th>Private UPI / Bank</th><th>Wallet / Withdraw</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  {state.walletRequests.map((w) => (
+                    <tr key={w.id}>
+                      <td><strong>{w.id}</strong><div className="kpi-sub">{w.requestedAt}</div></td>
+                      <td><strong>{w.user}</strong><div className="kpi-sub">{w.sourceType}</div></td>
+                      <td><code>{w.upiOrBank}</code></td>
+                      <td><strong>₹{w.amount.toLocaleString("en-IN")}</strong><div className="kpi-sub">Bal: ₹{w.walletBalance.toLocaleString("en-IN")}</div></td>
+                      <td><span className={`badge ${w.status === "PAID" ? "badge-green" : w.status === "PENDING" ? "badge-amber" : "badge-red"}`}>{w.status}</span></td>
+                      <td>
+                        <div className="row">
+                          {w.status === "PENDING" ? (
+                            <>
+                              <button className="btn btn-sm btn-green" onClick={() => onUpdateWalletRequest(w.id, { status: "PAID", walletBalance: Math.max(0, w.walletBalance - w.amount) })}>Mark Paid (24h)</button>
+                              <button className="btn btn-sm btn-amber" onClick={() => onUpdateWalletRequest(w.id, { status: "REJECTED" })}>Reject</button>
+                            </>
+                          ) : null}
+                          <button className="btn btn-sm btn-red" onClick={() => onRemoveWalletRequest(w.id)}>Remove</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <strong style={{ display: "block", marginBottom: 8 }}>Seller Direct Payouts</strong>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Payout ID</th><th>Seller</th><th>UPI ID</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                  {state.payouts.map((p) => (
+                    <tr key={p.id}>
+                      <td><strong>{p.id}</strong></td>
+                      <td>{p.seller} ({p.ordersCount} orders)</td>
+                      <td><code>{p.upi}</code></td>
+                      <td><strong>₹{p.amount.toLocaleString("en-IN")}</strong></td>
+                      <td><span className={`badge ${p.status === "PAID" ? "badge-green" : "badge-amber"}`}>{p.status}</span></td>
+                      <td>
+                        {p.status === "PENDING" ? (
+                          <button className="btn btn-sm btn-primary" onClick={() => onUpdatePayout(p.id, { status: "PAID" })}>Release Payout</button>
+                        ) : (
+                          <span className="kpi-sub">Settled</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
 

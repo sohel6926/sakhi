@@ -179,10 +179,13 @@ export default function MeTab() {
       </Card>
 
       <Card>
-        <Small>EARNED ON SAKHI THIS MONTH</Small>
+        <Small>VIRTUAL WALLET & EARNINGS</Small>
         <Text style={{ fontSize: 28, fontWeight: "900", color: colors.green }}>{rupees(me.earningsThisMonth.amount)}</Text>
-        <Small>{me.earningsThisMonth.orders} orders · 0% commission</Small>
-        <Button title="＋ Add something to sell" small kind="secondary" style={{ alignSelf: "flex-start" }} onPress={() => router.push("/new-listing")} />
+        <Small>{me.earningsThisMonth.orders} orders · Withdrawals paid by Admin within 24 hours</Small>
+        <Row gap={8}>
+          <Button title="💳 Virtual Wallet & Withdraw" small onPress={() => router.push("/wallet")} />
+          <Button title="＋ Add Item" small kind="secondary" onPress={() => router.push("/new-listing")} />
+        </Row>
       </Card>
 
       <Card>

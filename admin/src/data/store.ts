@@ -48,6 +48,7 @@ export type AdminListing = {
   orders: number;
   scope?: "SOCIETY" | "NEARBY" | "CITY";
   fulfillment?: "DELIVERY" | "PICKUP";
+  paymentMode?: "COD" | "PREPAID" | "BOTH";
 };
 
 export type AdminShop = {
@@ -103,6 +104,7 @@ export type AdminEvent = {
   stallsBooked: number;
   status: "APPROVED" | "PENDING" | "CANCELLED";
   visibility?: "SOCIETY" | "NEARBY" | "CITY";
+  paymentMode?: "COD" | "PREPAID" | "BOTH";
 };
 
 export type AdminStall = {
@@ -242,6 +244,7 @@ export type AdminOuting = {
   cabPool: boolean;
   going: number;
   active: boolean;
+  paymentMode?: "COD" | "PREPAID" | "BOTH";
 };
 
 export type AdminFriendship = {
@@ -272,10 +275,22 @@ export type AdminPlusAction = {
   enabled: boolean;
 };
 
+export type AdminWalletRequest = {
+  id: string;
+  user: string;
+  sourceType: "Store / Seller" | "Event Host" | "Weekend Planner";
+  upiOrBank: string;
+  walletBalance: number;
+  amount: number;
+  status: "PENDING" | "PAID" | "REJECTED";
+  requestedAt: string;
+};
+
 export type AdminState = {
   activeUsersToday: number;
   plans: AdminPlan[];
   outings: AdminOuting[];
+  walletRequests: AdminWalletRequest[];
   friendships: AdminFriendship[];
   userActivities: AdminUserActivity[];
   plusActions: AdminPlusAction[];
@@ -563,6 +578,11 @@ export const INITIAL_ADMIN_STATE: AdminState = {
   payouts: [
     { id: "PAY-301", seller: "Kavitha Iyer", upi: "kavitha@okicici", amount: 7200, ordersCount: 40, status: "PENDING" },
     { id: "PAY-302", seller: "Priya Sharma", upi: "priya@ybl", amount: 4850, ordersCount: 11, status: "PAID" },
+  ],
+  walletRequests: [
+    { id: "WDR-204", user: "Priya Sharma", sourceType: "Event Host", upiOrBank: "priya.sharma@okhdfcbank", walletBalance: 4850, amount: 1200, status: "PENDING", requestedAt: "12h ago (due within 24h)" },
+    { id: "WDR-203", user: "Kavitha Iyer", sourceType: "Store / Seller", upiOrBank: "kavitha@okicici", walletBalance: 8400, amount: 3500, status: "PENDING", requestedAt: "5h ago (due within 24h)" },
+    { id: "WDR-201", user: "Meghana Rao", sourceType: "Store / Seller", upiOrBank: "meghana.jewels@okicici", walletBalance: 2100, amount: 1800, status: "PAID", requestedAt: "2 days ago" },
   ],
   commissionPct: 5,
   zeroCommissionActive: true,

@@ -6,6 +6,7 @@ import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { rupees } from "@/lib/theme";
+import type { PaymentMode } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
 const CATS = [
@@ -27,12 +28,13 @@ export default function NewListing() {
   const [price, setPrice] = useState("");
   const [unit, setUnit] = useState("");
   const [cat, setCat] = useState<(typeof CATS)[number]>(CATS[0]);
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("BOTH");
   const [loading, setLoading] = useState(false);
 
   async function save() {
     setLoading(true);
     try {
-      await api("/listings", { body: { title: title.trim(), description: description.trim() || undefined, price: Number(price), unit: unit.trim() || undefined, category: cat.key, emoji: cat.emoji } });
+      await api("/listings", { body: { title: title.trim(), description: description.trim() || undefined, price: Number(price), unit: unit.trim() || undefined, category: cat.key, emoji: cat.emoji, paymentMode } });
       showAlert("You're live 🎉", "Your neighbours can order now. Want AI to write a WhatsApp status for it?", [
         { text: "Later", style: "cancel", onPress: () => router.back() },
         { text: "Write it", onPress: () => router.replace("/ai") },
@@ -77,6 +79,14 @@ export default function NewListing() {
           <Input label="Per (optional)" value={unit} onChangeText={setUnit} placeholder="/month, /kg" />
         </View>
       </Row>
+      <View style={{ gap: 6 }}>
+        <Small style={{ fontWeight: "600" }}>Accepted payment methods</Small>
+        <Row style={{ flexWrap: "wrap" }}>
+          <Chip label="💵 Cash on Delivery (COD)" active={paymentMode === "COD"} onPress={() => setPaymentMode("COD")} />
+          <Chip label="💳 Pre-payment" active={paymentMode === "PREPAID"} onPress={() => setPaymentMode("PREPAID")} />
+          <Chip label="🔄 Both (COD & Pre-payment)" active={paymentMode === "BOTH"} onPress={() => setPaymentMode("BOTH")} />
+        </Row>
+      </View>
       <Button title="Put it in the Bazaar" onPress={save} loading={loading} disabled={title.trim().length < 3 || !Number(price)} />
 
       {mine.data?.listings.length ? <H2>My shop</H2> : null}

@@ -5,6 +5,7 @@ import { Button, Card, Chip, H1, H2, Input, Note, P, Row, Screen, Small } from "
 import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import type { PaymentMode } from "@/lib/types";
 import { handleError } from "@/lib/useApi";
 
 const STORE_CATS = [
@@ -33,6 +34,7 @@ export default function CreateStoreScreen() {
   );
   const [upiId, setUpiId] = useState(existing?.upiId ?? "");
   const [responseTime, setResponseTime] = useState(existing?.responseTime ?? "Replies within 15 mins");
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(existing?.paymentMode ?? "BOTH");
 
   const [firstItemTitle, setFirstItemTitle] = useState("");
   const [firstItemPrice, setFirstItemPrice] = useState("");
@@ -60,6 +62,7 @@ export default function CreateStoreScreen() {
           pickupPoint: pickupPoint.trim(),
           upiId: upiId.trim(),
           responseTime: responseTime.trim(),
+          paymentMode,
           firstItemTitle: firstItemTitle.trim() || undefined,
           firstItemPrice: Number(firstItemPrice) || undefined,
           firstItemUnit: firstItemUnit.trim() || undefined,
@@ -148,8 +151,16 @@ export default function CreateStoreScreen() {
       </Card>
 
       <Card>
-        <H2>4. Payment & Contact Details</H2>
-        <Input label="Direct UPI ID (0% fee)" value={upiId} onChangeText={setUpiId} placeholder="priya@okhdfcbank" autoCapitalize="none" />
+        <H2>4. Payment Options & Payout Details</H2>
+        <View style={{ gap: 6 }}>
+          <Small style={{ fontWeight: "600", color: "#4A4458" }}>How do you want to receive payments? *</Small>
+          <Row style={{ flexWrap: "wrap" }}>
+            <Chip label="💵 COD" active={paymentMode === "COD"} onPress={() => setPaymentMode("COD")} />
+            <Chip label="💳 Pre-payment" active={paymentMode === "PREPAID"} onPress={() => setPaymentMode("PREPAID")} />
+            <Chip label="🔄 Both" active={paymentMode === "BOTH"} onPress={() => setPaymentMode("BOTH")} />
+          </Row>
+        </View>
+        <Input label="Payout UPI ID (for Admin 24h wallet withdrawal)" value={upiId} onChangeText={setUpiId} placeholder="priya@okhdfcbank" autoCapitalize="none" />
         <Input label="Typical Response Time" value={responseTime} onChangeText={setResponseTime} placeholder="Replies within 15 mins" />
       </Card>
 

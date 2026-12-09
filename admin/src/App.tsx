@@ -268,6 +268,13 @@ export default function App() {
               onUpdatePayout={(id, patch) =>
                 setState((s) => ({ ...s, payouts: s.payouts.map((p) => (p.id === id ? { ...p, ...patch } : p)) }))
               }
+              onAddWalletRequest={(w) => setState((s) => ({ ...s, walletRequests: [w, ...s.walletRequests] }))}
+              onUpdateWalletRequest={(id, patch) =>
+                setState((s) => ({ ...s, walletRequests: s.walletRequests.map((w) => (w.id === id ? { ...w, ...patch } : w)) }))
+              }
+              onRemoveWalletRequest={(id) =>
+                setState((s) => ({ ...s, walletRequests: s.walletRequests.filter((w) => w.id !== id) }))
+              }
               onUpdateCommission={(commissionPct, zeroCommissionActive) =>
                 setState((s) => ({ ...s, commissionPct, zeroCommissionActive }))
               }

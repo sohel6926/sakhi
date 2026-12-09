@@ -18,6 +18,26 @@ export type ProfileDetails = {
   prompts?: ProfilePrompt[];
 };
 
+export type PaymentMode = "COD" | "PREPAID" | "BOTH";
+
+export type WalletTransaction = {
+  id: string;
+  kind: "CREDIT" | "WITHDRAWAL";
+  title: string;
+  amount: number;
+  status: "COMPLETED" | "PENDING" | "PAID" | "REJECTED";
+  payoutDetails?: string;
+  createdAt: string;
+};
+
+export type WalletSummary = {
+  availableBalance: number;
+  pendingWithdrawal: number;
+  totalPaidOut: number;
+  payoutUpi: string;
+  transactions: WalletTransaction[];
+};
+
 export type MyStore = {
   id: string;
   storeName: string;
@@ -30,6 +50,7 @@ export type MyStore = {
   pickupPoint: string;
   upiId: string;
   responseTime: string;
+  paymentMode?: PaymentMode;
 };
 
 export type Me = {
@@ -94,6 +115,7 @@ export type EventItem = {
   societyName?: string;
   distanceKm?: number;
   openToNearby?: boolean;
+  paymentMode?: PaymentMode;
 };
 
 export type Kitty = {
@@ -130,6 +152,7 @@ export type Outing = {
   societyName?: string;
   distanceKm?: number;
   openToNearby?: boolean;
+  paymentMode?: PaymentMode;
 };
 
 export type StoreMenuItem = {
@@ -185,6 +208,7 @@ export type Listing = {
   societyName?: string;
   distanceKm?: number;
   fulfillment?: "DELIVERY" | "PICKUP";
+  paymentMode?: PaymentMode;
 };
 
 export type NearbySociety = {

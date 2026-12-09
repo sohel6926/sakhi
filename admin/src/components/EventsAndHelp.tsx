@@ -114,6 +114,16 @@ export function EventsKittyView({
                         <option value="NEARBY">📍 Nearby 5 km</option>
                         <option value="CITY">🏙️ City</option>
                       </select>
+                      <select
+                        className="select"
+                        style={{ width: 128, fontSize: 12, padding: "4px 6px", marginTop: 4 }}
+                        value={ev.paymentMode ?? "BOTH"}
+                        onChange={(e) => onUpdateEvent(ev.id, { paymentMode: e.target.value as "COD" | "PREPAID" | "BOTH" })}
+                      >
+                        <option value="COD">💵 COD</option>
+                        <option value="PREPAID">💳 Pre-payment</option>
+                        <option value="BOTH">🔄 Both</option>
+                      </select>
                     </td>
                     <td><span className={`badge ${ev.status === "APPROVED" ? "badge-green" : ev.status === "PENDING" ? "badge-amber" : "badge-red"}`}>{ev.status}</span></td>
                     <td>

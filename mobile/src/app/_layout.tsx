@@ -32,6 +32,7 @@ function Root() {
       <Stack.Screen name="new-post" options={{ presentation: "modal", headerShown: true, title: "New post" }} />
       <Stack.Screen name="new-listing" options={{ presentation: "modal", headerShown: true, title: "Sell something" }} />
       <Stack.Screen name="create-store" options={{ presentation: "modal", headerShown: true, title: "Create a Store" }} />
+      <Stack.Screen name="wallet" options={{ headerShown: true, title: "Virtual Wallet" }} />
       <Stack.Screen name="new-outing" options={{ presentation: "modal", headerShown: true, title: "Plan a weekend" }} />
       <Stack.Screen name="event-detail" options={{ headerShown: true, title: "Event details" }} />
       <Stack.Screen name="outing-detail" options={{ headerShown: true, title: "Weekend plan details" }} />

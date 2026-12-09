@@ -84,6 +84,11 @@ export default function EventDetail() {
       <Card>
         <H2>About this Event</H2>
         <P>{ev.description ?? "A warm neighbourhood gathering exclusively for verified women in your community."}</P>
+        {ev.pricePerHead > 0 ? (
+          <Small style={{ fontWeight: "700", color: colors.ink }}>
+            💳 Payment accepted: {ev.paymentMode === "COD" ? "Pay at venue (COD)" : ev.paymentMode === "PREPAID" ? "Pre-payment only" : "COD & Pre-payment"}
+          </Small>
+        ) : null}
         {ev.highlights?.length ? (
           <View style={{ gap: 6, marginTop: 4 }}>
             <Small style={{ fontWeight: "700", color: colors.ink }}>What's included</Small>

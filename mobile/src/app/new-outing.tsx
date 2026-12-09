@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Button, Chip, Input, Note, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
+import type { PaymentMode } from "@/lib/types";
 import { handleError } from "@/lib/useApi";
 
 const EMOJIS = ["☕", "🚶‍♀️", "🛍️", "🎨", "🚗", "🥗", "🌿", "🎬"];
@@ -23,6 +24,7 @@ export default function NewOuting() {
   const [pickupPoint, setPickupPoint] = useState("Main Gate 1");
   const [cabPool, setCabPool] = useState(true);
   const [tags, setTags] = useState<string[]>(["Morning", "Coffee"]);
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("BOTH");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -47,6 +49,7 @@ export default function NewOuting() {
           cabPool,
           dayTrip,
           tags,
+          paymentMode,
           description: description.trim() || undefined,
         },
       });
@@ -107,6 +110,15 @@ export default function NewOuting() {
           {TAG_OPTIONS.map((t) => (
             <Chip key={t} label={t} active={tags.includes(t)} onPress={() => toggleTag(t)} />
           ))}
+        </Row>
+      </View>
+
+      <View style={{ gap: 6 }}>
+        <Small style={{ fontWeight: "600" }}>Payment options</Small>
+        <Row style={{ flexWrap: "wrap" }}>
+          <Chip label="💵 COD / Cash" active={paymentMode === "COD"} onPress={() => setPaymentMode("COD")} />
+          <Chip label="💳 Pre-payment" active={paymentMode === "PREPAID"} onPress={() => setPaymentMode("PREPAID")} />
+          <Chip label="🔄 Both" active={paymentMode === "BOTH"} onPress={() => setPaymentMode("BOTH")} />
         </Row>
       </View>
 

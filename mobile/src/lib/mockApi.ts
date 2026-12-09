@@ -1,4 +1,4 @@
-import type { ActivityItem, EventItem, FriendStatus, FriendsOverview, Kitty, Listing, Me, MemberProfile, Outing, Plan, Post, PublicUser, Service, Tier, Urgent } from "./types";
+import type { ActivityItem, EventItem, FriendStatus, FriendsOverview, Kitty, Listing, Me, MemberProfile, Outing, PaymentMode, Plan, Post, PublicUser, Service, Tier, Urgent, WalletSummary } from "./types";
 
 const NOW = Date.now();
 const hoursFromNow = (h: number) => new Date(NOW + h * 3600_000).toISOString();
@@ -762,6 +762,18 @@ const state = {
   friendIds: ["u_ananya", "u_kavitha", "u_sneha"] as string[],
   sentRequestIds: [] as string[],
   receivedRequestIds: ["u_divya", "u_roshni"] as string[],
+  wallet: {
+    availableBalance: 4850,
+    pendingWithdrawal: 1200,
+    totalPaidOut: 3600,
+    payoutUpi: "priya.sharma@okhdfcbank",
+    transactions: [
+      { id: "wt1", kind: "CREDIT", title: "Eggless Chocolate Truffle Cake (2 orders)", amount: 1100, status: "COMPLETED", createdAt: hoursAgo(6) },
+      { id: "wt2", kind: "CREDIT", title: "Saree & Chai Evening · 15 prepaid tickets", amount: 3750, status: "COMPLETED", createdAt: hoursAgo(20) },
+      { id: "wt3", kind: "WITHDRAWAL", title: "Withdrawal requested (Admin payout within 24h)", amount: 1200, status: "PENDING", payoutDetails: "priya.sharma@okhdfcbank", createdAt: hoursAgo(12) },
+      { id: "wt4", kind: "WITHDRAWAL", title: "Admin payout settled to UPI", amount: 3600, status: "PAID", payoutDetails: "priya.sharma@okhdfcbank", createdAt: hoursAgo(72) },
+    ],
+  } as WalletSummary,
   activities: [
     {
       id: "act_1",
@@ -1151,6 +1163,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       scope: visibility,
       societyName: "Your society",
       openToNearby: visibility !== "SOCIETY",
+      paymentMode: (body?.paymentMode ?? "BOTH") as PaymentMode,
       description: body?.description ?? "Hosted inside your verified society community. Join neighbours for chai, conversation & fun!",
       host: hostEntry,
       attendees: [hostEntry],
@@ -1260,6 +1273,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       joined: true,
       capacity: Math.max(2, Number(body?.capacity) || 10),
       pickupPoint: body?.pickupPoint?.trim() || "Main Gate 1",
+      paymentMode: (body?.paymentMode ?? "BOTH") as PaymentMode,
       description: body?.description?.trim() || "Verified society outing — shared live location and reach-home check-in included.",
       host: hostEntry,
       attendees: [hostEntry],
@@ -1344,8 +1358,10 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       pickupPoint: String(body?.pickupPoint ?? `${me.tower ?? "Tower B"}${me.flat ? ` · ${me.flat}` : ""}`).trim(),
       upiId: String(body?.upiId ?? "").trim(),
       responseTime: String(body?.responseTime ?? "Replies within 15 mins").trim(),
+      paymentMode: (body?.paymentMode ?? "BOTH") as PaymentMode,
     };
     me.store = store;
+    if (store.upiId) state.wallet.payoutUpi = store.upiId;
     saveActiveMe();
 
     const firstTitle = String(body?.firstItemTitle ?? "").trim();
@@ -1365,6 +1381,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
         scope: store.scope,
         societyName: me.community?.name ?? "Your society",
         fulfillment: store.fulfillment,
+        paymentMode: store.paymentMode,
         seller: { id: me.id, name: me.name ?? "Sakhi", tower: me.tower, occupation: me.occupation, verified: true, pro: me.plan.tier === "PRO" },
         storeName: store.storeName,
         aboutStore: store.aboutStore,
@@ -1406,6 +1423,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       rating: 5.0,
       ratingCount: 1,
       boosted: false,
+      paymentMode: (body?.paymentMode ?? "BOTH") as PaymentMode,
       seller: { id: me.id, name: me.name ?? "Priya Sharma", tower: me.tower, occupation: me.occupation, verified: true, pro: me.plan.tier === "PRO" },
     };
     state.listings.unshift(listing);
@@ -1657,6 +1675,44 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       route: body?.route,
     });
     return { ok: true } as T;
+  }
+
+  // Virtual Wallet & 24h Withdrawals
+  if (path === "/wallet" && method === "GET") {
+    return state.wallet as T;
+  }
+  if (path === "/wallet/upi" && method === "POST") {
+    state.wallet.payoutUpi = String(body?.payoutUpi ?? "").trim();
+    return state.wallet as T;
+  }
+  if (path === "/wallet/withdraw" && method === "POST") {
+    const amt = Number(body?.amount) || 0;
+    const payoutDetails = String(body?.payoutDetails ?? state.wallet.payoutUpi).trim();
+    if (amt <= 0 || amt > state.wallet.availableBalance) {
+      throw Object.assign(new Error("Enter a valid amount within your available wallet balance"), { status: 400 });
+    }
+    if (!payoutDetails) {
+      throw Object.assign(new Error("Please enter your UPI ID or Bank details for payout"), { status: 400 });
+    }
+    state.wallet.availableBalance -= amt;
+    state.wallet.pendingWithdrawal += amt;
+    state.wallet.payoutUpi = payoutDetails;
+    state.wallet.transactions.unshift({
+      id: `wt_${Date.now()}`,
+      kind: "WITHDRAWAL",
+      title: "Withdrawal requested (Admin payout within 24h)",
+      amount: amt,
+      status: "PENDING",
+      payoutDetails,
+      createdAt: new Date().toISOString(),
+    });
+    logActivity({
+      category: "ORDER",
+      title: `Requested wallet withdrawal of ₹${amt}`,
+      subtitle: "Admin processes payment within 24 hours",
+      route: "/wallet",
+    });
+    return state.wallet as T;
   }
 
   return {} as T;
