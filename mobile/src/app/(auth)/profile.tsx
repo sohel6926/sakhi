@@ -139,6 +139,14 @@ export default function Profile() {
     for (const p of initial?.prompts ?? []) map[p.question] = p.answer;
     return map;
   });
+  const [wantStore, setWantStore] = useState(false);
+  const [storeName, setStoreName] = useState(me?.store?.storeName ?? "");
+  const [storeCategory, setStoreCategory] = useState(me?.store?.category ?? "FOOD");
+  const [aboutStore, setAboutStore] = useState(me?.store?.aboutStore ?? "");
+  const [firstItemTitle, setFirstItemTitle] = useState("");
+  const [firstItemPrice, setFirstItemPrice] = useState("");
+  const [storeFulfillment, setStoreFulfillment] = useState<"DELIVERY" | "PICKUP">(me?.store?.fulfillment ?? "DELIVERY");
+  const [storeUpi, setStoreUpi] = useState(me?.store?.upiId ?? "");
   const [loading, setLoading] = useState(false);
 
   async function save(skipOptional = false) {
@@ -175,6 +183,23 @@ export default function Profile() {
           ...(profileDetails ? { profileDetails } : {}),
         },
       });
+      if (!skipOptional && wantStore && storeName.trim().length >= 2 && aboutStore.trim().length >= 5) {
+        const catEmojiMap: Record<string, string> = { FOOD: "🍱", FASHION: "👗", BEAUTY: "💅", TUITION: "📖", HANDMADE: "🎨", TAILORING: "🧵" };
+        await api("/stores", {
+          method: "POST",
+          body: {
+            storeName: storeName.trim(),
+            category: storeCategory,
+            emoji: catEmojiMap[storeCategory] ?? "🛍️",
+            aboutStore: aboutStore.trim(),
+            fulfillment: storeFulfillment,
+            scope: "SOCIETY",
+            upiId: storeUpi.trim(),
+            firstItemTitle: firstItemTitle.trim() || undefined,
+            firstItemPrice: Number(firstItemPrice) || undefined,
+          },
+        });
+      }
       await refresh();
       if (isEdit) router.back();
       else router.replace("/community");
@@ -309,6 +334,35 @@ export default function Profile() {
             placeholder={PROMPT_PLACEHOLDERS[q]}
           />
         ))}
+      </Card>
+
+      <Card>
+        <Row style={{ justifyContent: "space-between" }}>
+          <H2>🏪 Create a Store (optional)</H2>
+          <Chip label={wantStore ? "Yes, open store" : "＋ Add store"} active={wantStore} onPress={() => setWantStore((v) => !v)} />
+        </Row>
+        <Small>Sell homemade food, jewellery, crafts, tailoring, or tuition to neighbours with 0% commission.</Small>
+        {wantStore ? (
+          <View style={{ gap: 10, marginTop: 4 }}>
+            <Input label="Store / Business Name *" value={storeName} onChangeText={setStoreName} placeholder="e.g. Priya's Bakehouse" />
+            <ChipGroup
+              label="Store Category *"
+              options={["FOOD", "FASHION", "BEAUTY", "TUITION", "HANDMADE", "TAILORING"]}
+              selected={storeCategory}
+              onToggle={(v) => setStoreCategory(v)}
+            />
+            <Input label="About your store *" value={aboutStore} onChangeText={setAboutStore} placeholder="What you sell, quality promise & custom options…" multiline />
+            <Input label="First Item / Service Name" value={firstItemTitle} onChangeText={setFirstItemTitle} placeholder="e.g. Eggless Chocolate Truffle Cake" />
+            <Input label="Item Price (₹)" value={firstItemPrice} onChangeText={(t) => setFirstItemPrice(t.replace(/\D/g, ""))} keyboardType="number-pad" placeholder="550" />
+            <ChipGroup
+              label="Delivery / Pickup"
+              options={["DELIVERY", "PICKUP"]}
+              selected={storeFulfillment}
+              onToggle={(v) => setStoreFulfillment(v as "DELIVERY" | "PICKUP")}
+            />
+            <Input label="Direct UPI ID (optional)" value={storeUpi} onChangeText={setStoreUpi} placeholder="priya@okhdfcbank" autoCapitalize="none" />
+          </View>
+        ) : null}
       </Card>
 
       <Button title={isEdit ? "Save Profile" : "Continue"} onPress={() => save(false)} disabled={name.trim().length < 2} loading={loading} />

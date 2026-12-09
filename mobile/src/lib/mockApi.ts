@@ -1329,6 +1329,70 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     if (!l) throw Object.assign(new Error("Store not found"), { status: 404 });
     return l as T;
   }
+  if (path === "/stores" && method === "POST") {
+    const me = getMe(authToken);
+    const storeId = me.store?.id ?? `st_${Date.now()}`;
+    const store = {
+      id: storeId,
+      storeName: String(body?.storeName ?? "").trim(),
+      category: String(body?.category ?? "FOOD"),
+      emoji: String(body?.emoji ?? "🛍️"),
+      aboutStore: String(body?.aboutStore ?? "").trim(),
+      hours: String(body?.hours ?? "Daily · 9:00 AM – 8:00 PM").trim(),
+      fulfillment: (body?.fulfillment === "PICKUP" ? "PICKUP" : "DELIVERY") as "DELIVERY" | "PICKUP",
+      scope: (body?.scope ?? "SOCIETY") as "SOCIETY" | "NEARBY" | "CITY",
+      pickupPoint: String(body?.pickupPoint ?? `${me.tower ?? "Tower B"}${me.flat ? ` · ${me.flat}` : ""}`).trim(),
+      upiId: String(body?.upiId ?? "").trim(),
+      responseTime: String(body?.responseTime ?? "Replies within 15 mins").trim(),
+    };
+    me.store = store;
+    saveActiveMe();
+
+    const firstTitle = String(body?.firstItemTitle ?? "").trim();
+    const firstPrice = Number(body?.firstItemPrice) || 0;
+    if (firstTitle && firstPrice > 0) {
+      const listing: Listing = {
+        id: `l_${Date.now()}`,
+        title: firstTitle,
+        description: store.aboutStore,
+        emoji: store.emoji,
+        category: store.category,
+        price: firstPrice,
+        unit: body?.firstItemUnit?.trim() || null,
+        rating: 5.0,
+        ratingCount: 1,
+        boosted: false,
+        scope: store.scope,
+        societyName: me.community?.name ?? "Your society",
+        fulfillment: store.fulfillment,
+        seller: { id: me.id, name: me.name ?? "Sakhi", tower: me.tower, occupation: me.occupation, verified: true, pro: me.plan.tier === "PRO" },
+        storeName: store.storeName,
+        aboutStore: store.aboutStore,
+        hours: store.hours,
+        deliveryNote: store.fulfillment === "DELIVERY" ? `Free in-gate delivery inside ${me.community?.name ?? "your society"}` : `Pickup from ${store.pickupPoint}`,
+        menuItems: [
+          { id: `mi_${Date.now()}`, name: firstTitle, detail: store.aboutStore, price: firstPrice, unit: body?.firstItemUnit?.trim() || undefined, tag: "New" },
+        ],
+        contact: {
+          phoneMasked: "+91 98490 •••• (Verified)",
+          whatsappNote: "Direct chat & call available for verified neighbours",
+          pickupPoint: store.pickupPoint,
+          upiId: store.upiId || "sakhi.seller@okaxis",
+          responseTime: store.responseTime,
+        },
+      };
+      state.listings.unshift(listing);
+    }
+
+    logActivity({
+      category: "ORDER",
+      title: `Created store: ${store.storeName}`,
+      subtitle: `${store.category} · ${store.fulfillment === "DELIVERY" ? "In-gate delivery" : "Pickup"}`,
+      route: "/bazaar",
+    });
+
+    return store as T;
+  }
   if (path === "/listings" && method === "POST") {
     const me = getMe();
     const listing: Listing = {

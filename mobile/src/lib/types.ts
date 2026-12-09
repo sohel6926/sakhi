@@ -18,11 +18,26 @@ export type ProfileDetails = {
   prompts?: ProfilePrompt[];
 };
 
+export type MyStore = {
+  id: string;
+  storeName: string;
+  category: string;
+  emoji: string;
+  aboutStore: string;
+  hours: string;
+  fulfillment: "DELIVERY" | "PICKUP";
+  scope: "SOCIETY" | "NEARBY" | "CITY";
+  pickupPoint: string;
+  upiId: string;
+  responseTime: string;
+};
+
 export type Me = {
   id: string;
   name: string | null;
   occupation: string | null;
   profileDetails?: ProfileDetails | null;
+  store?: MyStore | null;
   tower: string | null;
   flat: string | null;
   verification: "PROVISIONAL" | "PENDING" | "VERIFIED" | "HOLD";

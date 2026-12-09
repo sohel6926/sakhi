@@ -150,6 +150,35 @@ export default function MeTab() {
       </Card>
 
       <Card>
+        <Row style={{ justifyContent: "space-between" }}>
+          <Small style={{ fontWeight: "700" }}>🏪 MY STORE ON SAKHI BAZAAR</Small>
+          {me.store ? <Badge label={me.store.category} tone="purple" /> : null}
+        </Row>
+        {me.store ? (
+          <>
+            <Text style={{ fontWeight: "800", fontSize: 17, color: colors.ink }}>
+              {me.store.emoji} {me.store.storeName}
+            </Text>
+            <Small style={{ color: colors.ink }}>{me.store.aboutStore}</Small>
+            <Small>
+              🕒 {me.store.hours} · {me.store.fulfillment === "DELIVERY" ? "🏠 In-gate delivery" : "🚶‍♀️ Pickup"}
+              {me.store.upiId ? ` · 💳 ${me.store.upiId}` : ""}
+            </Small>
+            <Row gap={8}>
+              <Button title="✏️ Edit Store" small kind="secondary" onPress={() => router.push("/create-store")} />
+              <Button title="＋ Add Item" small onPress={() => router.push("/new-listing")} />
+            </Row>
+          </>
+        ) : (
+          <>
+            <Text style={{ fontWeight: "700", fontSize: 15, color: colors.ink }}>Start your own home store in 2 minutes</Text>
+            <Small>Sell homemade food, jewellery, tailoring, crafts, or tuition directly to neighbours with 0% commission.</Small>
+            <Button title="🏪 Create a Store" small onPress={() => router.push("/create-store")} style={{ alignSelf: "flex-start" }} />
+          </>
+        )}
+      </Card>
+
+      <Card>
         <Small>EARNED ON SAKHI THIS MONTH</Small>
         <Text style={{ fontSize: 28, fontWeight: "900", color: colors.green }}>{rupees(me.earningsThisMonth.amount)}</Text>
         <Small>{me.earningsThisMonth.orders} orders · 0% commission</Small>
