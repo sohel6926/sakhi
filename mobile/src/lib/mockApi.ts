@@ -1022,9 +1022,26 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
   }
 
   if (path === "/nearby" && method === "GET") {
-    const nearbySocieties = COMMUNITIES.filter((c) => c.distanceKm <= 5 && c.id !== "c1");
+    const radius = Number(params.get("radius")) || 5;
+    const NEXT_EVENTS: Record<string, string> = {
+      c5: "Sunday Zumba in the Park 💃",
+      c6: "Kids' Dance Classes 💃",
+      c7: "Mehendi Workshop 🌿",
+      c2: "Sunrise Yoga & Chai 🧘‍♀️",
+    };
+    const nearbySocieties = COMMUNITIES.filter((c) => c.distanceKm <= radius && c.id !== "c1").map((c) => ({
+      ...c,
+      nextEvent: NEXT_EVENTS[c.id] ?? null,
+    }));
+    const notOnSakhi = [
+      { id: "ns_1", name: "Emerald Heights", area: "Gachibowli", distanceKm: 0.9 },
+      { id: "ns_2", name: "Green Meadows", area: "Financial District", distanceKm: 4.7 },
+      { id: "ns_3", name: "Sunrise Enclave", area: "Madhapur", distanceKm: 7.8 },
+    ].filter((s) => s.distanceKm <= radius);
     return {
+      radius,
       societies: nearbySocieties,
+      notOnSakhi,
       totalSocieties: nearbySocieties.length,
       openEvents: state.events.filter((e) => e.scope === "NEARBY" || e.openToNearby).length + 2,
       shops: nearbySocieties.reduce((s, c) => s + c.shops, 0) + 8,

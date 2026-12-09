@@ -1,6 +1,7 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, Pressable, Share, Text, View } from "react-native";
+import { Alert, Modal, Pressable, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, Note, P, Row, Screen, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -34,6 +35,7 @@ export default function Home() {
   const friendsData = useApi<FriendsOverview>("/friends");
   const nearbyData = useApi<{ totalSocieties: number; openEvents: number; shops: number }>("/nearby");
   const [promoIdx, setPromoIdx] = useState(0);
+  const [fabOpen, setFabOpen] = useState(false);
   const live = urgent.data?.find((u) => u.status === "OPEN" && !u.mine);
   const nextEvent = events.data?.[0];
 
@@ -82,8 +84,17 @@ export default function Home() {
     }
   }
 
+  const PLUS_ACTIONS = [
+    { emoji: "📝", title: "Post", subtitle: "Share news or ask your neighbours", to: "/new-post", bg: colors.purpleSoft, urgent: false },
+    { emoji: "🛍️", title: "Sell something", subtitle: "List an item or open your shop", to: "/new-listing", bg: colors.amberSoft, urgent: false },
+    { emoji: "🎉", title: "Host an event", subtitle: "Kitty party, chai evening, workshop", to: "/new-post?mode=event", bg: colors.pinkSoft, urgent: false },
+    { emoji: "🌤️", title: "Plan a weekend", subtitle: "Outings and trips with sakhis", to: "/new-outing", bg: colors.greenSoft, urgent: false },
+    { emoji: "🆘", title: "Urgent help", subtitle: "Gas, medicine, ride, milk", to: "/urgent-new", bg: colors.redSoft, urgent: true },
+  ];
+
   return (
-    <Screen onRefresh={() => (feed.reload(), events.reload(), urgent.reload())} refreshing={feed.loading && !!feed.data}>
+    <View style={{ flex: 1 }}>
+      <Screen onRefresh={() => (feed.reload(), events.reload(), urgent.reload(), friendsData.reload(), nearbyData.reload())} refreshing={feed.loading && !!feed.data}>
       <Row style={{ justifyContent: "space-between" }}>
         <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1 }]}>
           <Row gap={10}>
@@ -114,16 +125,23 @@ export default function Home() {
         ))}
       </View>
 
-      <Row gap={10}>
+      <Row gap={8}>
         <Button
-          title={`👯‍♀️ Friends Circle${friendsData.data?.incoming.length ? ` (${friendsData.data.incoming.length} new)` : ""}`}
+          title={`👯‍♀️ Friends${friendsData.data?.incoming.length ? ` (${friendsData.data.incoming.length})` : ""}`}
           small
           kind="secondary"
           style={{ flex: 1 }}
           onPress={() => router.push("/friends")}
         />
         <Button
-          title="📋 My Activity"
+          title="🏘️ Nearby"
+          small
+          kind="primary"
+          style={{ flex: 1 }}
+          onPress={() => router.push("/nearby")}
+        />
+        <Button
+          title="📋 Activity"
           small
           kind="secondary"
           style={{ flex: 1 }}
@@ -286,6 +304,84 @@ export default function Home() {
           </Card>
         );
       })}
-    </Screen>
+      </Screen>
+
+      <Pressable
+        onPress={() => setFabOpen(true)}
+        style={({ pressed }) => ({
+          position: "absolute",
+          bottom: 18,
+          right: 18,
+          opacity: pressed ? 0.85 : 1,
+        })}
+      >
+        <LinearGradient
+          colors={gradients.brand}
+          style={{
+            width: 54,
+            height: 54,
+            borderRadius: 27,
+            alignItems: "center",
+            justifyContent: "center",
+            shadowColor: "#000",
+            shadowOpacity: 0.18,
+            shadowRadius: 8,
+            shadowOffset: { width: 0, height: 4 },
+            elevation: 6,
+          }}
+        >
+          <Text style={{ color: "#fff", fontSize: 28, fontWeight: "700", lineHeight: 30 }}>＋</Text>
+        </LinearGradient>
+      </Pressable>
+
+      <Modal visible={fabOpen} transparent animationType="fade" onRequestClose={() => setFabOpen(false)}>
+        <Pressable
+          onPress={() => setFabOpen(false)}
+          style={{ flex: 1, backgroundColor: "rgba(30,27,38,0.45)", justifyContent: "flex-end" }}
+        >
+          <Pressable
+            onPress={() => {}}
+            style={{
+              backgroundColor: "#fff",
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              padding: 18,
+              paddingBottom: 28,
+              gap: 10,
+            }}
+          >
+            <View style={{ width: 38, height: 4, borderRadius: 2, backgroundColor: colors.line, alignSelf: "center", marginBottom: 4 }} />
+            <Text style={{ fontWeight: "800", fontSize: 18, color: colors.ink, marginBottom: 4 }}>What do you want to do?</Text>
+            {PLUS_ACTIONS.map((act) => (
+              <Pressable
+                key={act.title}
+                onPress={() => {
+                  setFabOpen(false);
+                  router.push(act.to as any);
+                }}
+                style={({ pressed }) => ({
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                  paddingVertical: 10,
+                  paddingHorizontal: 8,
+                  borderRadius: 14,
+                  backgroundColor: pressed ? colors.bg : "transparent",
+                })}
+              >
+                <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: act.bg, alignItems: "center", justifyContent: "center" }}>
+                  <Text style={{ fontSize: 22 }}>{act.emoji}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: "700", fontSize: 15, color: act.urgent ? colors.red : colors.ink }}>{act.title}</Text>
+                  <Small>{act.subtitle}</Small>
+                </View>
+                <Text style={{ fontSize: 18, color: colors.muted }}>›</Text>
+              </Pressable>
+            ))}
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
   );
 }
