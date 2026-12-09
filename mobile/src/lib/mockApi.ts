@@ -5,10 +5,13 @@ const hoursFromNow = (h: number) => new Date(NOW + h * 3600_000).toISOString();
 const hoursAgo = (h: number) => new Date(NOW - h * 3600_000).toISOString();
 
 const COMMUNITIES = [
-  { id: "c1", name: "My Home Bhooja", area: "Gachibowli", city: "Hyderabad", sakhis: 148 },
-  { id: "c2", name: "Aparna Sarovar Zenith", area: "Nallagandla", city: "Hyderabad", sakhis: 112 },
-  { id: "c3", name: "Prestige Shantiniketan", area: "Whitefield", city: "Bengaluru", sakhis: 204 },
-  { id: "c4", name: "Lodha Belmondo", area: "Gahunje", city: "Pune", sakhis: 89 },
+  { id: "c1", name: "My Home Bhooja", area: "Gachibowli", city: "Hyderabad", pin: "500032", rwaPartner: true, distanceKm: 0.3, sakhis: 148, openEvents: 1, shops: 8 },
+  { id: "c5", name: "Lakeview Residency", area: "Nanakramguda", city: "Hyderabad", pin: "500032", rwaPartner: true, distanceKm: 1.4, sakhis: 212, openEvents: 1, shops: 7 },
+  { id: "c6", name: "Palm Grove Apartments", area: "Kondapur", city: "Hyderabad", pin: "500084", rwaPartner: false, distanceKm: 2.6, sakhis: 96, openEvents: 1, shops: 4 },
+  { id: "c7", name: "Silver Oak Towers", area: "Financial District", city: "Hyderabad", pin: "500032", rwaPartner: true, distanceKm: 3.8, sakhis: 154, openEvents: 0, shops: 4 },
+  { id: "c2", name: "Aparna Sarovar Zenith", area: "Nallagandla", city: "Hyderabad", pin: "500019", rwaPartner: true, distanceKm: 4.9, sakhis: 112, openEvents: 0, shops: 3 },
+  { id: "c3", name: "Prestige Shantiniketan", area: "Whitefield", city: "Bengaluru", pin: "560048", rwaPartner: true, distanceKm: 12.0, sakhis: 204, openEvents: 0, shops: 5 },
+  { id: "c4", name: "Lodha Belmondo", area: "Gahunje", city: "Pune", pin: "412101", rwaPartner: false, distanceKm: 18.5, sakhis: 89, openEvents: 0, shops: 2 },
 ];
 
 const PLANS: Plan[] = [
@@ -194,6 +197,9 @@ const state = {
       going: 19,
       seatsLeft: 11,
       rsvpd: true,
+      scope: "SOCIETY",
+      societyName: "Your society",
+      openToNearby: false,
       description:
         "An easygoing evening over masala chai, bun maska, tambourine games, and saree drape tips on the Clubhouse Lawn. Bring along any pastel floral saree or dupatta you love!",
       highlights: ["Masala chai & filter coffee counter", "2-round Tambola & icebreaker games", "Polaroid photo corner", "Light evening snacks included"],
@@ -219,6 +225,9 @@ const state = {
       going: 12,
       seatsLeft: 8,
       rsvpd: false,
+      scope: "SOCIETY",
+      societyName: "Your society",
+      openToNearby: false,
       description:
         "Hands-on beginner-friendly terracotta planter & diya painting session. All brushes, acrylic colours, aprons, and 2 planters are provided — take your creations home!",
       highlights: ["2 terracotta planters + paints included", "Guided mandala & floral motifs", "Cold coffee & cookies served", "Beginner friendly · zero experience needed"],
@@ -229,6 +238,52 @@ const state = {
         { id: "u_roshni", name: "Roshni Verma", tower: "Tower E", community: "My Home Bhooja", occupation: "Boutique owner", verified: true },
         { id: "u_ananya", name: "Ananya Reddy", tower: "Tower A", community: "My Home Bhooja", occupation: "Baker", verified: true },
       ],
+    },
+    {
+      id: "e3",
+      title: "Sunday Zumba in the Park",
+      emoji: "💃",
+      venue: "Central Lawn",
+      startsAt: hoursFromNow(52),
+      pricePerHead: 0,
+      theme: "Activewear",
+      category: "FITNESS",
+      going: 23,
+      seatsLeft: 17,
+      rsvpd: false,
+      scope: "NEARBY",
+      societyName: "Lakeview Residency",
+      distanceKm: 1.4,
+      openToNearby: true,
+      description:
+        "High-energy 45-minute Zumba & stretching session on Lakeview Residency Central Lawn, open to verified women from nearby societies within 5 km!",
+      highlights: ["Certified Zumba instructor", "Open to nearby societies", "Refreshing lemon-mint cooler after class"],
+      host: { id: "u_anjali", name: "Anjali M.", tower: "Tower 2", community: "Lakeview Residency", occupation: "Fitness coach", verified: true },
+      attendees: [
+        { id: "u_divya", name: "Divya Menon", tower: "Tower A", community: "Aparna Sarovar Zenith", occupation: "Yoga coach", verified: true },
+      ],
+    },
+    {
+      id: "e4",
+      title: "Hyderabad Women Creators & Chai",
+      emoji: "🫖",
+      venue: "Jubilee Hills Cultural Lawn",
+      startsAt: hoursFromNow(120),
+      pricePerHead: 300,
+      theme: "Casual chic",
+      category: "NETWORKING",
+      going: 41,
+      seatsLeft: 19,
+      rsvpd: false,
+      scope: "CITY",
+      societyName: "Jubilee Hills",
+      distanceKm: 6.2,
+      openToNearby: true,
+      description:
+        "City-wide meetup for home bakers, artisans, tutors, and women founders across Hyderabad societies to exchange ideas and collaborate.",
+      highlights: ["Product showcase tables", "Chai & snacks included", "City-wide women network"],
+      host: { id: "u_sneha", name: "Sneha Nair", tower: "Tower D", community: "My Home Bhooja", occupation: "Product manager", verified: true },
+      attendees: [],
     },
   ] as EventItem[],
   kitties: [
@@ -466,6 +521,53 @@ const state = {
       reviewsList: [
         { author: "Kavitha Iyer", tower: "Tower B", rating: 5, comment: "My daughter's maths confidence shot up within a single term." },
       ],
+    },
+    {
+      id: "l5",
+      title: "Homemade Mango Pickle",
+      description: "Traditional Andhra avakaya & gongura pickle made with cold-pressed gingelly oil.",
+      emoji: "🥭",
+      category: "FOOD",
+      price: 250,
+      unit: "jar",
+      rating: 4.8,
+      ratingCount: 31,
+      boosted: false,
+      scope: "NEARBY",
+      societyName: "Lakeview",
+      distanceKm: 1.4,
+      fulfillment: "PICKUP",
+      seller: { id: "u_lakshmi", name: "Lakshmi R.", tower: "Lakeview", occupation: "Pickle kitchen", verified: true, pro: false },
+      storeName: "Lakshmi's Traditional Pickles",
+      aboutStore: "Sun-cured traditional Andhra pickles & podis crafted in Lakeview Residency (1.4 km away). Pick up from Lakeview Main Gate or request weekend cab-drop.",
+      hours: "Daily · 9:00 AM – 7:00 PM",
+      deliveryNote: "Pickup from Lakeview Residency Gate (1.4 km)",
+      menuTitle: "Pickles & Podis Menu",
+      photos: [
+        { emoji: "🥭", caption: "Avakaya Mango Pickle", bg: "#FEF3C7" },
+        { emoji: "🌿", caption: "Gongura & Garlic Pickle", bg: "#DCFCE7" },
+      ],
+      menuItems: [
+        { id: "p1", name: "Andhra Avakaya Mango Pickle (500g)", detail: "Cold-pressed gingelly oil · zero preservatives", price: 250, unit: "jar", tag: "Bestseller" },
+        { id: "p2", name: "Karivepaku & Flaxseed Podi", detail: "Roasted daily in small batches", price: 180, unit: "250g pack" },
+      ],
+    },
+    {
+      id: "l6",
+      title: "Hand-painted Terracotta Planters",
+      description: "Set of 3 weather-proof balcony planters in pastel boho patterns.",
+      emoji: "🪴",
+      category: "HANDMADE",
+      price: 390,
+      unit: "set",
+      rating: 4.9,
+      ratingCount: 16,
+      boosted: false,
+      scope: "CITY",
+      societyName: "Jubilee Hills",
+      distanceKm: 6.2,
+      fulfillment: "PICKUP",
+      seller: { id: "u_suma", name: "Suma K.", tower: "Jubilee Hills", occupation: "Ceramic artist", verified: true, pro: false },
     },
   ] as Listing[],
   services: [
@@ -914,7 +1016,19 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
 
   if (path === "/communities" && method === "GET") {
     const q = (params.get("q") ?? "").toLowerCase();
-    return COMMUNITIES.filter((c) => !q || c.name.toLowerCase().includes(q) || c.area.toLowerCase().includes(q) || c.city.toLowerCase().includes(q)) as T;
+    return [...COMMUNITIES]
+      .sort((a, b) => a.distanceKm - b.distanceKm)
+      .filter((c) => !q || c.name.toLowerCase().includes(q) || c.area.toLowerCase().includes(q) || c.city.toLowerCase().includes(q) || c.pin.includes(q)) as T;
+  }
+
+  if (path === "/nearby" && method === "GET") {
+    const nearbySocieties = COMMUNITIES.filter((c) => c.distanceKm <= 5 && c.id !== "c1");
+    return {
+      societies: nearbySocieties,
+      totalSocieties: nearbySocieties.length,
+      openEvents: state.events.filter((e) => e.scope === "NEARBY" || e.openToNearby).length + 2,
+      shops: nearbySocieties.reduce((s, c) => s + c.shops, 0) + 8,
+    } as T;
   }
 
   // Home / Feed
@@ -982,7 +1096,12 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
   }
 
   // Events & Kitty
-  if (path === "/events" && method === "GET") return state.events as T;
+  if (path === "/events" && method === "GET") {
+    const scope = params.get("scope");
+    if (scope === "SOCIETY") return state.events.filter((e) => !e.scope || e.scope === "SOCIETY") as T;
+    if (scope === "NEARBY") return state.events.filter((e) => !e.scope || e.scope === "SOCIETY" || e.scope === "NEARBY") as T;
+    return state.events as T;
+  }
   const evDetailMatch = path.match(/^\/events\/([^/]+)$/);
   if (evDetailMatch && method === "GET") {
     const ev = state.events.find((x) => x.id === evDetailMatch[1]);
@@ -999,6 +1118,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       occupation: me.occupation ?? "Sakhi member",
       verified: true,
     };
+    const visibility = body?.category === "KITTY" ? "SOCIETY" : (body?.visibility ?? "SOCIETY");
     const ev: EventItem = {
       id: `e_${Date.now()}`,
       title: body?.title ?? "Community Meetup",
@@ -1011,6 +1131,9 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       going: 1,
       seatsLeft: Math.max(0, (Number(body?.capacity) || 20) - 1),
       rsvpd: true,
+      scope: visibility,
+      societyName: "Your society",
+      openToNearby: visibility !== "SOCIETY",
       description: body?.description ?? "Hosted inside your verified society community. Join neighbours for chai, conversation & fun!",
       host: hostEntry,
       attendees: [hostEntry],
@@ -1166,7 +1289,13 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
   if (path === "/listings" && method === "GET") {
     const q = (params.get("q") ?? "").toLowerCase();
     const cat = params.get("category");
-    return state.listings.filter((l) => (!cat || l.category === cat) && (!q || l.title.toLowerCase().includes(q) || (l.description ?? "").toLowerCase().includes(q))) as T;
+    const scope = params.get("scope");
+    return state.listings.filter((l) => {
+      if (cat && l.category !== cat) return false;
+      if (scope === "SOCIETY" && l.scope && l.scope !== "SOCIETY") return false;
+      if (scope === "NEARBY" && l.scope === "CITY") return false;
+      return !q || l.title.toLowerCase().includes(q) || (l.description ?? "").toLowerCase().includes(q);
+    }) as T;
   }
   if (path === "/listings/mine" && method === "GET") {
     const me = getMe();

@@ -52,6 +52,7 @@ function NewEvent() {
   const [price, setPrice] = useState("0");
   const [capacity, setCapacity] = useState("24");
   const [category, setCategory] = useState<(typeof EVENT_CATS)[number]>("KITTY");
+  const [visibility, setVisibility] = useState<"SOCIETY" | "NEARBY" | "CITY">("SOCIETY");
   const [loading, setLoading] = useState(false);
 
   async function go() {
@@ -59,7 +60,17 @@ function NewEvent() {
     try {
       const startsAt = new Date(`${date}T${time}:00`);
       if (isNaN(startsAt.getTime())) throw new Error("Please enter the date as YYYY-MM-DD and time as HH:MM");
-      await api("/events", { body: { title: title.trim(), venue: venue.trim(), startsAt: startsAt.toISOString(), pricePerHead: Number(price) || 0, capacity: Number(capacity) || 24, category } });
+      await api("/events", {
+        body: {
+          title: title.trim(),
+          venue: venue.trim(),
+          startsAt: startsAt.toISOString(),
+          pricePerHead: Number(price) || 0,
+          capacity: Number(capacity) || 24,
+          category,
+          visibility: category === "KITTY" ? "SOCIETY" : visibility,
+        },
+      });
       router.back();
     } catch (e) {
       handleError(e);
@@ -93,6 +104,15 @@ function NewEvent() {
           <Input label="Seats" value={capacity} onChangeText={setCapacity} keyboardType="number-pad" />
         </View>
       </Row>
+      <View style={{ gap: 6 }}>
+        <Small style={{ fontWeight: "600" }}>Who can see this event?</Small>
+        <Row style={{ flexWrap: "wrap" }}>
+          <Chip label="🏠 Only my society" active={category === "KITTY" || visibility === "SOCIETY"} onPress={() => setVisibility("SOCIETY")} />
+          <Chip label="📍 Nearby societies · 5 km" active={category !== "KITTY" && visibility === "NEARBY"} onPress={() => category !== "KITTY" && setVisibility("NEARBY")} />
+          <Chip label="🏙️ My city" active={category !== "KITTY" && visibility === "CITY"} onPress={() => category !== "KITTY" && setVisibility("CITY")} />
+        </Row>
+        <Small>Kitty parties are always members-only.</Small>
+      </View>
       <Note>Hosting needs a verified account. Hosting an event that actually happens earns +40 Sakhi points.</Note>
       <Button title="Create event" onPress={go} loading={loading} disabled={title.trim().length < 3 || venue.trim().length < 2} />
     </Screen>

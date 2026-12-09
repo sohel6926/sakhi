@@ -1,8 +1,8 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { Badge, Button, Card, Chip, Empty, GradientCard, H1, Input, Loading, Note, Row, Screen, SectionHeader, Small } from "@/components/ui";
-import { colors, rupees } from "@/lib/theme";
+import { Badge, Button, Card, Chip, Empty, GradientCard, H1, Input, Loading, Row, Screen, SectionHeader, Small } from "@/components/ui";
+import { colors, formatTower, rupees } from "@/lib/theme";
 import type { Listing } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
@@ -17,16 +17,24 @@ const CATS = [
 ];
 
 export default function Bazaar() {
+  const [scope, setScope] = useState<"SOCIETY" | "NEARBY" | "CITY">("NEARBY");
   const [cat, setCat] = useState("");
   const [q, setQ] = useState("");
-  const path = `/listings?${new URLSearchParams({ ...(cat ? { category: cat } : {}), ...(q ? { q } : {}) }).toString()}`;
+  const path = `/listings?${new URLSearchParams({ scope, ...(cat ? { category: cat } : {}), ...(q ? { q } : {}) }).toString()}`;
   const { data, loading, reload } = useApi<Listing[]>(path);
 
   return (
     <Screen onRefresh={reload} refreshing={loading && !!data}>
       <H1>Sakhi Bazaar 🛍️</H1>
       <Input value={q} onChangeText={setQ} placeholder="🔍 Tiffin, tailoring, tuition, jewellery…" returnKeyType="search" />
-      <Note tone="green">🛵 Delivered inside your gate · usually same day</Note>
+
+      <Row style={{ flexWrap: "wrap" }}>
+        <Chip label="🏠 My society" active={scope === "SOCIETY"} onPress={() => setScope("SOCIETY")} />
+        <Chip label="📍 Nearby · 5 km" active={scope === "NEARBY"} onPress={() => setScope("NEARBY")} />
+        <Chip label="🏙️ City" active={scope === "CITY"} onPress={() => setScope("CITY")} />
+      </Row>
+      <Small>🛵 Delivery inside your gate · 🚶‍♀️ Pickup from nearby</Small>
+
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {CATS.map((c) => (
           <Chip key={c.key} label={c.label} active={cat === c.key} onPress={() => setCat(c.key)} />
@@ -42,7 +50,9 @@ export default function Bazaar() {
         </Row>
       </GradientCard>
 
-      <SectionHeader title="Trending near you" />
+      <SectionHeader
+        title={scope === "SOCIETY" ? "Trending near you" : scope === "NEARBY" ? "Trending within 5 km" : "Trending in your city"}
+      />
       {loading && !data ? <Loading /> : null}
       {data && data.length === 0 ? <Empty emoji="🧺" text="Nothing here yet. Be the first to sell in this category!" /> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
@@ -60,7 +70,10 @@ export default function Bazaar() {
               <Text style={{ color: colors.muted, fontWeight: "400", fontSize: 12 }}>{l.unit ?? ""}</Text>
             </Text>
             <Small numberOfLines={1}>
-              {l.seller.name} · T{l.seller.tower}
+              {l.seller.name} · {l.distanceKm ? l.societyName ?? l.seller.tower : formatTower(l.seller.tower)}
+            </Small>
+            <Small style={{ color: l.distanceKm ? colors.purple : colors.green, fontWeight: "700" }}>
+              {l.distanceKm ? `📍 ${l.distanceKm.toFixed(1)} km · Pickup` : "🏠 In gate · Delivery"}
             </Small>
             <Row style={{ justifyContent: "space-between" }}>
               <Small>

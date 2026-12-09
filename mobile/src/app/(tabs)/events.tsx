@@ -35,13 +35,14 @@ export default function Events() {
 }
 
 function KittyAndEvents() {
+  const [scope, setScope] = useState<"SOCIETY" | "NEARBY" | "CITY">("NEARBY");
   const kitties = useApi<Kitty[]>("/kitties/mine");
-  const events = useApi<EventItem[]>("/events");
+  const events = useApi<EventItem[]>(`/events?scope=${scope}`);
 
   useFocusEffect(
     useCallback(() => {
       events.reload();
-    }, [])
+    }, [scope])
   );
 
   async function rsvp(e: EventItem) {
@@ -55,10 +56,23 @@ function KittyAndEvents() {
 
   return (
     <>
+      <Row style={{ flexWrap: "wrap" }}>
+        <Chip label="🏠 My society" active={scope === "SOCIETY"} onPress={() => setScope("SOCIETY")} />
+        <Chip label="📍 Nearby · 5 km" active={scope === "NEARBY"} onPress={() => setScope("NEARBY")} />
+        <Chip label="🏙️ City" active={scope === "CITY"} onPress={() => setScope("CITY")} />
+      </Row>
+      <Small>
+        {scope === "SOCIETY"
+          ? "Showing your society only"
+          : scope === "NEARBY"
+            ? "Showing your society + 4 societies within 5 km"
+            : "Showing open events across your city"}
+      </Small>
+
       {kitties.data?.map((k) => (
         <GradientCard key={k.id} onPress={() => router.push({ pathname: "/kitty", params: { id: k.id } })}>
           <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>👑 {k.name}</Text>
-          <Text style={{ color: "#fff" }}>{k.isHost ? "You are the host this month" : k.roundLabel}</Text>
+          <Text style={{ color: "#fff" }}>{k.isHost ? "You are the host this month" : k.roundLabel} · 🔒 Members only</Text>
           <Row gap={18}>
             <View>
               <Text style={{ color: "#fff", fontWeight: "800", fontSize: 20 }}>{rupees(k.collected)}</Text>
@@ -93,17 +107,21 @@ function KittyAndEvents() {
                 <Text style={{ fontWeight: "700", fontSize: 15 }}>
                   {e.title} {e.emoji}
                 </Text>
+                <Small style={{ color: e.distanceKm ? colors.purple : colors.ink, fontWeight: "600" }}>
+                  {e.distanceKm ? `📍 ${e.societyName ?? e.venue} · ${e.distanceKm.toFixed(1)} km` : "🏠 Your society"}
+                </Small>
                 <Small>
                   {e.venue} · {d.time} · {e.pricePerHead ? rupees(e.pricePerHead) : "Free"}
                 </Small>
                 {e.host ? (
                   <Small>
-                    Hosted by {e.host.name} ({e.host.tower})
+                    Hosted by {e.host.name} ({e.host.community && e.distanceKm ? e.host.community : e.host.tower})
                   </Small>
                 ) : null}
                 {e.theme ? <Small>Theme: {e.theme}</Small> : null}
-                <Row>
+                <Row style={{ flexWrap: "wrap" }}>
                   <Badge label={e.category.toLowerCase()} tone="purple" />
+                  {e.openToNearby ? <Badge label="Open to nearby" tone="green" /> : null}
                   <Small style={{ color: colors.green }}>
                     {e.going} going · {e.seatsLeft} left
                   </Small>

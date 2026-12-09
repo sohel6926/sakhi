@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Alert, Pressable, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, Note, P, Row, Screen, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -32,6 +32,8 @@ export default function Home() {
   const events = useApi<EventItem[]>("/events");
   const urgent = useApi<Urgent[]>("/urgent");
   const friendsData = useApi<FriendsOverview>("/friends");
+  const nearbyData = useApi<{ totalSocieties: number; openEvents: number; shops: number }>("/nearby");
+  const [promoIdx, setPromoIdx] = useState(0);
   const live = urgent.data?.find((u) => u.status === "OPEN" && !u.mine);
   const nextEvent = events.data?.[0];
 
@@ -41,6 +43,7 @@ export default function Home() {
       events.reload();
       urgent.reload();
       friendsData.reload();
+      nearbyData.reload();
     }, [])
   );
 
@@ -147,44 +150,92 @@ export default function Home() {
         </GradientCard>
       )}
 
-      <GradientCard colors={gradients.gold} onPress={() => router.push("/leaderboard")}>
-        <Text style={{ color: "#fff", fontWeight: "700", fontSize: 12 }}>🏆 SAKHI OF THE WEEK · {me?.community?.city?.toUpperCase()}</Text>
-        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>₹5,000 to the most helpful woman in your city</Text>
-        <Text style={{ color: "#fff" }}>
-          Your score: {me?.score.score} · {me?.score.tier.emoji} {me?.score.tier.name}. See the leaderboard ›
-        </Text>
-      </GradientCard>
-
-      <GradientCard onPress={() => router.push("/bazaar")}>
-        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Your first ₹10,000 from home 💰</Text>
-        <Text style={{ color: "#fff" }}>AI writes your catalogue and posts. Find your first customers in your own society.</Text>
-        <Button title="Open my shop →" kind="white" small style={{ alignSelf: "flex-start" }} onPress={() => router.push("/new-listing")} />
-      </GradientCard>
-
       {nextEvent ? (
-        <>
-          <SectionHeader title="Happening in your society" action="See all" onAction={() => router.push("/events")} />
-          <Card onPress={() => router.push({ pathname: "/event-detail", params: { id: nextEvent.id } })}>
-            <Row gap={12}>
-              <View style={{ backgroundColor: colors.pinkSoft, borderRadius: 12, padding: 8, alignItems: "center", width: 54 }}>
-                <Text style={{ fontWeight: "800", fontSize: 18, color: colors.pink }}>{eventDate(nextEvent.startsAt).day}</Text>
-                <Text style={{ fontSize: 11, fontWeight: "700", color: colors.pink }}>{eventDate(nextEvent.startsAt).month}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: "700", fontSize: 15 }}>
-                  {nextEvent.title} {nextEvent.emoji}
-                </Text>
-                <Small>
-                  {nextEvent.venue} · {eventDate(nextEvent.startsAt).time} · {nextEvent.pricePerHead ? `${rupees(nextEvent.pricePerHead)}/head` : "Free"}
-                </Small>
-                <Small style={{ color: colors.green }}>
-                  {nextEvent.going} going · {nextEvent.seatsLeft} seats left
-                </Small>
-              </View>
-            </Row>
-          </Card>
-        </>
+        <Card onPress={() => router.push({ pathname: "/event-detail", params: { id: nextEvent.id } })}>
+          <Row gap={12}>
+            <View style={{ backgroundColor: colors.pinkSoft, borderRadius: 12, padding: 8, alignItems: "center", width: 54 }}>
+              <Text style={{ fontWeight: "800", fontSize: 18, color: colors.pink }}>{eventDate(nextEvent.startsAt).day}</Text>
+              <Text style={{ fontSize: 11, fontWeight: "700", color: colors.pink }}>{eventDate(nextEvent.startsAt).month}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontWeight: "700", fontSize: 15 }}>
+                {nextEvent.title} {nextEvent.emoji}
+              </Text>
+              <Small>
+                {nextEvent.venue} · {eventDate(nextEvent.startsAt).time} · {nextEvent.pricePerHead ? `${rupees(nextEvent.pricePerHead)}/head` : "Free"}
+              </Small>
+              <Small style={{ color: colors.green }}>
+                {nextEvent.going} going · {nextEvent.seatsLeft} seats left
+              </Small>
+            </View>
+          </Row>
+        </Card>
       ) : null}
+
+      <View style={{ gap: 8 }}>
+        {promoIdx === 0 ? (
+          <GradientCard colors={gradients.gold} onPress={() => router.push("/leaderboard")}>
+            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 12 }}>🏆 SAKHI OF THE WEEK · {me?.community?.city?.toUpperCase()}</Text>
+            <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>₹5,000 to the most helpful woman in your city</Text>
+            <Text style={{ color: "#fff" }}>
+              Your score: {me?.score.score} · {me?.score.tier.emoji} {me?.score.tier.name}. See the leaderboard ›
+            </Text>
+            <Row style={{ justifyContent: "center", marginTop: 4 }} gap={6}>
+              {[0, 1, 2].map((i) => (
+                <Pressable key={i} onPress={() => setPromoIdx(i)} hitSlop={8}>
+                  <View style={{ width: promoIdx === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: promoIdx === i ? "#fff" : "rgba(255,255,255,0.45)" }} />
+                </Pressable>
+              ))}
+            </Row>
+          </GradientCard>
+        ) : promoIdx === 1 ? (
+          <GradientCard onPress={() => router.push("/bazaar")}>
+            <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Your first ₹10,000 from home 💰</Text>
+            <Text style={{ color: "#fff" }}>AI writes your catalogue and posts. Find your first customers in your own society.</Text>
+            <Button title="Open my shop →" kind="white" small style={{ alignSelf: "flex-start" }} onPress={() => router.push("/new-listing")} />
+            <Row style={{ justifyContent: "center", marginTop: 4 }} gap={6}>
+              {[0, 1, 2].map((i) => (
+                <Pressable key={i} onPress={() => setPromoIdx(i)} hitSlop={8}>
+                  <View style={{ width: promoIdx === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: promoIdx === i ? "#fff" : "rgba(255,255,255,0.45)" }} />
+                </Pressable>
+              ))}
+            </Row>
+          </GradientCard>
+        ) : (
+          <GradientCard colors={gradients.warm} onPress={() => router.push("/plans")}>
+            <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Grow with Sakhi Plus & Pro 💎</Text>
+            <Text style={{ color: "#fff" }}>Unlock 15–unlimited Bazaar listings, monthly boosts, and AI marketing studio.</Text>
+            <Row style={{ justifyContent: "center", marginTop: 4 }} gap={6}>
+              {[0, 1, 2].map((i) => (
+                <Pressable key={i} onPress={() => setPromoIdx(i)} hitSlop={8}>
+                  <View style={{ width: promoIdx === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: promoIdx === i ? "#fff" : "rgba(255,255,255,0.45)" }} />
+                </Pressable>
+              ))}
+            </Row>
+          </GradientCard>
+        )}
+      </View>
+
+      <Card style={{ backgroundColor: colors.purpleSoft, borderColor: "#E5D5F2" }} onPress={() => router.push("/nearby")}>
+        <Row style={{ justifyContent: "space-between" }}>
+          <Text style={{ fontWeight: "800", fontSize: 14, color: colors.ink }}>🏘️ Around you · within 5 km</Text>
+          <Small style={{ color: colors.pink, fontWeight: "700" }}>See all ›</Small>
+        </Row>
+        <Row gap={8}>
+          <View style={{ flex: 1, backgroundColor: "#fff", borderRadius: 12, paddingVertical: 10, alignItems: "center" }}>
+            <Text style={{ fontWeight: "800", fontSize: 16, color: colors.purple }}>{nearbyData.data?.totalSocieties ?? 4}</Text>
+            <Small>societies</Small>
+          </View>
+          <View style={{ flex: 1, backgroundColor: "#fff", borderRadius: 12, paddingVertical: 10, alignItems: "center" }}>
+            <Text style={{ fontWeight: "800", fontSize: 16, color: colors.purple }}>{nearbyData.data?.openEvents ?? 3}</Text>
+            <Small>open events</Small>
+          </View>
+          <View style={{ flex: 1, backgroundColor: "#fff", borderRadius: 12, paddingVertical: 10, alignItems: "center" }}>
+            <Text style={{ fontWeight: "800", fontSize: 16, color: colors.purple }}>{nearbyData.data?.shops ?? 23}</Text>
+            <Small>shops</Small>
+          </View>
+        </Row>
+      </Card>
 
       <SectionHeader title="From your neighbours" />
       {feed.data?.map((p) => {

@@ -75,6 +75,10 @@ export type EventItem = {
   highlights?: string[];
   host?: Attendee;
   attendees?: Attendee[];
+  scope?: "SOCIETY" | "NEARBY" | "CITY";
+  societyName?: string;
+  distanceKm?: number;
+  openToNearby?: boolean;
 };
 
 export type Kitty = {
@@ -107,6 +111,10 @@ export type Outing = {
   highlights?: string[];
   host?: Attendee;
   attendees?: Attendee[];
+  scope?: "SOCIETY" | "NEARBY" | "CITY";
+  societyName?: string;
+  distanceKm?: number;
+  openToNearby?: boolean;
 };
 
 export type StoreMenuItem = {
@@ -158,6 +166,22 @@ export type Listing = {
     responseTime: string;
   };
   reviewsList?: StoreReview[];
+  scope?: "SOCIETY" | "NEARBY" | "CITY";
+  societyName?: string;
+  distanceKm?: number;
+  fulfillment?: "DELIVERY" | "PICKUP";
+};
+
+export type NearbySociety = {
+  id: string;
+  name: string;
+  area: string;
+  city: string;
+  distanceKm: number;
+  sakhis: number;
+  openEvents: number;
+  shops: number;
+  rwaPartner: boolean;
 };
 
 export type Service = {

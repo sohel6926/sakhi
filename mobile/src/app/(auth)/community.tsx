@@ -7,12 +7,14 @@ import { useSession } from "@/lib/session";
 import { colors } from "@/lib/theme";
 import { handleError } from "@/lib/useApi";
 
-type Community = { id: string; name: string; area: string; city: string; pin: string; rwaPartner: boolean; sakhis: number };
+type Community = { id: string; name: string; area: string; city: string; pin: string; rwaPartner: boolean; distanceKm?: number; sakhis: number };
 
 export default function CommunityPick() {
   const { refresh } = useSession();
   const [q, setQ] = useState("");
   const [list, setList] = useState<Community[]>([]);
+  const [locating, setLocating] = useState(false);
+  const [locatedNote, setLocatedNote] = useState(false);
   const [picked, setPicked] = useState<Community | null>(null);
   const [tower, setTower] = useState("");
   const [flat, setFlat] = useState("");
@@ -25,6 +27,26 @@ export default function CommunityPick() {
     }, 250);
     return () => clearTimeout(t);
   }, [q]);
+
+  function useMyLocation() {
+    setLocating(true);
+    setQ("");
+    const done = () => {
+      api<Community[]>("/communities")
+        .then((res) => {
+          setList(res);
+          setLocatedNote(true);
+        })
+        .catch(() => {})
+        .finally(() => setLocating(false));
+    };
+    const geo = (globalThis as any)?.navigator?.geolocation;
+    if (geo?.getCurrentPosition) {
+      geo.getCurrentPosition(done, done, { timeout: 3000 });
+    } else {
+      done();
+    }
+  }
 
   async function save() {
     if (!picked) return;
@@ -73,7 +95,12 @@ export default function CommunityPick() {
     <Screen edges={["bottom"]}>
       <H1>Where do you live?</H1>
       <P muted>Sakhi works apartment by apartment. Search your gated community, area or PIN code.</P>
-      <Input value={q} onChangeText={setQ} placeholder="e.g. Gachibowli or 500032" />
+      <Button title="📍 Use my location" onPress={useMyLocation} loading={locating} />
+      <Small style={{ textAlign: "center" }}>
+        {locatedNote ? "Showing closest societies first. Location was not saved." : "We check your location once to find your society. We never save it."}
+      </Small>
+      <Input value={q} onChangeText={setQ} placeholder="Or search by name, area or PIN code" />
+      <H2>Societies near you</H2>
       {list.map((c) => (
         <Card key={c.id} onPress={() => setPicked(c)}>
           <Row style={{ justifyContent: "space-between" }}>
@@ -81,7 +108,8 @@ export default function CommunityPick() {
             {c.rwaPartner ? <Badge label="✔ RWA partner" tone="green" /> : null}
           </Row>
           <Small>
-            {c.area} · {c.pin} · {c.sakhis} sakhis
+            {c.distanceKm != null ? `📍 ${c.distanceKm.toFixed(1)} km · ` : ""}
+            {c.area} · {c.sakhis} sakhis
           </Small>
         </Card>
       ))}
