@@ -58,3 +58,9 @@ export function eventDate(iso: string) {
     weekday: d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }),
   };
 }
+
+export function formatTower(tower?: string | null) {
+  if (!tower) return "";
+  const t = tower.trim();
+  return /^tower\b/i.test(t) ? t : `Tower ${t}`;
+}

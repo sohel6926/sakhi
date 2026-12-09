@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { Avatar, Button, Card, H2, Note, Row, Screen, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
-import { colors, rupees } from "@/lib/theme";
+import { colors, formatTower, rupees } from "@/lib/theme";
 import type { Kitty } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
@@ -64,7 +64,7 @@ export default function KittyScreen() {
               <Text style={{ fontWeight: "700" }}>
                 {m.name} {m.hasWon ? "🏆" : ""}
               </Text>
-              <Small>Tower {m.tower}</Small>
+              <Small>{formatTower(m.tower)}</Small>
             </View>
             {k.isHost ? (
               <Pressable onPress={() => togglePaid(m.id, m.paid)} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: m.paid ? colors.greenSoft : colors.amberSoft }}>

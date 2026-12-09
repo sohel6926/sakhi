@@ -4,7 +4,7 @@ import { Alert, Linking, Pressable, ScrollView, Text, View } from "react-native"
 import { Avatar, Badge, Button, Card, Chip, GradientCard, H1, Note, P, Row, Screen, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { URGENT_CATS } from "@/lib/constants";
-import { colors, gradients, timeAgo } from "@/lib/theme";
+import { colors, formatTower, gradients, timeAgo } from "@/lib/theme";
 import type { PublicUser, Service, Urgent } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
@@ -195,12 +195,12 @@ function UrgentHelp() {
           <Card key={u.id} style={u.status === "OPEN" ? { borderColor: colors.red } : undefined}>
             <Badge label={u.status === "OPEN" ? `🔴 LIVE · ${timeAgo(u.createdAt)}` : `✅ ${timeAgo(u.createdAt)}`} tone={u.status === "OPEN" ? "red" : "green"} />
             <Text style={{ fontWeight: "700" }}>
-              {cat?.emoji} {u.mine ? "Your request" : `${u.requester.name}, Tower ${u.requester.tower}`}: {cat?.label.toLowerCase()}
+              {cat?.emoji} {u.mine ? "Your request" : `${u.requester.name}, ${formatTower(u.requester.tower)}`}: {cat?.label.toLowerCase()}
             </Text>
             <P muted>"{u.note}"</P>
             {u.status === "RESOLVED" && u.resolvedBy ? (
               <Small style={{ color: colors.green }}>
-                ✅ Resolved by {u.resolvedBy.name} (Tower {u.resolvedBy.tower}) in {u.minutesToResolve} min
+                ✅ Resolved by {u.resolvedBy.name} ({formatTower(u.resolvedBy.tower)}) in {u.minutesToResolve} min
               </Small>
             ) : null}
             {u.status === "OPEN" ? (

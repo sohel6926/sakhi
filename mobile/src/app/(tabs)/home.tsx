@@ -4,7 +4,7 @@ import { Alert, Pressable, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, Note, P, Row, Screen, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import { colors, eventDate, gradients, rupees, timeAgo } from "@/lib/theme";
+import { colors, eventDate, formatTower, gradients, rupees, timeAgo } from "@/lib/theme";
 import type { EventItem, FriendsOverview, Post, Urgent } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
@@ -132,7 +132,7 @@ export default function Home() {
         <Card style={{ borderColor: colors.red, borderWidth: 1.5 }}>
           <Badge label={`🔴 LIVE · ${timeAgo(live.createdAt)}`} tone="red" />
           <Text style={{ fontWeight: "700", fontSize: 15 }}>
-            {live.requester.name} (Tower {live.requester.tower}) needs help {URGENT_EMOJI[live.category]}
+            {live.requester.name} ({formatTower(live.requester.tower)}) needs help {URGENT_EMOJI[live.category]}
           </Text>
           <P muted>"{live.note}"</P>
           <Row>
