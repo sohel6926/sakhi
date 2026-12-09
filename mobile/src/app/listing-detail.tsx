@@ -52,7 +52,7 @@ export default function ListingDetail() {
     const itemUnit = item?.unit ?? l.unit ?? "";
     showAlert(
       `Order ${itemName}`,
-      `${rupees(itemPrice)}${itemUnit ? ` / ${itemUnit}` : ""} from ${l.storeName ?? l.seller.name} (${l.seller.tower}).\nPay directly via UPI (${contact.upiId}) on delivery.`,
+      `${rupees(itemPrice)}${itemUnit ? ` / ${itemUnit}` : ""} from ${l.storeName ?? l.seller.name} (${l.seller.tower}).\nYou pay directly on delivery or pickup.`,
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -184,9 +184,7 @@ export default function ListingDetail() {
         </Row>
         <View style={{ gap: 4, marginTop: 4 }}>
           <Small style={{ color: colors.ink }}>📞 Phone: {contact.phoneMasked}</Small>
-          <Small style={{ color: colors.ink }}>💬 {contact.whatsappNote}</Small>
           <Small style={{ color: colors.ink }}>📍 Pickup / Location: {contact.pickupPoint}</Small>
-          <Small style={{ color: colors.ink }}>💳 Direct UPI (0% fee): {contact.upiId}</Small>
           <Small style={{ color: colors.green }}>⚡ {contact.responseTime}</Small>
         </View>
         <Row gap={8} style={{ marginTop: 4 }}>
