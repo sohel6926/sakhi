@@ -530,18 +530,60 @@ export function SupportCmsView({
       )}
 
       {tab === "settings" && (
-        <div style={{ maxWidth: 420, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ maxWidth: 520, display: "flex", flexDirection: "column", gap: 14 }}>
           <div>
             <div className="kpi-label" style={{ marginBottom: 4 }}>Default App Language</div>
             <select
               className="select"
               value={state.appSettings.defaultLanguage}
-              onChange={(e) => onUpdateSettings({ defaultLanguage: e.target.value as "English" | "Hindi" | "Telugu" })}
+              onChange={(e) => onUpdateSettings({ defaultLanguage: e.target.value as AdminState["appSettings"]["defaultLanguage"] })}
             >
-              <option>English</option>
-              <option>Hindi</option>
-              <option>Telugu</option>
+              <option value="English">English</option>
+              <option value="हिंदी">हिंदी</option>
+              <option value="తెలుగు">తెలుగు</option>
+              <option value="ಕನ್ನಡ">ಕನ್ನಡ</option>
+              <option value="தமிழ்">தமிழ்</option>
             </select>
+          </div>
+          <div>
+            <div className="kpi-label" style={{ marginBottom: 4 }}>Default Nearby Societies Radius (km)</div>
+            <select
+              className="select"
+              value={state.appSettings.nearbyRadiusKm}
+              onChange={(e) => onUpdateSettings({ nearbyRadiusKm: Number(e.target.value) as 1 | 3 | 5 | 10 })}
+            >
+              <option value={1}>1 km</option>
+              <option value={3}>3 km</option>
+              <option value={5}>5 km (Default)</option>
+              <option value={10}>10 km</option>
+            </select>
+          </div>
+          <div style={{ padding: 12, borderRadius: 10, border: "1px solid var(--line)", background: "var(--bg)", display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="kpi-label">Nearby Societies Privacy Defaults (New Users)</div>
+            <label className="row" style={{ justifyContent: "space-between", cursor: "pointer" }}>
+              <span>Show nearby open events</span>
+              <input
+                type="checkbox"
+                checked={state.appSettings.nearbyEventsDefault}
+                onChange={(e) => onUpdateSettings({ nearbyEventsDefault: e.target.checked })}
+              />
+            </label>
+            <label className="row" style={{ justifyContent: "space-between", cursor: "pointer" }}>
+              <span>Show Bazaar shops within 5 km</span>
+              <input
+                type="checkbox"
+                checked={state.appSettings.nearbyShopDefault}
+                onChange={(e) => onUpdateSettings({ nearbyShopDefault: e.target.checked })}
+              />
+            </label>
+            <label className="row" style={{ justifyContent: "space-between", cursor: "pointer" }}>
+              <span>Let nearby women see profile (OFF by default)</span>
+              <input
+                type="checkbox"
+                checked={state.appSettings.nearbyProfileDefault}
+                onChange={(e) => onUpdateSettings({ nearbyProfileDefault: e.target.checked })}
+              />
+            </label>
           </div>
           <div>
             <div className="kpi-label" style={{ marginBottom: 4 }}>DPDP Data Retention (Days)</div>

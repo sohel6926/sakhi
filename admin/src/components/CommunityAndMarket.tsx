@@ -184,7 +184,7 @@ export function MarketplaceView({
 }) {
   const [tab, setTab] = useState<"listings" | "shops" | "orders" | "reviews" | "payouts" | "settings">("listings");
   const [newCat, setNewCat] = useState("");
-  const [newListing, setNewListing] = useState({ title: "", seller: "Priya Sharma", category: "FOOD", price: "250" });
+  const [newListing, setNewListing] = useState({ title: "", seller: "Priya Sharma", category: "FOOD", price: "250", scope: "SOCIETY" as "SOCIETY" | "NEARBY" | "CITY", fulfillment: "DELIVERY" as "DELIVERY" | "PICKUP" });
   const [editingListing, setEditingListing] = useState<AdminListing | null>(null);
   const [newShop, setNewShop] = useState({ shopName: "", owner: "", category: "FOOD" });
 
@@ -218,13 +218,24 @@ export function MarketplaceView({
                 boosted: false,
                 rating: 5,
                 orders: 0,
+                scope: newListing.scope,
+                fulfillment: newListing.fulfillment,
               });
-              setNewListing({ title: "", seller: "Priya Sharma", category: "FOOD", price: "250" });
+              setNewListing({ title: "", seller: "Priya Sharma", category: "FOOD", price: "250", scope: "SOCIETY", fulfillment: "DELIVERY" });
             }}
           >
-            <input className="input" style={{ flex: 2, minWidth: 160 }} placeholder="New listing title…" value={newListing.title} onChange={(e) => setNewListing({ ...newListing, title: e.target.value })} />
-            <input className="input" style={{ flex: 1, minWidth: 120 }} placeholder="Seller" value={newListing.seller} onChange={(e) => setNewListing({ ...newListing, seller: e.target.value })} />
-            <input className="input" style={{ width: 90 }} type="number" placeholder="Price" value={newListing.price} onChange={(e) => setNewListing({ ...newListing, price: e.target.value })} />
+            <input className="input" style={{ flex: 2, minWidth: 150 }} placeholder="New listing title…" value={newListing.title} onChange={(e) => setNewListing({ ...newListing, title: e.target.value })} />
+            <input className="input" style={{ flex: 1, minWidth: 110 }} placeholder="Seller" value={newListing.seller} onChange={(e) => setNewListing({ ...newListing, seller: e.target.value })} />
+            <input className="input" style={{ width: 80 }} type="number" placeholder="Price" value={newListing.price} onChange={(e) => setNewListing({ ...newListing, price: e.target.value })} />
+            <select className="select" style={{ width: 120 }} value={newListing.scope} onChange={(e) => setNewListing({ ...newListing, scope: e.target.value as "SOCIETY" | "NEARBY" | "CITY" })}>
+              <option value="SOCIETY">My society</option>
+              <option value="NEARBY">Nearby 5 km</option>
+              <option value="CITY">City</option>
+            </select>
+            <select className="select" style={{ width: 105 }} value={newListing.fulfillment} onChange={(e) => setNewListing({ ...newListing, fulfillment: e.target.value as "DELIVERY" | "PICKUP" })}>
+              <option value="DELIVERY">Delivery</option>
+              <option value="PICKUP">Pickup</option>
+            </select>
             <button className="btn btn-primary btn-sm" type="submit">+ Add Listing</button>
           </form>
 
@@ -232,7 +243,16 @@ export function MarketplaceView({
             <div className="row" style={{ marginBottom: 12, padding: 10, background: "var(--bg)", borderRadius: 8, border: "1px solid var(--line)" }}>
               <input className="input" style={{ flex: 1 }} value={editingListing.title} onChange={(e) => setEditingListing({ ...editingListing, title: e.target.value })} />
               <input className="input" style={{ width: 95 }} type="number" value={editingListing.price} onChange={(e) => setEditingListing({ ...editingListing, price: Number(e.target.value) || 0 })} />
-              <button className="btn btn-primary btn-sm" onClick={() => { onUpdateListing(editingListing.id, { title: editingListing.title, price: editingListing.price }); setEditingListing(null); }}>Save</button>
+              <select className="select" style={{ width: 120 }} value={editingListing.scope ?? "SOCIETY"} onChange={(e) => setEditingListing({ ...editingListing, scope: e.target.value as "SOCIETY" | "NEARBY" | "CITY" })}>
+                <option value="SOCIETY">My society</option>
+                <option value="NEARBY">Nearby 5 km</option>
+                <option value="CITY">City</option>
+              </select>
+              <select className="select" style={{ width: 105 }} value={editingListing.fulfillment ?? "DELIVERY"} onChange={(e) => setEditingListing({ ...editingListing, fulfillment: e.target.value as "DELIVERY" | "PICKUP" })}>
+                <option value="DELIVERY">Delivery</option>
+                <option value="PICKUP">Pickup</option>
+              </select>
+              <button className="btn btn-primary btn-sm" onClick={() => { onUpdateListing(editingListing.id, { title: editingListing.title, price: editingListing.price, scope: editingListing.scope, fulfillment: editingListing.fulfillment }); setEditingListing(null); }}>Save</button>
               <button className="btn btn-sm" onClick={() => setEditingListing(null)}>Cancel</button>
             </div>
           ) : null}
@@ -240,15 +260,18 @@ export function MarketplaceView({
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Listing</th><th>Seller & Community</th><th>Category / Price</th><th>Rating / Orders</th><th>Status</th><th>Actions</th></tr>
+                <tr><th>Listing</th><th>Seller & Community</th><th>Category / Price</th><th>Scope & Delivery</th><th>Status</th><th>Actions</th></tr>
               </thead>
               <tbody>
                 {state.listings.map((l) => (
                   <tr key={l.id}>
                     <td><strong>{l.title}</strong> {l.boosted ? <span className="badge badge-pink">BOOSTED</span> : null}</td>
                     <td>{l.seller}<div className="kpi-sub">{l.community}</div></td>
-                    <td>{l.category} · <strong>₹{l.price}</strong></td>
-                    <td>{l.rating ? `${l.rating} ★` : "New"} · {l.orders} orders</td>
+                    <td>{l.category} · <strong>₹{l.price}</strong><div className="kpi-sub">{l.rating ? `${l.rating} ★` : "New"} · {l.orders} orders</div></td>
+                    <td>
+                      <span className="badge badge-blue">{l.scope ?? "SOCIETY"}</span>{" "}
+                      <span className="badge badge-green">{l.fulfillment ?? "DELIVERY"}</span>
+                    </td>
                     <td><span className={`badge ${l.status === "ACTIVE" ? "badge-green" : l.status === "PENDING" ? "badge-amber" : "badge-gray"}`}>{l.status}</span></td>
                     <td>
                       <select

@@ -27,9 +27,11 @@ export function EventsKittyView({
   onRemoveOuting: (id: string) => void;
 }) {
   const [tab, setTab] = useState<"events" | "stalls" | "kitties" | "outings">("events");
-  const [newEv, setNewEv] = useState({ title: "", host: "Priya Sharma", venue: "Clubhouse Lawn", price: "250" });
+  const [newEv, setNewEv] = useState({ title: "", host: "Priya Sharma", venue: "Clubhouse Lawn", price: "250", visibility: "SOCIETY" as "SOCIETY" | "NEARBY" | "CITY" });
+  const [editingEv, setEditingEv] = useState<AdminEvent | null>(null);
   const [newKitty, setNewKitty] = useState({ name: "", host: "Priya Sharma", pot: "16000", members: "8" });
   const [newOuting, setNewOuting] = useState({ title: "", place: "", cost: "₹200" });
+  const [editingOuting, setEditingOuting] = useState<AdminOuting | null>(null);
 
   return (
     <div className="card">
@@ -59,30 +61,64 @@ export function EventsKittyView({
                 rsvps: 0,
                 stallsBooked: 0,
                 status: "APPROVED",
+                visibility: newEv.visibility,
               });
-              setNewEv({ title: "", host: "Priya Sharma", venue: "Clubhouse Lawn", price: "250" });
+              setNewEv({ title: "", host: "Priya Sharma", venue: "Clubhouse Lawn", price: "250", visibility: "SOCIETY" });
             }}
           >
             <input className="input" style={{ flex: 2, minWidth: 160 }} placeholder="Event title…" value={newEv.title} onChange={(e) => setNewEv({ ...newEv, title: e.target.value })} />
             <input className="input" style={{ flex: 1, minWidth: 120 }} placeholder="Venue" value={newEv.venue} onChange={(e) => setNewEv({ ...newEv, venue: e.target.value })} />
             <input className="input" style={{ width: 90 }} type="number" placeholder="₹/head" value={newEv.price} onChange={(e) => setNewEv({ ...newEv, price: e.target.value })} />
+            <select className="select" style={{ width: 140 }} value={newEv.visibility} onChange={(e) => setNewEv({ ...newEv, visibility: e.target.value as "SOCIETY" | "NEARBY" | "CITY" })}>
+              <option value="SOCIETY">Only my society</option>
+              <option value="NEARBY">Nearby · 5 km</option>
+              <option value="CITY">My city</option>
+            </select>
             <button className="btn btn-primary btn-sm" type="submit">+ Add Event</button>
           </form>
+
+          {editingEv ? (
+            <div className="row" style={{ marginBottom: 12, padding: 10, background: "var(--bg)", borderRadius: 8, border: "1px solid var(--line)" }}>
+              <input className="input" style={{ flex: 2 }} value={editingEv.title} onChange={(e) => setEditingEv({ ...editingEv, title: e.target.value })} placeholder="Title" />
+              <input className="input" style={{ flex: 1 }} value={editingEv.venue} onChange={(e) => setEditingEv({ ...editingEv, venue: e.target.value })} placeholder="Venue" />
+              <input className="input" style={{ width: 85 }} type="number" value={editingEv.pricePerHead} onChange={(e) => setEditingEv({ ...editingEv, pricePerHead: Number(e.target.value) || 0 })} />
+              <select className="select" style={{ width: 135 }} value={editingEv.visibility ?? "SOCIETY"} onChange={(e) => setEditingEv({ ...editingEv, visibility: e.target.value as "SOCIETY" | "NEARBY" | "CITY" })}>
+                <option value="SOCIETY">Only my society</option>
+                <option value="NEARBY">Nearby · 5 km</option>
+                <option value="CITY">My city</option>
+              </select>
+              <button className="btn btn-primary btn-sm" onClick={() => { onUpdateEvent(editingEv.id, editingEv); setEditingEv(null); }}>Save</button>
+              <button className="btn btn-sm" onClick={() => setEditingEv(null)}>Cancel</button>
+            </div>
+          ) : null}
+
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Event</th><th>Host & Community</th><th>Schedule & Ticket</th><th>RSVPs / Stalls</th><th>Status</th><th>Actions</th></tr>
+                <tr><th>Event</th><th>Host & Community</th><th>Schedule & Ticket</th><th>Visibility</th><th>Status</th><th>Actions</th></tr>
               </thead>
               <tbody>
                 {state.events.map((ev) => (
                   <tr key={ev.id}>
                     <td><strong>{ev.title}</strong><div className="kpi-sub">{ev.venue}</div></td>
                     <td>{ev.host}<div className="kpi-sub">{ev.community}</div></td>
-                    <td>{ev.startsAt}<div className="kpi-sub">₹{ev.pricePerHead}/head</div></td>
-                    <td>{ev.rsvps} RSVPs · {ev.stallsBooked} stalls</td>
+                    <td>{ev.startsAt}<div className="kpi-sub">₹{ev.pricePerHead}/head · {ev.rsvps} RSVPs</div></td>
+                    <td>
+                      <select
+                        className="select"
+                        style={{ width: 128, fontSize: 12, padding: "4px 6px" }}
+                        value={ev.visibility ?? "SOCIETY"}
+                        onChange={(e) => onUpdateEvent(ev.id, { visibility: e.target.value as "SOCIETY" | "NEARBY" | "CITY" })}
+                      >
+                        <option value="SOCIETY">🏠 My society</option>
+                        <option value="NEARBY">📍 Nearby 5 km</option>
+                        <option value="CITY">🏙️ City</option>
+                      </select>
+                    </td>
                     <td><span className={`badge ${ev.status === "APPROVED" ? "badge-green" : ev.status === "PENDING" ? "badge-amber" : "badge-red"}`}>{ev.status}</span></td>
                     <td>
                       <div className="row">
+                        <button className="btn btn-sm" onClick={() => setEditingEv(ev)}>Edit</button>
                         {ev.status !== "APPROVED" ? <button className="btn btn-sm btn-green" onClick={() => onUpdateEvent(ev.id, { status: "APPROVED" })}>Approve</button> : null}
                         {ev.status !== "CANCELLED" ? <button className="btn btn-sm btn-amber" onClick={() => onUpdateEvent(ev.id, { status: "CANCELLED" })}>Cancel</button> : null}
                         <button className="btn btn-sm btn-red" onClick={() => onRemoveEvent(ev.id)}>Remove</button>
@@ -227,6 +263,17 @@ export function EventsKittyView({
             <input className="input" style={{ width: 95 }} placeholder="Cost" value={newOuting.cost} onChange={(e) => setNewOuting({ ...newOuting, cost: e.target.value })} />
             <button className="btn btn-primary btn-sm" type="submit">+ Add Outing</button>
           </form>
+
+          {editingOuting ? (
+            <div className="row" style={{ marginBottom: 12, padding: 10, background: "var(--bg)", borderRadius: 8, border: "1px solid var(--line)" }}>
+              <input className="input" style={{ flex: 2 }} value={editingOuting.title} onChange={(e) => setEditingOuting({ ...editingOuting, title: e.target.value })} placeholder="Title" />
+              <input className="input" style={{ flex: 1 }} value={editingOuting.place} onChange={(e) => setEditingOuting({ ...editingOuting, place: e.target.value })} placeholder="Place" />
+              <input className="input" style={{ width: 105 }} value={editingOuting.cost} onChange={(e) => setEditingOuting({ ...editingOuting, cost: e.target.value })} placeholder="Cost" />
+              <button className="btn btn-primary btn-sm" onClick={() => { onUpdateOuting(editingOuting.id, editingOuting); setEditingOuting(null); }}>Save</button>
+              <button className="btn btn-sm" onClick={() => setEditingOuting(null)}>Cancel</button>
+            </div>
+          ) : null}
+
           <div className="table-wrap">
             <table>
               <thead><tr><th>Outing</th><th>Community & Place</th><th>Schedule & Cost</th><th>Going</th><th>Status</th><th>Action</th></tr></thead>
@@ -240,6 +287,7 @@ export function EventsKittyView({
                     <td><span className={`badge ${o.active ? "badge-green" : "badge-gray"}`}>{o.active ? "LIVE" : "PAUSED"}</span></td>
                     <td>
                       <div className="row">
+                        <button className="btn btn-sm" onClick={() => setEditingOuting(o)}>Edit</button>
                         <button className="btn btn-sm" onClick={() => onUpdateOuting(o.id, { active: !o.active })}>{o.active ? "Pause" : "Activate"}</button>
                         <button className="btn btn-sm btn-red" onClick={() => onRemoveOuting(o.id)}>Remove</button>
                       </div>
@@ -290,7 +338,7 @@ export function SocietyHelpView({
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Category & Note</th><th>Requester</th><th>Responders</th><th>Status</th><th>Actions</th></tr>
+              <tr><th>Category & Note</th><th>Requester</th><th>10-Min Fallback</th><th>Status</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {state.urgentRequests.map((u) => (
@@ -298,9 +346,21 @@ export function SocietyHelpView({
                   <td>
                     <span className="badge badge-pink">{u.category}</span> <strong>{u.createdAt}</strong>
                     <div className="kpi-sub">{u.note}</div>
+                    <div className="kpi-sub">{u.responders} neighbours{u.resolutionMins ? ` · ${u.resolutionMins}m` : ""}</div>
                   </td>
                   <td>{u.requester}<div className="kpi-sub">{u.community}</div></td>
-                  <td>{u.responders} neighbours{u.resolutionMins ? ` · ${u.resolutionMins}m` : ""}</td>
+                  <td>
+                    <select
+                      className="select"
+                      style={{ width: 150, fontSize: 12, padding: "4px 6px" }}
+                      value={u.fallbackOption ?? "ASK_FIRST"}
+                      onChange={(e) => onUpdateUrgent(u.id, { fallbackOption: e.target.value as "ASK_FIRST" | "NEARBY" | "SOCIETY_ONLY" })}
+                    >
+                      <option value="ASK_FIRST">🙋‍♀️ Ask me first</option>
+                      <option value="NEARBY">📍 Nearby societies</option>
+                      <option value="SOCIETY_ONLY">🏠 Keep in society</option>
+                    </select>
+                  </td>
                   <td><span className={`badge ${u.status === "RESOLVED" ? "badge-green" : u.status === "FLAGGED" ? "badge-red" : "badge-amber"}`}>{u.status}</span></td>
                   <td>
                     <div className="row">

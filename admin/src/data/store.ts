@@ -46,6 +46,8 @@ export type AdminListing = {
   boosted: boolean;
   rating: number;
   orders: number;
+  scope?: "SOCIETY" | "NEARBY" | "CITY";
+  fulfillment?: "DELIVERY" | "PICKUP";
 };
 
 export type AdminShop = {
@@ -100,6 +102,7 @@ export type AdminEvent = {
   rsvps: number;
   stallsBooked: number;
   status: "APPROVED" | "PENDING" | "CANCELLED";
+  visibility?: "SOCIETY" | "NEARBY" | "CITY";
 };
 
 export type AdminStall = {
@@ -156,6 +159,7 @@ export type AdminUrgent = {
   responders: number;
   resolutionMins: number | null;
   createdAt: string;
+  fallbackOption?: "ASK_FIRST" | "NEARBY" | "SOCIETY_ONLY";
 };
 
 export type AdminWinner = {
@@ -240,10 +244,42 @@ export type AdminOuting = {
   active: boolean;
 };
 
+export type AdminFriendship = {
+  id: string;
+  fromUser: string;
+  toUser: string;
+  community: string;
+  status: "FRIEND" | "PENDING";
+  createdAt: string;
+};
+
+export type AdminUserActivity = {
+  id: string;
+  user: string;
+  category: "EVENT" | "OUTING" | "CONTACT" | "FRIEND" | "ORDER" | "SERVICE";
+  title: string;
+  detail: string;
+  createdAt: string;
+};
+
+export type AdminPlusAction = {
+  id: string;
+  emoji: string;
+  title: string;
+  subtitle: string;
+  route: string;
+  urgent: boolean;
+  enabled: boolean;
+};
+
 export type AdminState = {
   activeUsersToday: number;
   plans: AdminPlan[];
   outings: AdminOuting[];
+  friendships: AdminFriendship[];
+  userActivities: AdminUserActivity[];
+  plusActions: AdminPlusAction[];
+  inviteableSocieties: { id: string; name: string; area: string; distanceKm: number; invitesSent: number }[];
   spareSummary: { community: string; gas: number; medicine: number; power: number; child: number; ride: number }[];
   collaborations: { id: string; title: string; kind: "Bulk Buy" | "Co-Host" | "Referral"; author: string; community: string; active: boolean }[];
   users: AdminUser[];
@@ -281,7 +317,15 @@ export type AdminState = {
   tickets: AdminTicket[];
   cmsPages: { slug: string; title: string; updatedAt: string; content: string }[];
   languageStrings: { key: string; en: string; hi: string; te: string }[];
-  appSettings: { defaultLanguage: "English" | "Hindi" | "Telugu"; dpdpRetentionDays: number; referralRewardCoins: number };
+  appSettings: {
+    defaultLanguage: "English" | "हिंदी" | "తెలుగు" | "ಕನ್ನಡ" | "தமிழ்";
+    dpdpRetentionDays: number;
+    referralRewardCoins: number;
+    nearbyEventsDefault: boolean;
+    nearbyShopDefault: boolean;
+    nearbyProfileDefault: boolean;
+    nearbyRadiusKm: 1 | 3 | 5 | 10;
+  };
 };
 
 export const INITIAL_ADMIN_STATE: AdminState = {
@@ -294,6 +338,31 @@ export const INITIAL_ADMIN_STATE: AdminState = {
   outings: [
     { id: "out1", title: "Durgam Cheruvu Morning Walk + Filter Coffee", place: "Durgam Cheruvu Park", community: "My Home Bhooja", startsAt: "2026-11-30 07:00", cost: "₹150 split cab", cabPool: true, going: 8, active: true },
     { id: "out2", title: "Shilparamam Craft & Saree Trail", place: "Shilparamam, Madhapur", community: "Aparna Sarovar Zenith", startsAt: "2026-12-07 15:30", cost: "₹300 approx", cabPool: true, going: 6, active: true },
+  ],
+  friendships: [
+    { id: "fr1", fromUser: "Priya Sharma", toUser: "Ananya Reddy", community: "My Home Bhooja", status: "FRIEND", createdAt: "2026-11-20" },
+    { id: "fr2", fromUser: "Priya Sharma", toUser: "Kavitha Iyer", community: "My Home Bhooja", status: "FRIEND", createdAt: "2026-11-22" },
+    { id: "fr3", fromUser: "Priya Sharma", toUser: "Sneha Nair", community: "My Home Bhooja", status: "FRIEND", createdAt: "2026-11-25" },
+    { id: "fr4", fromUser: "Divya Menon", toUser: "Priya Sharma", community: "Aparna Sarovar Zenith", status: "PENDING", createdAt: "2026-12-01" },
+    { id: "fr5", fromUser: "Roshni Verma", toUser: "Priya Sharma", community: "My Home Bhooja", status: "PENDING", createdAt: "2026-12-02" },
+  ],
+  userActivities: [
+    { id: "ua1", user: "Priya Sharma", category: "EVENT", title: "Registered for Saree & Chai Evening", detail: "Clubhouse Lawn · ₹250/head", createdAt: "2h ago" },
+    { id: "ua2", user: "Priya Sharma", category: "CONTACT", title: "Commented on Ananya Reddy's post", detail: "Eggless almond & rose cookies", createdAt: "1h ago" },
+    { id: "ua3", user: "Priya Sharma", category: "ORDER", title: "Ordered from Kavitha's Home Tiffin", detail: "Morning Tiffin Box · ₹180", createdAt: "Yesterday" },
+    { id: "ua4", user: "Sneha Nair", category: "SERVICE", title: "Booked Lakshmi Tailoring & Falls/Pico", detail: "Home measurement pickup", createdAt: "2 days ago" },
+  ],
+  plusActions: [
+    { id: "pa1", emoji: "📝", title: "Post", subtitle: "Share news or ask your neighbours", route: "/new-post", urgent: false, enabled: true },
+    { id: "pa2", emoji: "🛍️", title: "Sell something", subtitle: "List an item or open your shop", route: "/new-listing", urgent: false, enabled: true },
+    { id: "pa3", emoji: "🎉", title: "Host an event", subtitle: "Kitty party, chai evening, workshop", route: "/new-post?mode=event", urgent: false, enabled: true },
+    { id: "pa4", emoji: "🌤️", title: "Plan a weekend", subtitle: "Outings and trips with sakhis", route: "/new-outing", urgent: false, enabled: true },
+    { id: "pa5", emoji: "🆘", title: "Urgent help", subtitle: "Gas, medicine, ride, milk", route: "/urgent-new", urgent: true, enabled: true },
+  ],
+  inviteableSocieties: [
+    { id: "ns1", name: "Emerald Heights", area: "Gachibowli", distanceKm: 0.9, invitesSent: 4 },
+    { id: "ns2", name: "Green Meadows", area: "Financial District", distanceKm: 4.7, invitesSent: 7 },
+    { id: "ns3", name: "Sunrise Enclave", area: "Madhapur", distanceKm: 7.8, invitesSent: 2 },
   ],
   spareSummary: [
     { community: "My Home Bhooja", gas: 2, medicine: 5, power: 4, child: 3, ride: 2 },
@@ -604,6 +673,10 @@ export const INITIAL_ADMIN_STATE: AdminState = {
     defaultLanguage: "English",
     dpdpRetentionDays: 90,
     referralRewardCoins: 50,
+    nearbyEventsDefault: true,
+    nearbyShopDefault: true,
+    nearbyProfileDefault: false,
+    nearbyRadiusKm: 5,
   },
 };
 

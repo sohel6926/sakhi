@@ -19,6 +19,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { CommunitiesView, MarketplaceView } from "./components/CommunityAndMarket";
 import { EventsKittyView, SocietyHelpView } from "./components/EventsAndHelp";
+import { FriendsAndActivityView } from "./components/FriendsAndActivity";
 import { DashboardView, UsersVerificationView } from "./components/OverviewAndUsers";
 import { ContentSafetyView, ScoreRewardsView } from "./components/RewardsAndSafety";
 import {
@@ -41,6 +42,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={17} />, roles: ["SUPER_ADMIN", "TRUST_OFFICER", "COMMUNITY_MANAGER", "SUPPORT"] },
   { id: "users", label: "Users & Verification", icon: <Users size={17} />, roles: ["SUPER_ADMIN", "TRUST_OFFICER", "SUPPORT"] },
+  { id: "friendsActivity", label: "Friends, Activity & + Menu", icon: <Users size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER", "TRUST_OFFICER"] },
   { id: "communities", label: "Communities & RWA", icon: <Building2 size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER"] },
   { id: "marketplace", label: "Marketplace (Bazaar)", icon: <ShoppingBag size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER"] },
   { id: "plans", label: "Plans & Subscriptions", icon: <CreditCard size={17} />, roles: ["SUPER_ADMIN", "COMMUNITY_MANAGER"] },
@@ -193,6 +195,37 @@ export default function App() {
             />
           )}
 
+          {currentItem.id === "friendsActivity" && (
+            <FriendsAndActivityView
+              state={state}
+              onAddFriendship={(f) => setState((s) => ({ ...s, friendships: [f, ...s.friendships] }))}
+              onUpdateFriendship={(id, patch) =>
+                setState((s) => ({ ...s, friendships: s.friendships.map((f) => (f.id === id ? { ...f, ...patch } : f)) }))
+              }
+              onRemoveFriendship={(id) => setState((s) => ({ ...s, friendships: s.friendships.filter((f) => f.id !== id) }))}
+              onAddActivity={(a) => setState((s) => ({ ...s, userActivities: [a, ...s.userActivities] }))}
+              onUpdateActivity={(id, patch) =>
+                setState((s) => ({ ...s, userActivities: s.userActivities.map((a) => (a.id === id ? { ...a, ...patch } : a)) }))
+              }
+              onRemoveActivity={(id) => setState((s) => ({ ...s, userActivities: s.userActivities.filter((a) => a.id !== id) }))}
+              onAddPlusAction={(p) => setState((s) => ({ ...s, plusActions: [...s.plusActions, p] }))}
+              onUpdatePlusAction={(id, patch) =>
+                setState((s) => ({ ...s, plusActions: s.plusActions.map((p) => (p.id === id ? { ...p, ...patch } : p)) }))
+              }
+              onRemovePlusAction={(id) => setState((s) => ({ ...s, plusActions: s.plusActions.filter((p) => p.id !== id) }))}
+              onAddInviteableSociety={(soc) => setState((s) => ({ ...s, inviteableSocieties: [soc, ...s.inviteableSocieties] }))}
+              onUpdateInviteableSociety={(id, patch) =>
+                setState((s) => ({
+                  ...s,
+                  inviteableSocieties: s.inviteableSocieties.map((soc) => (soc.id === id ? { ...soc, ...patch } : soc)),
+                }))
+              }
+              onRemoveInviteableSociety={(id) =>
+                setState((s) => ({ ...s, inviteableSocieties: s.inviteableSocieties.filter((soc) => soc.id !== id) }))
+              }
+            />
+          )}
+
           {currentItem.id === "communities" && (
             <CommunitiesView
               communities={state.communities}
@@ -252,6 +285,37 @@ export default function App() {
                 setState((s) => ({ ...s, users: s.users.map((u) => (u.id === id ? { ...u, ...patch } : u)) }))
               }
               onRemoveUser={(id) => setState((s) => ({ ...s, users: s.users.filter((u) => u.id !== id) }))}
+            />
+          )}
+
+          {currentItem.id === "friendsActivity" && (
+            <FriendsAndActivityView
+              state={state}
+              onAddFriendship={(f) => setState((s) => ({ ...s, friendships: [f, ...s.friendships] }))}
+              onUpdateFriendship={(id, patch) =>
+                setState((s) => ({ ...s, friendships: s.friendships.map((f) => (f.id === id ? { ...f, ...patch } : f)) }))
+              }
+              onRemoveFriendship={(id) => setState((s) => ({ ...s, friendships: s.friendships.filter((f) => f.id !== id) }))}
+              onAddActivity={(a) => setState((s) => ({ ...s, userActivities: [a, ...s.userActivities] }))}
+              onUpdateActivity={(id, patch) =>
+                setState((s) => ({ ...s, userActivities: s.userActivities.map((a) => (a.id === id ? { ...a, ...patch } : a)) }))
+              }
+              onRemoveActivity={(id) => setState((s) => ({ ...s, userActivities: s.userActivities.filter((a) => a.id !== id) }))}
+              onAddPlusAction={(p) => setState((s) => ({ ...s, plusActions: [...s.plusActions, p] }))}
+              onUpdatePlusAction={(id, patch) =>
+                setState((s) => ({ ...s, plusActions: s.plusActions.map((p) => (p.id === id ? { ...p, ...patch } : p)) }))
+              }
+              onRemovePlusAction={(id) => setState((s) => ({ ...s, plusActions: s.plusActions.filter((p) => p.id !== id) }))}
+              onAddInviteableSociety={(soc) => setState((s) => ({ ...s, inviteableSocieties: [soc, ...s.inviteableSocieties] }))}
+              onUpdateInviteableSociety={(id, patch) =>
+                setState((s) => ({
+                  ...s,
+                  inviteableSocieties: s.inviteableSocieties.map((soc) => (soc.id === id ? { ...soc, ...patch } : soc)),
+                }))
+              }
+              onRemoveInviteableSociety={(id) =>
+                setState((s) => ({ ...s, inviteableSocieties: s.inviteableSocieties.filter((soc) => soc.id !== id) }))
+              }
             />
           )}
 
