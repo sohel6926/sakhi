@@ -22,7 +22,12 @@ export default function Events() {
 
   return (
     <Screen>
-      <H1>{tab === "kitty" ? "Kitty & Events 🎉" : "Weekend Plans 🌤️"}</H1>
+      <Row style={{ justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+        <H1 style={{ flex: 1 }}>{tab === "kitty" ? "Kitty & Events 🎉" : "Weekend Plans 🌤️"}</H1>
+        {tab === "kitty" ? (
+          <Button title="＋ Create an Event" small kind="primary" onPress={() => router.push("/new-post?mode=event")} />
+        ) : null}
+      </Row>
       <P muted>Host it, split it, remember it: without one WhatsApp fight.</P>
       {tab === "kitty" ? <KittyAndEvents /> : <Weekend />}
     </Screen>
@@ -74,10 +79,7 @@ function KittyAndEvents() {
         </GradientCard>
       ))}
 
-      <Row style={{ justifyContent: "space-between" }}>
-        <SectionHeader title="Upcoming near you" />
-        <Button title="＋ Host" small kind="secondary" onPress={() => router.push("/new-post?mode=event")} />
-      </Row>
+      <SectionHeader title="Upcoming near you" />
       {events.data?.map((e) => {
         const d = eventDate(e.startsAt);
         return (
