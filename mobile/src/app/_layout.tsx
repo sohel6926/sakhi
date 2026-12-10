@@ -1,52 +1,111 @@
-import { Stack } from "expo-router";
+import { router, Stack, usePathname, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Pressable, Text, View } from "react-native";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { SessionProvider, useSession } from "@/lib/session";
 import { colors } from "@/lib/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+const FOOTER_TABS = [
+  { key: "home", title: "Home", emoji: "🏠", to: "/home" },
+  { key: "events", title: "Events", emoji: "🎉", to: "/events" },
+  { key: "bazaar", title: "Bazaar", emoji: "🛍️", to: "/bazaar" },
+  { key: "help", title: "Help", emoji: "🤲", to: "/help" },
+  { key: "ai", title: "AI", emoji: "🤖", to: "/ai" },
+  { key: "me", title: "Me", emoji: "👤", to: "/me" },
+] as const;
+
+function activeFooterKey(pathname: string): string {
+  if (pathname.startsWith("/event") || pathname.startsWith("/outing") || pathname.startsWith("/kitty") || pathname.startsWith("/new-outing")) return "events";
+  if (pathname.startsWith("/listing") || pathname.startsWith("/new-listing") || pathname.startsWith("/create-store")) return "bazaar";
+  if (pathname.startsWith("/service") || pathname.startsWith("/urgent")) return "help";
+  if (pathname.startsWith("/wallet") || pathname.startsWith("/settings") || pathname.startsWith("/plans")) return "me";
+  return "home";
+}
+
+function PersistentFooter() {
+  const pathname = usePathname();
+  const insets = useSafeAreaInsets();
+  const active = activeFooterKey(pathname);
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        backgroundColor: "#fff",
+        borderTopWidth: 1,
+        borderTopColor: colors.line,
+        paddingTop: 6,
+        paddingBottom: Math.max(6, insets.bottom),
+      }}
+    >
+      {FOOTER_TABS.map((t) => {
+        const focused = active === t.key;
+        return (
+          <Pressable
+            key={t.key}
+            onPress={() => router.replace(t.to as any)}
+            style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 2 }}
+          >
+            <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.55 }}>{t.emoji}</Text>
+            <Text style={{ fontSize: 11, fontWeight: "600", color: focused ? colors.pink : colors.muted }}>{t.title}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 function Root() {
-  const { ready } = useSession();
+  const { ready, token, me } = useSession();
+  const segments = useSegments();
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
   if (!ready) return null;
+
+  const inTabs = segments[0] === "(tabs)";
+  const inAuth = segments[0] === "(auth)";
+  const showPersistentFooter = Boolean(token && me && !inTabs && !inAuth);
+
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.bg },
-        headerTintColor: colors.pink,
-        headerTitleStyle: { color: colors.ink, fontWeight: "700" },
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: colors.bg },
-      }}
-    >
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="plans" options={{ presentation: "modal" }} />
-      <Stack.Screen name="leaderboard" options={{ headerShown: true, title: "Sakhi of the Week" }} />
-      <Stack.Screen name="new-post" options={{ presentation: "modal", headerShown: true, title: "New post" }} />
-      <Stack.Screen name="new-listing" options={{ presentation: "modal", headerShown: true, title: "Sell something" }} />
-      <Stack.Screen name="create-store" options={{ presentation: "modal", headerShown: true, title: "Create a Store" }} />
-      <Stack.Screen name="wallet" options={{ headerShown: true, title: "Virtual Wallet" }} />
-      <Stack.Screen name="new-outing" options={{ presentation: "modal", headerShown: true, title: "Plan a weekend" }} />
-      <Stack.Screen name="event-detail" options={{ headerShown: true, title: "Event details" }} />
-      <Stack.Screen name="outing-detail" options={{ headerShown: true, title: "Weekend plan details" }} />
-      <Stack.Screen name="listing-detail" options={{ headerShown: true, title: "Store details" }} />
-      <Stack.Screen name="service-detail" options={{ headerShown: true, title: "Service details" }} />
-      <Stack.Screen name="post-detail" options={{ headerShown: true, title: "Post & comments" }} />
-      <Stack.Screen name="friends" options={{ headerShown: true, title: "Friends Circle" }} />
-      <Stack.Screen name="member-detail" options={{ headerShown: true, title: "Sakhi Profile" }} />
-      <Stack.Screen name="activity" options={{ headerShown: true, title: "My Activity" }} />
-      <Stack.Screen name="nearby" options={{ headerShown: true, title: "Nearby societies" }} />
-      <Stack.Screen name="urgent-new" options={{ presentation: "modal", headerShown: true, title: "Ask for urgent help" }} />
-      <Stack.Screen name="kitty" options={{ headerShown: true, title: "Kitty pot" }} />
-      <Stack.Screen name="settings" options={{ headerShown: true, title: "Account & privacy" }} />
-    </Stack>
+    <View style={{ flex: 1 }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg },
+          headerTintColor: colors.pink,
+          headerTitleStyle: { color: colors.ink, fontWeight: "700" },
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.bg },
+        }}
+      >
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="plans" options={{ presentation: "modal" }} />
+        <Stack.Screen name="leaderboard" options={{ headerShown: true, title: "Sakhi of the Week" }} />
+        <Stack.Screen name="new-post" options={{ presentation: "modal", headerShown: true, title: "New post" }} />
+        <Stack.Screen name="new-listing" options={{ presentation: "modal", headerShown: true, title: "Sell something" }} />
+        <Stack.Screen name="create-store" options={{ presentation: "modal", headerShown: true, title: "Create a Store" }} />
+        <Stack.Screen name="wallet" options={{ headerShown: true, title: "Virtual Wallet" }} />
+        <Stack.Screen name="new-outing" options={{ presentation: "modal", headerShown: true, title: "Plan a weekend" }} />
+        <Stack.Screen name="event-detail" options={{ headerShown: true, title: "Event details" }} />
+        <Stack.Screen name="outing-detail" options={{ headerShown: true, title: "Weekend plan details" }} />
+        <Stack.Screen name="listing-detail" options={{ headerShown: true, title: "Store details" }} />
+        <Stack.Screen name="service-detail" options={{ headerShown: true, title: "Service details" }} />
+        <Stack.Screen name="post-detail" options={{ headerShown: true, title: "Post & comments" }} />
+        <Stack.Screen name="friends" options={{ headerShown: true, title: "Friends Circle" }} />
+        <Stack.Screen name="member-detail" options={{ headerShown: true, title: "Sakhi Profile" }} />
+        <Stack.Screen name="activity" options={{ headerShown: true, title: "My Activity" }} />
+        <Stack.Screen name="nearby" options={{ headerShown: true, title: "Nearby societies" }} />
+        <Stack.Screen name="urgent-new" options={{ presentation: "modal", headerShown: true, title: "Ask for urgent help" }} />
+        <Stack.Screen name="kitty" options={{ headerShown: true, title: "Kitty pot" }} />
+        <Stack.Screen name="settings" options={{ headerShown: true, title: "Account & privacy" }} />
+      </Stack>
+      {showPersistentFooter ? <PersistentFooter /> : null}
+    </View>
   );
 }
 
