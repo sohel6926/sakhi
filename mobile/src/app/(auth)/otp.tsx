@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -55,7 +56,7 @@ export default function Otp() {
           <View style={s.card}>
             <View style={s.titleRow}>
               <LinearGradient colors={gradients.brand} style={s.iconBadge}>
-                <Text style={{ fontSize: 20 }}>🛡️</Text>
+                <Ionicons name="shield-checkmark" size={20} color="#fff" />
               </LinearGradient>
               <View style={{ flex: 1 }}>
                 <Text style={s.title}>Enter the Code</Text>
@@ -67,12 +68,12 @@ export default function Otp() {
 
             {existing === "1" ? (
               <View style={[s.banner, { backgroundColor: colors.greenSoft }]}>
-                <Text style={{ fontSize: 15 }}>👋</Text>
+                <Ionicons name="checkmark-circle" size={18} color={colors.green} style={{ marginTop: 1 }} />
                 <Text style={s.bannerText}>Welcome back! You're already a registered member — verify your OTP to log in immediately.</Text>
               </View>
             ) : (
               <View style={[s.banner, { backgroundColor: colors.pinkSoft }]}>
-                <Text style={{ fontSize: 15 }}>✨</Text>
+                <Ionicons name="sparkles" size={18} color={colors.pinkDark} style={{ marginTop: 1 }} />
                 <Text style={s.bannerText}>New number — verify your OTP to continue setting up your profile & community details.</Text>
               </View>
             )}

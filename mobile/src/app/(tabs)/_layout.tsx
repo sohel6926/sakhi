@@ -1,14 +1,11 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Redirect, Tabs } from "expo-router";
-import { Text } from "react-native";
 import { useSession } from "@/lib/session";
 import { colors } from "@/lib/theme";
 
-function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
-  return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.55 }}>{emoji}</Text>;
-}
-const icon = (emoji: string) =>
+const icon = (active: keyof typeof Ionicons.glyphMap, inactive: keyof typeof Ionicons.glyphMap) =>
   function Icon({ focused }: { focused: boolean }) {
-    return <TabIcon emoji={emoji} focused={focused} />;
+    return <Ionicons name={focused ? active : inactive} size={22} color={focused ? colors.pink : colors.muted} />;
   };
 
 export default function TabsLayout() {
@@ -24,12 +21,12 @@ export default function TabsLayout() {
         tabBarStyle: { borderTopColor: colors.line },
       }}
     >
-      <Tabs.Screen name="home" options={{ title: "Home", tabBarIcon: icon("🏠") }} />
-      <Tabs.Screen name="events" options={{ title: "Events", tabBarIcon: icon("🎉") }} />
-      <Tabs.Screen name="bazaar" options={{ title: "Bazaar", tabBarIcon: icon("🛍️") }} />
-      <Tabs.Screen name="help" options={{ title: "Help", tabBarIcon: icon("🤲") }} />
-      <Tabs.Screen name="ai" options={{ title: "AI", tabBarIcon: icon("🤖") }} />
-      <Tabs.Screen name="me" options={{ title: "Me", tabBarIcon: icon("👤") }} />
+      <Tabs.Screen name="home" options={{ title: "Home", tabBarIcon: icon("home", "home-outline") }} />
+      <Tabs.Screen name="events" options={{ title: "Events", tabBarIcon: icon("calendar", "calendar-outline") }} />
+      <Tabs.Screen name="bazaar" options={{ title: "Bazaar", tabBarIcon: icon("bag-handle", "bag-handle-outline") }} />
+      <Tabs.Screen name="help" options={{ title: "Help", tabBarIcon: icon("hand-left", "hand-left-outline") }} />
+      <Tabs.Screen name="ai" options={{ title: "AI", tabBarIcon: icon("sparkles", "sparkles-outline") }} />
+      <Tabs.Screen name="me" options={{ title: "Me", tabBarIcon: icon("person", "person-outline") }} />
     </Tabs>
   );
 }

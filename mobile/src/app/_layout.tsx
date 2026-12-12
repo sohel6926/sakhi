@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, usePathname, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -10,12 +11,12 @@ import { colors } from "@/lib/theme";
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const FOOTER_TABS = [
-  { key: "home", title: "Home", emoji: "🏠", to: "/home" },
-  { key: "events", title: "Events", emoji: "🎉", to: "/events" },
-  { key: "bazaar", title: "Bazaar", emoji: "🛍️", to: "/bazaar" },
-  { key: "help", title: "Help", emoji: "🤲", to: "/help" },
-  { key: "ai", title: "AI", emoji: "🤖", to: "/ai" },
-  { key: "me", title: "Me", emoji: "👤", to: "/me" },
+  { key: "home", title: "Home", active: "home" as const, inactive: "home-outline" as const, to: "/home" },
+  { key: "events", title: "Events", active: "calendar" as const, inactive: "calendar-outline" as const, to: "/events" },
+  { key: "bazaar", title: "Bazaar", active: "bag-handle" as const, inactive: "bag-handle-outline" as const, to: "/bazaar" },
+  { key: "help", title: "Help", active: "hand-left" as const, inactive: "hand-left-outline" as const, to: "/help" },
+  { key: "ai", title: "AI", active: "sparkles" as const, inactive: "sparkles-outline" as const, to: "/ai" },
+  { key: "me", title: "Me", active: "person" as const, inactive: "person-outline" as const, to: "/me" },
 ] as const;
 
 function activeFooterKey(pathname: string): string {
@@ -49,7 +50,7 @@ function PersistentFooter() {
             onPress={() => router.replace(t.to as any)}
             style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 2 }}
           >
-            <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.55 }}>{t.emoji}</Text>
+            <Ionicons name={focused ? t.active : t.inactive} size={22} color={focused ? colors.pink : colors.muted} />
             <Text style={{ fontSize: 11, fontWeight: "600", color: focused ? colors.pink : colors.muted }}>{t.title}</Text>
           </Pressable>
         );

@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -9,10 +10,10 @@ import { colors, gradients } from "@/lib/theme";
 import { handleError } from "@/lib/useApi";
 
 const FOOTER_HIGHLIGHTS = [
-  { emoji: "👭", label: "Meet women\nin your society", bg: colors.purpleSoft },
-  { emoji: "🎉", label: "Kitty parties\n& events", bg: colors.pinkSoft },
-  { emoji: "🛍️", label: "Buy & sell\ninside your gate", bg: colors.amberSoft },
-  { emoji: "🆘", label: "Urgent help\nin minutes", bg: colors.redSoft },
+  { icon: "people" as const, color: colors.purple, label: "Meet women\nin your society", bg: colors.purpleSoft, urgent: false },
+  { icon: "calendar" as const, color: colors.pinkDark, label: "Kitty parties\n& events", bg: colors.pinkSoft, urgent: false },
+  { icon: "bag-handle" as const, color: "#D97706", label: "Buy & sell\ninside your gate", bg: colors.amberSoft, urgent: false },
+  { icon: "alert-circle" as const, color: colors.red, label: "Urgent help\nin minutes", bg: colors.redSoft, urgent: true },
 ];
 
 export default function Phone() {
@@ -42,7 +43,7 @@ export default function Phone() {
           <View style={s.card}>
             <View style={s.titleRow}>
               <LinearGradient colors={gradients.brand} style={s.iconBadge}>
-                <Text style={{ fontSize: 20 }}>📞</Text>
+                <Ionicons name="call" size={20} color="#fff" />
               </LinearGradient>
               <View style={{ flex: 1 }}>
                 <Text style={s.title}>Your Mobile Number</Text>
@@ -69,12 +70,12 @@ export default function Phone() {
             </View>
 
             <View style={[s.infoBox, { backgroundColor: colors.purpleSoft }]}>
-              <Text style={{ fontSize: 16 }}>🔒</Text>
+              <Ionicons name="lock-closed" size={18} color={colors.purple} style={{ marginTop: 1 }} />
               <Text style={s.infoText}>Your number is never shown to anyone in the app: not to neighbours, not to buyers.</Text>
             </View>
 
             <View style={[s.infoBox, { backgroundColor: colors.pinkSoft }]}>
-              <Text style={{ fontSize: 16 }}>👩</Text>
+              <Ionicons name="person-add" size={18} color={colors.pinkDark} style={{ marginTop: 1 }} />
               <Text style={s.infoText}>
                 <Text style={{ fontWeight: "700", color: colors.pinkDark }}>Already registered?</Text> Verify your mobile number to log in immediately. New members will continue to add their details.
               </Text>
@@ -93,7 +94,7 @@ export default function Phone() {
             {FOOTER_HIGHLIGHTS.map((h) => (
               <View key={h.label} style={s.hlItem}>
                 <View style={[s.hlIcon, { backgroundColor: h.bg }]}>
-                  <Text style={{ fontSize: 20 }}>{h.emoji}</Text>
+                  <Ionicons name={h.icon} size={22} color={h.color} />
                 </View>
                 <Text style={s.hlLabel}>{h.label}</Text>
               </View>

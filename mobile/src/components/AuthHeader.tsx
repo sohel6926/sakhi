@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -7,13 +8,16 @@ export function AuthHeader() {
   return (
     <LinearGradient colors={["#FBD6E6", "#FCEAF2", "#FBF7FA"]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={s.wrap}>
       <Pressable onPress={() => router.back()} style={({ pressed }) => [s.backBtn, pressed && { opacity: 0.75 }]} hitSlop={10}>
-        <Text style={{ color: colors.pink, fontSize: 18, fontWeight: "700" }}>←</Text>
+        <Ionicons name="arrow-back" size={18} color={colors.pink} />
       </Pressable>
 
       <View style={s.row}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={s.hindi}>सखी</Text>
-          <Text style={s.brand}>Sakhi ♡</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Text style={s.brand}>Sakhi</Text>
+            <Ionicons name="heart" size={24} color={colors.pink} />
+          </View>
           <Text style={s.tag}>Your society. Your sisterhood.{"\n"}Your business.</Text>
         </View>
         <View style={s.imgWrap}>
