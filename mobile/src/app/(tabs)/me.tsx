@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { Pressable, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, Row, Screen, SectionHeader, Small } from "@/components/ui";
+import { showAlert } from "@/lib/alert";
 import { useSession } from "@/lib/session";
 import { colors, gradients, rupees } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
@@ -24,10 +25,24 @@ const ACTION_LABEL: Record<string, string> = {
 const TIERS = ["🌱", "🥉", "🥈", "🥇", "💎"];
 
 export default function MeTab() {
-  const { me, refresh } = useSession();
+  const { me, refresh, signOut } = useSession();
   const detail = useApi<ScoreDetail>("/me/score");
   if (!me) return null;
   const weekTotal = detail.data?.thisWeek.reduce((n, r) => n + r.points, 0) ?? 0;
+
+  function handleLogout() {
+    showAlert("Log out of Sakhi?", "You can sign back in anytime using your mobile number.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Log out",
+        style: "destructive",
+        onPress: async () => {
+          await signOut();
+          router.replace("/welcome");
+        },
+      },
+    ]);
+  }
 
   return (
     <Screen onRefresh={() => (refresh(), detail.reload())}>
@@ -211,6 +226,8 @@ export default function MeTab() {
           </Card>
         </Pressable>
       ))}
+
+      <Button title="🚪 Log Out" kind="secondary" onPress={handleLogout} />
     </Screen>
   );
 }
