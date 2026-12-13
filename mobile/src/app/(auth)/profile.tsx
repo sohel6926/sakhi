@@ -1,9 +1,14 @@
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
-import { Avatar, Badge, Button, Card, Chip, H1, H2, Input, P, Row, Screen, Small } from "@/components/ui";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { BlendedArt, SakhiTopBar, WavyFooter } from "@/components/AuthHeader";
+import { Avatar, Card, Chip, H2, Input, Row, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { colors, gradients } from "@/lib/theme";
 import type { ProfileDetails, ProfilePrompt } from "@/lib/types";
 import { handleError } from "@/lib/useApi";
 
@@ -210,48 +215,166 @@ export default function Profile() {
     }
   }
 
+function IconField({
+  label,
+  required,
+  icon,
+  value,
+  onChangeText,
+  placeholder,
+  autoFocus,
+}: {
+  label: string;
+  required?: boolean;
+  icon: keyof typeof Ionicons.glyphMap;
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder: string;
+  autoFocus?: boolean;
+}) {
   return (
-    <Screen edges={["bottom"]}>
-      <H1>{isEdit ? "Edit your profile ✨" : "What should we call you?"}</H1>
-      <P muted>
-        {isEdit
-          ? "Update your intro, hobbies, and icebreakers anytime. Everything below your name is optional."
-          : "This is how your neighbours will see you. Fill in as much or as little as you like — everything after your name is optional."}
-      </P>
-
-      <Row>
-        <Badge label="Name required" tone="pink" />
-        <Badge label="All profile details optional" tone="purple" />
-      </Row>
-
-      <Card>
-        <H2>The Basics</H2>
-        <Input label="Full name" value={name} onChangeText={setName} placeholder="Priya Sharma" autoFocus={!isEdit} />
-        <Row gap={12}>
-          <Avatar name={name || "S"} size={52} />
-          <Small style={{ flex: 1 }}>You can stay photo-free. Many women do at first. Your initials work fine.</Small>
-        </Row>
-        <Input label="What do you do? (optional)" value={occupation} onChangeText={setOccupation} placeholder="Home baker, tailor, tutor, homemaker…" />
-        <Input
-          label="Age or age group (optional)"
-          value={age}
-          onChangeText={setAge}
-          placeholder="e.g. 32 or pick a group below"
+    <View style={{ gap: 6 }}>
+      <Text style={ps.fieldLabel}>
+        {label}
+        {required ? <Text style={{ color: colors.pink }}> *</Text> : null}
+      </Text>
+      <View style={ps.iconInputBox}>
+        <Ionicons name={icon} size={18} color="#9A8FA8" />
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor="#B3ACBD"
+          autoFocus={autoFocus}
+          style={ps.iconInput}
         />
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          {AGE_GROUPS.map((g) => (
-            <Chip key={g} label={g} active={age === g} onPress={() => setAge(age === g ? "" : g)} />
-          ))}
-        </View>
-        <Input label="Hometown / originally from (optional)" value={hometown} onChangeText={setHometown} placeholder="Jaipur, Chennai, Lucknow…" />
-        <Input label="Education / college (optional)" value={education} onChangeText={setEducation} placeholder="B.Com, NIFT, Osmania University…" />
-        <ChipGroup
-          label="Languages you speak (optional)"
-          options={LANGUAGES}
-          selected={languages}
-          onToggle={(v) => setLanguages((prev) => toggleItem(prev, v))}
-        />
-      </Card>
+      </View>
+    </View>
+  );
+}
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <View style={{ gap: 14 }}>
+          <SakhiTopBar />
+
+          <View style={{ paddingHorizontal: 18, gap: 10 }}>
+            <View style={ps.heroRow}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={ps.h1}>{isEdit ? "Edit your profile ✨" : "What should we call you?"}</Text>
+                <View style={ps.pinkLine} />
+              </View>
+              <BlendedArt source={require("../../../assets/profile-clipboard.jpg")} style={{ width: 92, height: 92 }} />
+            </View>
+
+            <Text style={ps.sub}>
+              {isEdit
+                ? "Update your intro, hobbies, and icebreakers anytime. Everything below your name is optional."
+                : "This is how your neighbours will see you. Fill in as much or as little as you like — everything after your name is optional."}
+            </Text>
+
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              <View style={[ps.pillBadge, { backgroundColor: colors.pinkSoft }]}>
+                <Text style={[ps.pillBadgeText, { color: colors.pinkDark }]}>Name required</Text>
+                <Ionicons name="checkmark" size={13} color={colors.pinkDark} />
+              </View>
+              <View style={[ps.pillBadge, { backgroundColor: colors.purpleSoft }]}>
+                <Text style={[ps.pillBadgeText, { color: colors.purple }]}>All profile details optional</Text>
+                <Ionicons name="information-circle-outline" size={14} color={colors.purple} />
+              </View>
+            </View>
+          </View>
+
+          <View style={ps.mainCard}>
+            <View style={ps.sectionPill}>
+              <LinearGradient colors={gradients.brand} style={ps.sectionIcon}>
+                <Ionicons name="person" size={16} color="#fff" />
+              </LinearGradient>
+              <Text style={ps.sectionTitle}>The Basics</Text>
+            </View>
+
+            <IconField
+              label="Full name"
+              required
+              icon="person-outline"
+              value={name}
+              onChangeText={setName}
+              placeholder="Priya Sharma"
+              autoFocus={!isEdit}
+            />
+
+            <View style={ps.avatarNote}>
+              <Avatar name={name || "S"} size={46} />
+              <Small style={{ flex: 1, color: "#4A4458" }}>You can stay photo-free. Many women do at first. Your initials work fine.</Small>
+            </View>
+
+            <IconField
+              label="What do you do? (optional)"
+              icon="briefcase-outline"
+              value={occupation}
+              onChangeText={setOccupation}
+              placeholder="Home baker, tailor, tutor, homemaker…"
+            />
+
+            <IconField
+              label="Age or age group (optional)"
+              icon="calendar-outline"
+              value={age}
+              onChangeText={setAge}
+              placeholder="e.g. 32 or pick a group below"
+            />
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {AGE_GROUPS.map((g) => (
+                <Chip key={g} label={g} active={age === g} onPress={() => setAge(age === g ? "" : g)} />
+              ))}
+            </View>
+
+            <IconField
+              label="Hometown / originally from (optional)"
+              icon="location-outline"
+              value={hometown}
+              onChangeText={setHometown}
+              placeholder="e.g. Jaipur, Chennai, Lucknow..."
+            />
+
+            <IconField
+              label="Education / college (optional)"
+              icon="school-outline"
+              value={education}
+              onChangeText={setEducation}
+              placeholder="B.Com, NIFT, Osmania University…"
+            />
+
+            <ChipGroup
+              label="Languages you speak (optional)"
+              options={LANGUAGES}
+              selected={languages}
+              onToggle={(v) => setLanguages((prev) => toggleItem(prev, v))}
+            />
+
+            <Pressable
+              onPress={() => save(false)}
+              disabled={name.trim().length < 2 || loading}
+              style={({ pressed }) => [{ marginTop: 4, opacity: name.trim().length < 2 || loading ? 0.5 : pressed ? 0.9 : 1 }]}
+            >
+              <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={ps.ctaBtn}>
+                <Text style={ps.ctaText}>{loading ? "Saving..." : isEdit ? "Save Profile →" : "Continue →"}</Text>
+              </LinearGradient>
+            </Pressable>
+
+            {!isEdit ? (
+              <Pressable
+                onPress={() => save(true)}
+                disabled={name.trim().length < 2 || loading}
+                style={({ pressed }) => [{ alignItems: "center", paddingVertical: 6, opacity: name.trim().length < 2 || loading ? 0.45 : pressed ? 0.7 : 1 }]}
+              >
+                <Text style={{ color: colors.pinkDark, fontWeight: "700", fontSize: 13 }}>Skip optional details & continue</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          <View style={{ paddingHorizontal: 16, gap: 14 }}>
 
       <Card>
         <H2>About Yourself (optional)</H2>
@@ -365,15 +488,62 @@ export default function Profile() {
         ) : null}
       </Card>
 
-      <Button title={isEdit ? "Save Profile" : "Continue"} onPress={() => save(false)} disabled={name.trim().length < 2} loading={loading} />
-      {!isEdit ? (
-        <Button
-          title="Skip optional details & continue"
-          kind="ghost"
-          onPress={() => save(true)}
-          disabled={name.trim().length < 2 || loading}
-        />
-      ) : null}
-    </Screen>
+          <Pressable
+            onPress={() => save(false)}
+            disabled={name.trim().length < 2 || loading}
+            style={({ pressed }) => [{ opacity: name.trim().length < 2 || loading ? 0.5 : pressed ? 0.9 : 1 }]}
+          >
+            <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={ps.ctaBtn}>
+              <Text style={ps.ctaText}>{loading ? "Saving..." : isEdit ? "Save Profile →" : "Continue →"}</Text>
+            </LinearGradient>
+          </Pressable>
+          </View>
+        </View>
+
+        <WavyFooter />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
+
+const ps = StyleSheet.create({
+  heroRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  h1: { fontSize: 25, fontWeight: "900", color: colors.ink, letterSpacing: -0.5, lineHeight: 30 },
+  pinkLine: { width: 110, height: 3, borderRadius: 2, backgroundColor: "#F472B6", marginTop: 2 },
+  sub: { fontSize: 13.5, lineHeight: 19, color: "#4A4458" },
+  pillBadge: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  pillBadgeText: { fontSize: 12, fontWeight: "700" },
+  mainCard: {
+    marginHorizontal: 16,
+    backgroundColor: "#fff",
+    borderRadius: 24,
+    padding: 18,
+    gap: 13,
+    borderWidth: 1,
+    borderColor: colors.line,
+    shadowColor: "#7B3FA0",
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
+  },
+  sectionPill: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#FBF1F6", alignSelf: "flex-start", paddingRight: 16, borderRadius: 999 },
+  sectionIcon: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  sectionTitle: { fontSize: 16, fontWeight: "800", color: colors.ink },
+  fieldLabel: { fontSize: 13, fontWeight: "700", color: colors.ink },
+  iconInputBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderWidth: 1.3,
+    borderColor: "#E4D7EC",
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    backgroundColor: "#fff",
+  },
+  iconInput: { flex: 1, fontSize: 15, color: colors.ink, outlineStyle: "none" as any },
+  avatarNote: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F7F2FA", padding: 12, borderRadius: 14 },
+  ctaBtn: { borderRadius: 999, paddingVertical: 15, alignItems: "center", justifyContent: "center" },
+  ctaText: { color: "#fff", fontSize: 16, fontWeight: "800" },
+});

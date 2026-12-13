@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AuthHeader } from "@/components/AuthHeader";
+import { AuthHeader, BlendedArt, WavyFooter } from "@/components/AuthHeader";
 import { api } from "@/lib/api";
 import { nextRoute, useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
@@ -120,12 +120,12 @@ export default function Otp() {
             )}
 
             <View style={{ alignItems: "center", marginTop: 4 }}>
-              <Image source={require("../../../assets/otp-shield.jpg")} style={{ width: 120, height: 112 }} resizeMode="contain" />
+              <BlendedArt source={require("../../../assets/otp-shield.jpg")} style={{ width: 132, height: 118 }} />
             </View>
           </View>
         </View>
 
-        <LinearGradient colors={["#FCE4EE", "#E0407B", "#9B3FA8"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 14, marginTop: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24 }} />
+        <WavyFooter />
       </ScrollView>
     </SafeAreaView>
   );

@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AuthHeader } from "@/components/AuthHeader";
+import { AuthHeader, WavyFooter } from "@/components/AuthHeader";
 import { api } from "@/lib/api";
 import { colors, gradients } from "@/lib/theme";
 import { handleError } from "@/lib/useApi";
@@ -100,7 +100,7 @@ export default function Phone() {
               </View>
             ))}
           </View>
-          <LinearGradient colors={["#FCE4EE", "#E0407B", "#9B3FA8"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 14, marginTop: 14, borderTopLeftRadius: 24, borderTopRightRadius: 24 }} />
+          <WavyFooter />
         </View>
       </ScrollView>
     </SafeAreaView>

@@ -16,7 +16,9 @@ export default function AuthLayout() {
       <Stack.Screen name="welcome" options={{ headerShown: false }} />
       <Stack.Screen name="phone" options={{ headerShown: false }} />
       <Stack.Screen name="otp" options={{ headerShown: false }} />
-      <Stack.Screen name="verify" options={{ headerBackVisible: false }} />
+      <Stack.Screen name="profile" options={{ headerShown: false }} />
+      <Stack.Screen name="community" options={{ headerShown: false }} />
+      <Stack.Screen name="verify" options={{ headerShown: false }} />
       <Stack.Screen name="pending" options={{ headerShown: false }} />
     </Stack>
   );
