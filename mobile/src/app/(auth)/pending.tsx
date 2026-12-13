@@ -95,7 +95,7 @@ export default function Pending() {
           </View>
         </View>
 
-        <WavyFooter showCityscape />
+        <WavyFooter showHomesFooter />
       </ScrollView>
     </SafeAreaView>
   );

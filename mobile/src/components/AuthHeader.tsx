@@ -118,72 +118,90 @@ export function SakhiTopBar({ showBack = true, onBack }: { showBack?: boolean; o
   );
 }
 
-export function WavyFooter({ showCityscape = false }: { showCityscape?: boolean }) {
+export function WavyFooter({
+  showCityscape = false,
+  showHomesFooter = false,
+}: {
+  showCityscape?: boolean;
+  showHomesFooter?: boolean;
+}) {
   const bldgLeftId = useSvgId("bldgLeft");
   const bldgRightId = useSvgId("bldgRight");
   const waveGradId = useSvgId("footerWaveGrad");
   const backWaveId = useSvgId("footerBackWave");
   return (
-    <View style={[s.footerOuter, { minHeight: showCityscape ? 148 : 72 }]} pointerEvents="none">
-      {showCityscape ? (
-        <Svg width="100%" height={98} viewBox="0 0 400 98" preserveAspectRatio="none" style={{ marginBottom: -22 }}>
+    <View style={[s.footerOuter, { minHeight: showHomesFooter ? 172 : showCityscape ? 156 : 72 }]} pointerEvents="none">
+      {showHomesFooter ? (
+        <Image
+          source={require("../../assets/verified-footer-homes.png")}
+          style={{ width: "100%", height: 120, marginBottom: -22 }}
+          resizeMode="cover"
+        />
+      ) : showCityscape ? (
+        <Svg width="100%" height={102} viewBox="0 0 400 102" preserveAspectRatio="none" style={{ marginBottom: -18 }}>
           <Defs>
             <SvgGradient id={bldgLeftId} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#F5D0E6" stopOpacity="0.9" />
-              <Stop offset="100%" stopColor="#FBEBF4" stopOpacity="0.3" />
+              <Stop offset="0%" stopColor="#F3B8D8" stopOpacity="0.95" />
+              <Stop offset="100%" stopColor="#FDEAF4" stopOpacity="0.45" />
             </SvgGradient>
             <SvgGradient id={bldgRightId} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#EADAF5" stopOpacity="0.9" />
-              <Stop offset="100%" stopColor="#F8F1FC" stopOpacity="0.3" />
+              <Stop offset="0%" stopColor="#DFC6F5" stopOpacity="0.95" />
+              <Stop offset="100%" stopColor="#F7EEFC" stopOpacity="0.45" />
             </SvgGradient>
           </Defs>
 
-          {/* Left pastel apartment silhouettes */}
-          <Rect x="28" y="34" width="32" height="50" rx="3" fill={`url(#${bldgLeftId})`} />
-          <Rect x="64" y="18" width="40" height="66" rx="3" fill={`url(#${bldgLeftId})`} />
-          <Rect x="108" y="42" width="26" height="42" rx="3" fill={`url(#${bldgRightId})`} />
-          {/* Tiny windows */}
-          <Rect x="34" y="42" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.7" />
-          <Rect x="46" y="42" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.7" />
-          <Rect x="34" y="54" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.7" />
-          <Rect x="46" y="54" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.7" />
-          <Rect x="71" y="26" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
-          <Rect x="83" y="26" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
-          <Rect x="71" y="39" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
-          <Rect x="83" y="39" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
-          <Rect x="71" y="52" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
-          <Rect x="83" y="52" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
+          {/* Left pastel skyline */}
+          <Rect x="16" y="42" width="24" height="52" rx="3" fill={`url(#${bldgLeftId})`} />
+          <Rect x="44" y="24" width="32" height="70" rx="3" fill={`url(#${bldgLeftId})`} />
+          <Rect x="80" y="34" width="28" height="60" rx="3" fill={`url(#${bldgRightId})`} />
+          <Rect x="112" y="48" width="22" height="46" rx="3" fill={`url(#${bldgLeftId})`} />
+          {/* Left windows */}
+          <Rect x="50" y="32" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="62" y="32" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="50" y="44" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="62" y="44" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="50" y="56" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="62" y="56" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="86" y="42" width="5" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="96" y="42" width="5" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="86" y="54" width="5" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="96" y="54" width="5" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
 
-          {/* Right pastel apartment silhouettes */}
-          <Rect x="270" y="38" width="28" height="46" rx="3" fill={`url(#${bldgLeftId})`} />
-          <Rect x="302" y="20" width="38" height="64" rx="3" fill={`url(#${bldgRightId})`} />
-          <Rect x="344" y="34" width="30" height="50" rx="3" fill={`url(#${bldgLeftId})`} />
-          <Rect x="309" y="28" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
-          <Rect x="322" y="28" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
-          <Rect x="309" y="41" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
-          <Rect x="322" y="41" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
-          <Rect x="351" y="42" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.7" />
-          <Rect x="361" y="42" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.7" />
+          {/* Right pastel skyline */}
+          <Rect x="266" y="46" width="22" height="48" rx="3" fill={`url(#${bldgRightId})`} />
+          <Rect x="292" y="32" width="30" height="62" rx="3" fill={`url(#${bldgLeftId})`} />
+          <Rect x="326" y="22" width="34" height="72" rx="3" fill={`url(#${bldgRightId})`} />
+          <Rect x="364" y="40" width="24" height="54" rx="3" fill={`url(#${bldgLeftId})`} />
+          {/* Right windows */}
+          <Rect x="298" y="40" width="5" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="309" y="40" width="5" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="298" y="52" width="5" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="309" y="52" width="5" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="333" y="30" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="345" y="30" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="333" y="42" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
+          <Rect x="345" y="42" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.85" />
 
-          {/* Rounded pastel green & purple trees */}
-          <Circle cx="122" cy="66" r="13" fill="#86EFAC" fillOpacity="0.85" />
-          <Rect x="120.5" y="75" width="3" height="12" fill="#8B5CF6" fillOpacity="0.45" />
-          <Circle cx="144" cy="70" r="10" fill="#C084FC" fillOpacity="0.55" />
-          <Rect x="142.8" y="77" width="2.4" height="10" fill="#8B5CF6" fillOpacity="0.4" />
+          {/* Rounded purple & green trees seated into ground */}
+          <Circle cx="122" cy="70" r="13" fill="#A855F7" fillOpacity="0.45" />
+          <Rect x="120.5" y="80" width="3" height="14" fill="#7C3AED" fillOpacity="0.5" />
+          <Circle cx="144" cy="74" r="10" fill="#4ADE80" fillOpacity="0.75" />
+          <Rect x="142.8" y="82" width="2.4" height="12" fill="#16A34A" fillOpacity="0.5" />
 
-          <Circle cx="262" cy="68" r="11" fill="#C084FC" fillOpacity="0.55" />
-          <Rect x="260.8" y="76" width="2.4" height="10" fill="#8B5CF6" fillOpacity="0.4" />
-          <Circle cx="284" cy="65" r="13" fill="#86EFAC" fillOpacity="0.85" />
-          <Rect x="282.5" y="74" width="3" height="12" fill="#8B5CF6" fillOpacity="0.45" />
+          <Circle cx="258" cy="74" r="10" fill="#4ADE80" fillOpacity="0.75" />
+          <Rect x="256.8" y="82" width="2.4" height="12" fill="#16A34A" fillOpacity="0.5" />
+          <Circle cx="280" cy="70" r="13" fill="#A855F7" fillOpacity="0.45" />
+          <Rect x="278.5" y="80" width="3" height="14" fill="#7C3AED" fillOpacity="0.5" />
 
-          {/* Center pulse rings + location pin */}
-          <Circle cx="200" cy="78" r="34" fill="#F472B6" fillOpacity="0.08" />
-          <Circle cx="200" cy="78" r="20" fill="#F472B6" fillOpacity="0.14" />
+          {/* Ground concentric ripple rings + pink location pin */}
+          <Circle cx="200" cy="86" r="46" fill="#F472B6" fillOpacity="0.09" />
+          <Circle cx="200" cy="86" r="28" fill="#F472B6" fillOpacity="0.15" />
+          <Circle cx="200" cy="86" r="14" fill="#F472B6" fillOpacity="0.22" />
           <Path
-            d="M200 32C191.7 32 185 38.7 185 47C185 58.2 200 72 200 72C200 72 215 58.2 215 47C215 38.7 208.3 32 200 32Z"
+            d="M200 32C191.2 32 184 39.2 184 48C184 60 200 75 200 75C200 75 216 60 216 48C216 39.2 208.8 32 200 32Z"
             fill="#E0407B"
           />
-          <Circle cx="200" cy="46.5" r="5.5" fill="#FFFFFF" />
+          <Circle cx="200" cy="47.5" r="5.5" fill="#FFFFFF" />
         </Svg>
       ) : null}
 

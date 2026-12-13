@@ -94,7 +94,7 @@ export default function Verify() {
                 </View>
                 <View style={s.pinkLine} />
               </View>
-              <BlendedArt source={require("../../../assets/verify-woman.png")} style={{ width: 116, height: 116 }} />
+              <BlendedArt source={require("../../../assets/verify-woman.png")} style={{ width: 134, height: 122, marginRight: -12 }} />
             </View>
 
             <Text style={s.sub}>

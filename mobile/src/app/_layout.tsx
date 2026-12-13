@@ -68,6 +68,7 @@ const PRELOAD_ASSETS = [
   require("../../assets/society-thumb.jpg"),
   require("../../assets/verify-woman.png"),
   require("../../assets/verified-shield.png"),
+  require("../../assets/verified-footer-homes.png"),
 ];
 
 function Root() {
