@@ -1,8 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useId } from "react";
 import { Image, ImageSourcePropType, ImageStyle, Pressable, StyleProp, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Rect, Stop } from "react-native-svg";
 import { colors } from "@/lib/theme";
+
+function useSvgId(prefix: string) {
+  return `${prefix}_${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+}
 
 export function BlendedArt({ source, style }: { source: ImageSourcePropType; style: StyleProp<ImageStyle> }) {
   return <Image source={source} style={style} resizeMode="contain" />;
@@ -10,10 +15,11 @@ export function BlendedArt({ source, style }: { source: ImageSourcePropType; sty
 
 /** Brand heart with two women silhouettes matching Sakhi reference logo */
 export function SakhiHeartLogo({ size = 34 }: { size?: number }) {
+  const gradId = useSvgId("heartGrad");
   return (
     <Svg width={size} height={size * 0.92} viewBox="0 0 44 40" fill="none">
       <Defs>
-        <SvgGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+        <SvgGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0%" stopColor="#FF5A8A" />
           <Stop offset="50%" stopColor="#E0407B" />
           <Stop offset="100%" stopColor="#8B2D9B" />
@@ -21,7 +27,7 @@ export function SakhiHeartLogo({ size = 34 }: { size?: number }) {
       </Defs>
       <Path
         d="M22 37C22 37 4 25.5 4 13.5C4 7.8 8.5 3.5 14 3.5C17.6 3.5 20.6 5.4 22 8.1C23.4 5.4 26.4 3.5 30 3.5C35.5 3.5 40 7.8 40 13.5C40 25.5 22 37 22 37Z"
-        stroke="url(#heartGrad)"
+        stroke={`url(#${gradId})`}
         strokeWidth="3.5"
         fill="rgba(253,220,235,0.75)"
       />
@@ -35,23 +41,25 @@ export function SakhiHeartLogo({ size = 34 }: { size?: number }) {
 
 /** Seamless continuous pink-to-white wavy top backdrop (no hard dividing line) */
 export function WavyTopBackdrop({ height = 250 }: { height?: number }) {
+  const bgId = useSvgId("topBg");
+  const ribId = useSvgId("waveRibbon");
   return (
     <View style={[{ position: "absolute", top: 0, left: 0, right: 0, height, overflow: "hidden" }]} pointerEvents="none">
       <Svg width="100%" height="100%" viewBox="0 0 400 250" preserveAspectRatio="none">
         <Defs>
-          <SvgGradient id="topBg" x1="0" y1="0" x2="0.85" y2="1">
+          <SvgGradient id={bgId} x1="0" y1="0" x2="0.85" y2="1">
             <Stop offset="0%" stopColor="#F29AC6" stopOpacity="1" />
             <Stop offset="42%" stopColor="#F9CBE2" stopOpacity="0.95" />
             <Stop offset="82%" stopColor="#FDEFF6" stopOpacity="0.55" />
             <Stop offset="100%" stopColor="#FBF7FA" stopOpacity="0" />
           </SvgGradient>
-          <SvgGradient id="waveRibbon" x1="0" y1="0" x2="1" y2="0.5">
+          <SvgGradient id={ribId} x1="0" y1="0" x2="1" y2="0.5">
             <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.65" />
             <Stop offset="100%" stopColor="#FBCFE8" stopOpacity="0.35" />
           </SvgGradient>
         </Defs>
-        <Rect x="0" y="0" width="400" height="250" fill="url(#topBg)" />
-        <Path d="M-10 34 Q140 -12 260 58 T410 42 L410 0 L-10 0 Z" fill="url(#waveRibbon)" />
+        <Rect x="0" y="0" width="400" height="250" fill={`url(#${bgId})`} />
+        <Path d="M-10 34 Q140 -12 260 58 T410 42 L410 0 L-10 0 Z" fill={`url(#${ribId})`} />
         <Path d="M-10 165 Q110 120 225 170 T410 140 L410 250 L-10 250 Z" fill="#FBF7FA" fillOpacity="0.72" />
         <Path d="M-10 198 Q130 162 250 198 T410 175 L410 250 L-10 250 Z" fill="#FBF7FA" />
       </Svg>
@@ -111,25 +119,29 @@ export function SakhiTopBar({ showBack = true, onBack }: { showBack?: boolean; o
 }
 
 export function WavyFooter({ showCityscape = false }: { showCityscape?: boolean }) {
+  const bldgLeftId = useSvgId("bldgLeft");
+  const bldgRightId = useSvgId("bldgRight");
+  const waveGradId = useSvgId("footerWaveGrad");
+  const backWaveId = useSvgId("footerBackWave");
   return (
-    <View style={s.footerOuter} pointerEvents="none">
+    <View style={[s.footerOuter, { minHeight: showCityscape ? 148 : 72 }]} pointerEvents="none">
       {showCityscape ? (
         <Svg width="100%" height={98} viewBox="0 0 400 98" preserveAspectRatio="none" style={{ marginBottom: -22 }}>
           <Defs>
-            <SvgGradient id="bldgLeft" x1="0" y1="0" x2="0" y2="1">
+            <SvgGradient id={bldgLeftId} x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0%" stopColor="#F5D0E6" stopOpacity="0.9" />
               <Stop offset="100%" stopColor="#FBEBF4" stopOpacity="0.3" />
             </SvgGradient>
-            <SvgGradient id="bldgRight" x1="0" y1="0" x2="0" y2="1">
+            <SvgGradient id={bldgRightId} x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0%" stopColor="#EADAF5" stopOpacity="0.9" />
               <Stop offset="100%" stopColor="#F8F1FC" stopOpacity="0.3" />
             </SvgGradient>
           </Defs>
 
           {/* Left pastel apartment silhouettes */}
-          <Rect x="28" y="34" width="32" height="50" rx="3" fill="url(#bldgLeft)" />
-          <Rect x="64" y="18" width="40" height="66" rx="3" fill="url(#bldgLeft)" />
-          <Rect x="108" y="42" width="26" height="42" rx="3" fill="url(#bldgRight)" />
+          <Rect x="28" y="34" width="32" height="50" rx="3" fill={`url(#${bldgLeftId})`} />
+          <Rect x="64" y="18" width="40" height="66" rx="3" fill={`url(#${bldgLeftId})`} />
+          <Rect x="108" y="42" width="26" height="42" rx="3" fill={`url(#${bldgRightId})`} />
           {/* Tiny windows */}
           <Rect x="34" y="42" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.7" />
           <Rect x="46" y="42" width="6" height="6" rx="1" fill="#FFFFFF" fillOpacity="0.7" />
@@ -143,9 +155,9 @@ export function WavyFooter({ showCityscape = false }: { showCityscape?: boolean 
           <Rect x="83" y="52" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
 
           {/* Right pastel apartment silhouettes */}
-          <Rect x="270" y="38" width="28" height="46" rx="3" fill="url(#bldgLeft)" />
-          <Rect x="302" y="20" width="38" height="64" rx="3" fill="url(#bldgRight)" />
-          <Rect x="344" y="34" width="30" height="50" rx="3" fill="url(#bldgLeft)" />
+          <Rect x="270" y="38" width="28" height="46" rx="3" fill={`url(#${bldgLeftId})`} />
+          <Rect x="302" y="20" width="38" height="64" rx="3" fill={`url(#${bldgRightId})`} />
+          <Rect x="344" y="34" width="30" height="50" rx="3" fill={`url(#${bldgLeftId})`} />
           <Rect x="309" y="28" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
           <Rect x="322" y="28" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
           <Rect x="309" y="41" width="7" height="7" rx="1" fill="#FFFFFF" fillOpacity="0.75" />
@@ -178,19 +190,19 @@ export function WavyFooter({ showCityscape = false }: { showCityscape?: boolean 
       {/* Sweeping layered S-curve SVG wave */}
       <Svg width="100%" height={72} viewBox="0 0 400 72" preserveAspectRatio="none">
         <Defs>
-          <SvgGradient id="footerWaveGrad" x1="0" y1="0" x2="1" y2="0.2">
+          <SvgGradient id={waveGradId} x1="0" y1="0" x2="1" y2="0.2">
             <Stop offset="0%" stopColor="#EC4899" />
             <Stop offset="48%" stopColor="#DB2777" />
             <Stop offset="100%" stopColor="#7E22CE" />
           </SvgGradient>
-          <SvgGradient id="footerBackWave" x1="0" y1="0" x2="1" y2="0">
+          <SvgGradient id={backWaveId} x1="0" y1="0" x2="1" y2="0">
             <Stop offset="0%" stopColor="#F9A8D4" stopOpacity="0.95" />
             <Stop offset="50%" stopColor="#DDD6FE" stopOpacity="0.85" />
             <Stop offset="100%" stopColor="#F0ABFC" stopOpacity="0.95" />
           </SvgGradient>
         </Defs>
-        <Path d="M0 32 Q95 4 210 34 T400 18 L400 72 L0 72 Z" fill="url(#footerBackWave)" />
-        <Path d="M0 44 Q115 16 235 46 T400 30 L400 72 L0 72 Z" fill="url(#footerWaveGrad)" />
+        <Path d="M0 32 Q95 4 210 34 T400 18 L400 72 L0 72 Z" fill={`url(#${backWaveId})`} />
+        <Path d="M0 44 Q115 16 235 46 T400 30 L400 72 L0 72 Z" fill={`url(#${waveGradId})`} />
       </Svg>
     </View>
   );
@@ -222,5 +234,5 @@ const s = StyleSheet.create({
   topBarRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   centerLogo: { flexDirection: "row", alignItems: "center", gap: 5 },
   centerBrand: { color: "#7B1D6F", fontSize: 25, fontWeight: "900", letterSpacing: -0.5 },
-  footerOuter: { marginTop: 14, width: "100%", overflow: "hidden" },
+  footerOuter: { marginTop: 14, width: "100%", overflow: "hidden", flexShrink: 0 },
 });
