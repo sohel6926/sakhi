@@ -13,33 +13,38 @@ const tabIcon = (
   function TabBadge({ focused }: { focused: boolean }) {
     if (focused) {
       return (
-        <View style={{ alignItems: "center", justifyContent: "center" }}>
-          <LinearGradient
-            colors={gradients.brand}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              paddingHorizontal: 14,
-              paddingVertical: 5,
-              borderRadius: 16,
-              alignItems: "center",
-              justifyContent: "center",
-              shadowColor: colors.pink,
-              shadowOpacity: 0.25,
-              shadowRadius: 6,
-              shadowOffset: { width: 0, height: 2 },
-            }}
-          >
-            <Ionicons name={active} size={19} color="#fff" />
-          </LinearGradient>
-          <Text style={{ fontSize: 10.5, fontWeight: "800", color: colors.pinkDark, marginTop: 2 }}>{label}</Text>
-        </View>
+        <LinearGradient
+          colors={["#FF4D88", "#D82B7D", "#8B2D9B"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            minWidth: 58,
+            height: 50,
+            paddingHorizontal: 10,
+            borderRadius: 20,
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 2,
+            shadowColor: colors.pink,
+            shadowOpacity: 0.28,
+            shadowRadius: 8,
+            shadowOffset: { width: 0, height: 3 },
+            elevation: 4,
+          }}
+        >
+          <Ionicons name={active} size={20} color="#fff" />
+          <Text style={{ fontSize: 10, fontWeight: "800", color: "#fff" }} numberOfLines={1}>
+            {label}
+          </Text>
+        </LinearGradient>
       );
     }
     return (
-      <View style={{ alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name={inactive} size={21} color={colors.muted} />
-        <Text style={{ fontSize: 10.5, fontWeight: "600", color: colors.muted, marginTop: 3 }}>{label}</Text>
+      <View style={{ alignItems: "center", justifyContent: "center", gap: 3 }}>
+        <Ionicons name={inactive} size={21} color="#2D2638" />
+        <Text style={{ fontSize: 10.5, fontWeight: "600", color: "#2D2638" }} numberOfLines={1}>
+          {label}
+        </Text>
       </View>
     );
   };
@@ -53,19 +58,29 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarShowLabel: false,
         tabBarStyle: {
+          position: "absolute",
+          left: 12,
+          right: 12,
+          bottom: 12,
           height: 68,
-          paddingTop: 6,
-          paddingBottom: 8,
-          backgroundColor: "#fff",
-          borderTopWidth: 1,
-          borderTopColor: "#F2E7F5",
-          borderTopLeftRadius: 22,
-          borderTopRightRadius: 22,
+          paddingHorizontal: 6,
+          paddingTop: 4,
+          paddingBottom: 4,
+          backgroundColor: "#FFFFFF",
+          borderTopWidth: 0,
+          borderRadius: 28,
+          borderWidth: 1,
+          borderColor: "#F3E8F6",
           shadowColor: "#7B3FA0",
-          shadowOpacity: 0.08,
-          shadowRadius: 12,
-          shadowOffset: { width: 0, height: -4 },
-          elevation: 8,
+          shadowOpacity: 0.14,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 10,
+        },
+        tabBarItemStyle: {
+          height: 60,
+          justifyContent: "center",
+          alignItems: "center",
         },
       }}
     >

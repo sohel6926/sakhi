@@ -28,7 +28,7 @@ export default function Events() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
       <WavyTopBackdrop height={150} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 105 }} showsVerticalScrollIndicator={false}>
         <Row style={{ justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           <Row gap={10} style={{ flex: 1 }}>
             <Pressable onPress={() => router.push("/me")}>

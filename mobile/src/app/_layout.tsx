@@ -35,19 +35,23 @@ function PersistentFooter() {
   return (
     <View
       style={{
+        position: "absolute",
+        left: 12,
+        right: 12,
+        bottom: Math.max(10, insets.bottom),
+        height: 66,
         flexDirection: "row",
-        backgroundColor: "#fff",
-        borderTopWidth: 1,
-        borderTopColor: "#F2E7F5",
-        borderTopLeftRadius: 22,
-        borderTopRightRadius: 22,
-        paddingTop: 8,
-        paddingBottom: Math.max(8, insets.bottom),
+        alignItems: "center",
+        backgroundColor: "#FFFFFF",
+        borderRadius: 28,
+        borderWidth: 1,
+        borderColor: "#F3E8F6",
+        paddingHorizontal: 6,
         shadowColor: "#7B3FA0",
-        shadowOpacity: 0.08,
-        shadowRadius: 12,
-        shadowOffset: { width: 0, height: -4 },
-        elevation: 8,
+        shadowOpacity: 0.14,
+        shadowRadius: 16,
+        shadowOffset: { width: 0, height: 6 },
+        elevation: 10,
       }}
     >
       {FOOTER_TABS.map((t) => {
@@ -56,21 +60,32 @@ function PersistentFooter() {
           <Pressable
             key={t.key}
             onPress={() => router.replace(t.to as any)}
-            style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 2 }}
+            style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
           >
             {focused ? (
               <LinearGradient
-                colors={gradients.brand}
+                colors={["#FF4D88", "#D82B7D", "#8B2D9B"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={{ paddingHorizontal: 14, paddingVertical: 5, borderRadius: 16 }}
+                style={{
+                  minWidth: 56,
+                  height: 48,
+                  paddingHorizontal: 10,
+                  borderRadius: 20,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 2,
+                }}
               >
                 <Ionicons name={t.active} size={19} color="#fff" />
+                <Text style={{ fontSize: 10, fontWeight: "800", color: "#fff" }}>{t.title}</Text>
               </LinearGradient>
             ) : (
-              <Ionicons name={t.inactive} size={21} color={colors.muted} />
+              <View style={{ alignItems: "center", justifyContent: "center", gap: 3 }}>
+                <Ionicons name={t.inactive} size={21} color="#2D2638" />
+                <Text style={{ fontSize: 10.5, fontWeight: "600", color: "#2D2638" }}>{t.title}</Text>
+              </View>
             )}
-            <Text style={{ fontSize: 10.5, fontWeight: focused ? "800" : "600", color: focused ? colors.pinkDark : colors.muted }}>{t.title}</Text>
           </Pressable>
         );
       })}

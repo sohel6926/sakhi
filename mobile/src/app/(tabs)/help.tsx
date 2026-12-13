@@ -49,7 +49,7 @@ export default function Help() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
       <WavyTopBackdrop height={150} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 105 }} showsVerticalScrollIndicator={false}>
         {/* Top Bar matching Sakhi Services Reference */}
         <Row style={{ justifyContent: "space-between" }}>
           <Row gap={10}>

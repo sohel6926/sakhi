@@ -4,7 +4,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, Image, Modal, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, LinearGradient as SvgGrad, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGrad, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Badge, Button, GradientCard, Note, P, Row, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -13,16 +13,100 @@ import { colors, eventDate, formatTower, gradients, rupees, timeAgo } from "@/li
 import type { EventItem, FriendsOverview, Post, Urgent } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
-const QUICK = [
-  { icon: "sparkles" as const, color: "#EC4899", bg: "#FCE7F3", label: "Kitty & Events", to: "/events", sos: false },
-  { icon: "sunny" as const, color: "#EA580C", bg: "#FFEDD5", label: "Weekend Plans", to: "/events?tab=weekend", sos: false },
-  { icon: "bag-handle" as const, color: "#DB2777", bg: "#FDF2F8", label: "Bazaar", to: "/bazaar", sos: false },
-  { icon: "cut" as const, color: "#7C3AED", bg: "#F3E8FF", label: "Services", to: "/help", sos: false },
-  { icon: "alert" as const, color: "#fff", bg: "#EF4444", label: "Urgent", to: "/help?tab=urgent", sos: true },
-  { icon: "hardware-chip" as const, color: "#6366F1", bg: "#EEF2FF", label: "AI Studio", to: "/ai", sos: false },
-  { icon: "trophy" as const, color: "#D97706", bg: "#FEF3C7", label: "Leaderboard", to: "/leaderboard", sos: false },
-  { icon: "diamond" as const, color: "#0284C7", bg: "#E0F2FE", label: "Plans", to: "/plans", sos: false },
-] as const;
+type TileKey = "events" | "weekend" | "bazaar" | "services" | "urgent" | "ai" | "leaderboard" | "plans";
+
+const QUICK: { key: TileKey; label: string; to: string }[] = [
+  { key: "events", label: "Kitty & Events", to: "/events" },
+  { key: "weekend", label: "Weekend Plans", to: "/events?tab=weekend" },
+  { key: "bazaar", label: "Bazaar", to: "/bazaar" },
+  { key: "services", label: "Services", to: "/help" },
+  { key: "urgent", label: "Urgent", to: "/help?tab=urgent" },
+  { key: "ai", label: "AI Studio", to: "/ai" },
+  { key: "leaderboard", label: "Leaderboard", to: "/leaderboard" },
+  { key: "plans", label: "Plans", to: "/plans" },
+];
+
+function QuickTileIcon({ k }: { k: TileKey }) {
+  switch (k) {
+    case "events":
+      return (
+        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
+          <Path d="M8 28L14 11L25 22L8 28Z" fill="#F59E0B" />
+          <Path d="M11 19.5L19 24" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" />
+          <Circle cx="24" cy="9" r="2.2" fill="#EC4899" />
+          <Circle cx="29" cy="14" r="2" fill="#8B5CF6" />
+          <Circle cx="18" cy="6" r="1.8" fill="#3B82F6" />
+          <Path d="M23 14C25 11 28 11 30 9" stroke="#F43F5E" strokeWidth="1.8" strokeLinecap="round" />
+        </Svg>
+      );
+    case "weekend":
+      return (
+        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
+          <Circle cx="16" cy="14" r="7" fill="#FBBF24" />
+          <Path d="M16 4V6M16 22V24M6 14H8M24 14H26M9 7L10.5 8.5M21.5 19.5L23 21M23 7L21.5 8.5" stroke="#F59E0B" strokeWidth="1.8" strokeLinecap="round" />
+          <Path d="M13 26H27C29.5 26 31 24.3 31 22C31 19.8 29.3 18.1 27.1 18C26.3 15.2 23.8 13.5 20.8 13.5C17.2 13.5 14.3 16.3 14.1 19.8C11.9 20.1 10.5 21.7 10.5 23.5C10.5 25 11.6 26 13 26Z" fill="#E2E8F0" />
+          <Path d="M13 25H26.5C28.5 25 30 23.6 30 21.8C30 20 28.6 18.6 26.8 18.5C26 16.2 23.8 14.8 21.2 14.8C18.1 14.8 15.6 17.2 15.4 20.1C13.5 20.3 12.2 21.6 12.2 23.2C12.2 24.3 12.6 25 13 25Z" fill="#FFFFFF" />
+        </Svg>
+      );
+    case "bazaar":
+      return (
+        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
+          <Rect x="15" y="9" width="14" height="19" rx="2.5" fill="#FBBF24" />
+          <Path d="M19 9V7C19 5.5 20.3 4.5 22 4.5C23.7 4.5 25 5.5 25 7V9" stroke="#D97706" strokeWidth="1.8" />
+          <Rect x="7" y="13" width="15" height="17" rx="3" fill="#EC4899" />
+          <Path d="M11 13V10.5C11 8.8 12.5 7.5 14.5 7.5C16.5 7.5 18 8.8 18 10.5V13" stroke="#9D174D" strokeWidth="2" />
+        </Svg>
+      );
+    case "services":
+      return (
+        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
+          <Rect x="9" y="7" width="18" height="4.5" rx="2" fill="#94A3B8" />
+          <Rect x="11" y="11.5" width="14" height="14" rx="1.5" fill="#3B82F6" />
+          <Path d="M11 15H25M11 18.5H25M11 22H25" stroke="#1D4ED8" strokeWidth="1.5" />
+          <Rect x="9" y="25.5" width="18" height="4.5" rx="2" fill="#94A3B8" />
+        </Svg>
+      );
+    case "urgent":
+      return (
+        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
+          <Path d="M9 26C9 16 12.5 10 18 10C23.5 10 27 16 27 26H9Z" fill="#EF4444" />
+          <Rect x="7" y="25" width="22" height="5" rx="2" fill="#B91C1C" />
+          <SvgText x="18" y="21.5" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontWeight="900">
+            SOS
+          </SvgText>
+        </Svg>
+      );
+    case "ai":
+      return (
+        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
+          <Path d="M18 5V9" stroke="#6366F1" strokeWidth="2.2" strokeLinecap="round" />
+          <Circle cx="18" cy="4.5" r="2.2" fill="#EC4899" />
+          <Rect x="7" y="10" width="22" height="19" rx="7" fill="#60A5FA" />
+          <Rect x="10.5" y="13.5" width="15" height="9.5" rx="4" fill="#1E1B4B" />
+          <Circle cx="14.5" cy="18" r="2" fill="#38BDF8" />
+          <Circle cx="21.5" cy="18" r="2" fill="#38BDF8" />
+          <Path d="M15 26H21" stroke="#1E1B4B" strokeWidth="2" strokeLinecap="round" />
+        </Svg>
+      );
+    case "leaderboard":
+      return (
+        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
+          <Path d="M11 8H25V16C25 20.5 21.8 23.5 18 23.5C14.2 23.5 11 20.5 11 16V8Z" fill="#FBBF24" />
+          <Path d="M11 10H7C7 14 8.5 16.5 11 16.5M25 10H29C29 14 27.5 16.5 25 16.5" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
+          <Rect x="16" y="23" width="4" height="4.5" fill="#D97706" />
+          <Rect x="11.5" y="27" width="13" height="4" rx="1.5" fill="#92400E" />
+        </Svg>
+      );
+    case "plans":
+      return (
+        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
+          <Path d="M11 8H25L31 15L18 29L5 15L11 8Z" fill="#38BDF8" />
+          <Path d="M11 8L14.5 15L18 8L21.5 15L25 8" stroke="#E0F2FE" strokeWidth="1.5" />
+          <Path d="M5 15H31M14.5 15L18 29L21.5 15" stroke="#0284C7" strokeWidth="1.4" />
+        </Svg>
+      );
+  }
+}
 
 const POST_PHOTOS = {
   cookies: require("../../../assets/post-cookies.jpg"),
@@ -54,19 +138,19 @@ function greeting() {
 
 function FestiveLightsStrip() {
   return (
-    <View style={{ height: 34, borderRadius: 12, overflow: "hidden", marginTop: 8 }}>
+    <View style={{ height: 34, borderRadius: 12, overflow: "hidden", marginTop: 2 }}>
       <Svg width="100%" height={34} viewBox="0 0 360 34" preserveAspectRatio="none">
         <Defs>
           <SvgGrad id="lightsBg" x1="0" y1="0" x2="1" y2="0">
             <Stop offset="0%" stopColor="#9A3412" />
-            <Stop offset="50%" stopColor="#C2410C" />
+            <Stop offset="50%" stopColor="#D97706" />
             <Stop offset="100%" stopColor="#7C2D12" />
           </SvgGrad>
         </Defs>
         <Rect x="0" y="0" width="360" height="34" fill="url(#lightsBg)" />
-        <Path d="M0 4 Q45 20 90 6 T180 6 T270 6 T360 6" stroke="rgba(254,240,138,0.55)" strokeWidth="1.5" fill="none" />
+        <Path d="M0 5 Q45 21 90 7 T180 7 T270 7 T360 7" stroke="rgba(254,240,138,0.6)" strokeWidth="1.5" fill="none" />
         {[18, 45, 72, 108, 135, 162, 198, 225, 252, 288, 315, 342].map((cx, i) => (
-          <Circle key={cx} cx={cx} cy={i % 2 === 0 ? 15 : 10} r={4.2} fill={i % 3 === 0 ? "#FEF08A" : "#FDE047"} fillOpacity="0.92" />
+          <Circle key={cx} cx={cx} cy={i % 2 === 0 ? 16 : 11} r={4.4} fill={i % 3 === 0 ? "#FEF08A" : "#FDE047"} fillOpacity="0.95" />
         ))}
       </Svg>
     </View>
@@ -147,27 +231,47 @@ export default function Home() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
-      <WavyTopBackdrop height={190} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#FBF3F8" }} edges={["top"]}>
+      <WavyTopBackdrop height={200} />
       <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 88 }}
+        contentContainerStyle={{ padding: 14, gap: 11, paddingBottom: 105 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={feed.loading && !!feed.data} onRefresh={reloadAll} tintColor={colors.pink} />}
       >
-        {/* Top Greeting Header */}
-        <Row style={{ justifyContent: "space-between" }}>
-          <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
+        {/* Top Header matching exact reference layout */}
+        <View style={s.headerWrap}>
+          <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.8 : 1 }]}>
             <Row gap={10}>
-              <Avatar name={me?.name} size={46} showPhoto />
-              <View>
+              <Avatar name={me?.name} size={46} />
+              <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 12.5, color: "#5E556B", fontWeight: "600" }}>{greeting()}</Text>
-                <Text style={{ fontSize: 21, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }}>{me?.name}</Text>
+                <Text style={{ fontSize: 20, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }} numberOfLines={1}>
+                  {me?.name}
+                </Text>
               </View>
             </Row>
           </Pressable>
-        </Row>
 
-        {/* Society Location Pill */}
+          {/* Decorative seamless woman + botanical leaf accent */}
+          <View style={s.headerCenterArt} pointerEvents="none">
+            <Svg width={94} height={56} viewBox="0 0 94 56" style={{ position: "absolute", bottom: -4, left: -12 }}>
+              <Ellipse cx="18" cy="40" rx="10" ry="4" transform="rotate(-35 18 40)" fill="#86EFAC" fillOpacity="0.65" />
+              <Ellipse cx="12" cy="48" rx="8" ry="3.5" transform="rotate(-15 12 48)" fill="#4ADE80" fillOpacity="0.5" />
+              <Ellipse cx="76" cy="40" rx="10" ry="4" transform="rotate(35 76 40)" fill="#86EFAC" fillOpacity="0.65" />
+              <Ellipse cx="82" cy="48" rx="8" ry="3.5" transform="rotate(15 82 48)" fill="#4ADE80" fillOpacity="0.5" />
+            </Svg>
+            <Image source={require("../../../assets/verify-woman.png")} style={{ width: 58, height: 64 }} resizeMode="contain" />
+          </View>
+
+          <Pressable onPress={() => router.push("/new-post")} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
+            <LinearGradient colors={["#F43F85", "#D82B7D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.postPill}>
+              <Ionicons name="add" size={16} color="#fff" />
+              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13.5 }}>Post</Text>
+            </LinearGradient>
+          </Pressable>
+        </View>
+
+        {/* Location Pill */}
         <View style={s.locPill}>
           <Ionicons name="location" size={16} color={colors.pink} />
           <Text style={s.locText} numberOfLines={1}>
@@ -179,42 +283,36 @@ export default function Home() {
           <Note tone="amber">⏳ Verification in progress. Selling, hosting and urgent help unlock when it's done.</Note>
         ) : null}
 
-        {/* Around you 5 km Stats (matches Reference Image 3!) */}
+        {/* Around you · within 5 km */}
         <Pressable onPress={() => router.push("/nearby")} style={s.aroundCard}>
           <Row style={{ justifyContent: "space-between", marginBottom: 8 }}>
             <Row gap={6}>
               <Ionicons name="home" size={16} color={colors.pinkDark} />
-              <Text style={{ fontWeight: "800", fontSize: 14.5, color: colors.ink }}>Around you · within 5 km</Text>
+              <Text style={{ fontWeight: "800", fontSize: 14, color: colors.ink }}>Around you · within 5 km</Text>
             </Row>
             <Text style={{ color: colors.pinkDark, fontWeight: "700", fontSize: 12.5 }}>See all ›</Text>
           </Row>
           <Row gap={8}>
             <View style={s.statTile}>
               <Text style={s.statNum}>{nearbyData.data?.totalSocieties ?? 4}</Text>
-              <Small>societies</Small>
+              <Small style={{ fontSize: 11.5 }}>societies</Small>
             </View>
             <View style={s.statTile}>
               <Text style={s.statNum}>{nearbyData.data?.openEvents ?? 4}</Text>
-              <Small>open events</Small>
+              <Small style={{ fontSize: 11.5 }}>open events</Small>
             </View>
             <View style={s.statTile}>
               <Text style={s.statNum}>{nearbyData.data?.shops ?? 26}</Text>
-              <Small>shops</Small>
+              <Small style={{ fontSize: 11.5 }}>shops</Small>
             </View>
           </Row>
         </Pressable>
 
-        {/* 8-Tile Quick Actions Grid */}
+        {/* 8-Tile Quick Actions Grid (colorful 3D-style icons directly on white cards) */}
         <View style={s.quickGrid}>
           {QUICK.map((q) => (
             <Pressable key={q.label} onPress={() => router.push(q.to as any)} style={({ pressed }) => [s.quickTile, pressed && { opacity: 0.8 }]}>
-              <View style={[s.quickIconBox, { backgroundColor: q.bg }]}>
-                {q.sos ? (
-                  <Text style={{ color: "#fff", fontWeight: "900", fontSize: 12.5 }}>SOS</Text>
-                ) : (
-                  <Ionicons name={q.icon} size={22} color={q.color} />
-                )}
-              </View>
+              <QuickTileIcon k={q.key} />
               <Text style={s.quickLabel} numberOfLines={2}>
                 {q.label}
               </Text>
@@ -224,27 +322,28 @@ export default function Home() {
 
         {/* Friends / Nearby / Activity Pills */}
         <Row gap={8}>
-          <Pressable onPress={() => router.push("/friends")} style={[s.midPill, { backgroundColor: colors.pinkSoft, flex: 1 }]}>
-            <Ionicons name="people" size={16} color={colors.pinkDark} />
+          <Pressable onPress={() => router.push("/friends")} style={[s.midPill, { backgroundColor: "#FFF5F9", borderColor: "#F9D6E6", borderWidth: 1, flex: 1 }]}>
+            <Ionicons name="people" size={16} color="#D97706" />
             <Text style={[s.midPillText, { color: colors.pinkDark }]}>
               Friends{friendsData.data?.incoming.length ? ` (${friendsData.data.incoming.length})` : ""}
             </Text>
           </Pressable>
           <Pressable onPress={() => router.push("/nearby")} style={{ flex: 1 }}>
-            <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.midPill}>
-              <Ionicons name="business" size={15} color="#fff" />
+            <LinearGradient colors={["#F43F85", "#9B2D9B"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.midPill}>
+              <Ionicons name="home" size={15} color="#fff" />
               <Text style={[s.midPillText, { color: "#fff" }]}>Nearby</Text>
             </LinearGradient>
           </Pressable>
-          <Pressable onPress={() => router.push("/activity")} style={[s.midPill, { backgroundColor: colors.pinkSoft, flex: 1 }]}>
-            <Ionicons name="clipboard" size={15} color={colors.pinkDark} />
+          <Pressable onPress={() => router.push("/activity")} style={[s.midPill, { backgroundColor: "#FFF5F9", borderColor: "#F9D6E6", borderWidth: 1, flex: 1 }]}>
+            <Ionicons name="clipboard" size={15} color="#F59E0B" />
             <Text style={[s.midPillText, { color: colors.pinkDark }]}>Activity</Text>
           </Pressable>
         </Row>
 
-        {/* Live Urgent Help Card with Kettle Illustration */}
+        {/* Live Urgent Help Card with bottom-right Pink Wave + Kettle Illustration */}
         {live ? (
           <View style={s.liveCard}>
+            <View style={s.liveCornerWave} pointerEvents="none" />
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <View style={s.liveBadge}>
                 <View style={s.liveDot} />
@@ -254,10 +353,10 @@ export default function Home() {
             <Text style={{ fontWeight: "800", fontSize: 15.5, color: colors.ink }}>
               {live.requester.name} ({formatTower(live.requester.tower)}) needs help {URGENT_EMOJI[live.category]}
             </Text>
-            <Text style={{ fontSize: 13.5, lineHeight: 19, color: "#4A4458", paddingRight: 64 }}>"{live.note}"</Text>
+            <Text style={{ fontSize: 13.5, lineHeight: 19, color: "#4A4458", paddingRight: 72 }}>"{live.note}"</Text>
             <Row style={{ marginTop: 4 }}>
               <Pressable onPress={() => help(live)}>
-                <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.helpCta}>
+                <LinearGradient colors={["#E0407B", "#8B2D9B"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.helpCta}>
                   <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13 }}>I can help</Text>
                 </LinearGradient>
               </Pressable>
@@ -272,27 +371,21 @@ export default function Home() {
           </GradientCard>
         )}
 
-        {/* Next Event Card with Festive Fairy Lights */}
+        {/* Next Event Card matching Reference (inline pink pill + title + warm fairy lights) */}
         {nextEvent ? (
           <Pressable onPress={() => router.push({ pathname: "/event-detail", params: { id: nextEvent.id } })} style={s.card}>
-            <Row gap={12}>
-              <View style={s.datePill}>
-                <Text style={{ fontWeight: "900", fontSize: 18, color: colors.pink }}>{eventDate(nextEvent.startsAt).day}</Text>
-                <Text style={{ fontSize: 10.5, fontWeight: "800", color: colors.pinkDark }}>{eventDate(nextEvent.startsAt).month}</Text>
+            <Row gap={10}>
+              <View style={s.eventNumPill}>
+                <Text style={{ fontWeight: "900", fontSize: 14, color: colors.pink }}>{eventDate(nextEvent.startsAt).day}</Text>
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: "800", fontSize: 15.5, color: colors.ink }}>
-                  {nextEvent.title} {nextEvent.emoji}
-                </Text>
-                <Small>
-                  {nextEvent.venue} · {eventDate(nextEvent.startsAt).time} · {nextEvent.pricePerHead ? `${rupees(nextEvent.pricePerHead)}/head` : "Free"}
-                </Small>
-                <Small style={{ color: colors.green, fontWeight: "700" }}>
-                  {nextEvent.going} going · {nextEvent.seatsLeft} seats left
-                </Small>
-              </View>
+              <Text style={{ fontWeight: "800", fontSize: 15.5, color: colors.ink, flex: 1 }} numberOfLines={1}>
+                {nextEvent.title} {nextEvent.emoji}
+              </Text>
             </Row>
             <FestiveLightsStrip />
+            <Small style={{ color: colors.green, fontWeight: "700" }}>
+              {nextEvent.venue} · {eventDate(nextEvent.startsAt).time} · {nextEvent.going} going · {nextEvent.seatsLeft} seats left
+            </Small>
           </Pressable>
         ) : null}
 
@@ -412,12 +505,9 @@ export default function Home() {
         })}
       </ScrollView>
 
-      {/* Floating + Action Button */}
-      <Pressable
-        onPress={() => setFabOpen(true)}
-        style={({ pressed }) => [s.fab, pressed && { opacity: 0.85 }]}
-      >
-        <LinearGradient colors={gradients.brand} style={s.fabGrad}>
+      {/* Floating + Action Button seated cleanly above floating pill dock */}
+      <Pressable onPress={() => setFabOpen(true)} style={({ pressed }) => [s.fab, pressed && { opacity: 0.85 }]}>
+        <LinearGradient colors={["#F43F85", "#8B2D9B"]} style={s.fabGrad}>
           <Ionicons name="add" size={28} color="#fff" />
         </LinearGradient>
       </Pressable>
@@ -465,6 +555,8 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
+  headerWrap: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", position: "relative", minHeight: 54 },
+  headerCenterArt: { width: 70, height: 58, alignItems: "center", justifyContent: "flex-end", marginRight: 6 },
   postPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   locPill: {
     flexDirection: "row",
@@ -472,7 +564,7 @@ const s = StyleSheet.create({
     gap: 8,
     backgroundColor: "#FCEEF5",
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 9,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: "#F8D7E8",
@@ -481,20 +573,20 @@ const s = StyleSheet.create({
   aroundCard: {
     backgroundColor: "#F6EFFA",
     borderRadius: 20,
-    padding: 13,
+    padding: 12,
     borderWidth: 1,
     borderColor: "#EADCF2",
   },
-  statTile: { flex: 1, backgroundColor: "#fff", borderRadius: 14, paddingVertical: 9, alignItems: "center" },
+  statTile: { flex: 1, backgroundColor: "#fff", borderRadius: 14, paddingVertical: 8, alignItems: "center" },
   statNum: { fontWeight: "900", fontSize: 17, color: colors.purple },
-  quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
+  quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   quickTile: {
-    width: "23.1%",
+    width: "23.2%",
     alignItems: "center",
-    gap: 6,
+    gap: 5,
     backgroundColor: "#fff",
     borderRadius: 18,
-    paddingVertical: 12,
+    paddingVertical: 11,
     paddingHorizontal: 4,
     borderWidth: 1,
     borderColor: colors.line,
@@ -504,29 +596,37 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
-  quickIconBox: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   quickLabel: { fontSize: 11, fontWeight: "700", color: colors.ink, textAlign: "center", lineHeight: 13.5 },
-  midPill: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 10, borderRadius: 999 },
+  midPill: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 9, borderRadius: 999 },
   midPillText: { fontSize: 12.5, fontWeight: "800" },
   liveCard: {
     backgroundColor: "#fff",
     borderRadius: 20,
-    padding: 15,
-    gap: 8,
+    padding: 14,
+    gap: 7,
     borderWidth: 1.5,
     borderColor: "#FCA5A5",
     position: "relative",
     overflow: "hidden",
   },
+  liveCornerWave: {
+    position: "absolute",
+    right: -18,
+    bottom: -24,
+    width: 128,
+    height: 76,
+    borderTopLeftRadius: 64,
+    backgroundColor: "#FCE7F3",
+  },
   liveBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FEE2E2", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.red },
   liveBadgeText: { color: colors.red, fontSize: 11, fontWeight: "800" },
-  helpCta: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 9 },
-  kettleArt: { position: "absolute", right: 10, bottom: 8, width: 62, height: 62 },
+  helpCta: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8.5 },
+  kettleArt: { position: "absolute", right: 10, bottom: 8, width: 64, height: 64 },
   card: {
     backgroundColor: "#fff",
     borderRadius: 20,
-    padding: 14,
+    padding: 13,
     gap: 8,
     borderWidth: 1,
     borderColor: colors.line,
@@ -536,7 +636,7 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
-  datePill: { backgroundColor: colors.pinkSoft, borderRadius: 14, paddingVertical: 8, alignItems: "center", width: 54 },
+  eventNumPill: { backgroundColor: colors.pinkSoft, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 5, alignItems: "center", justifyContent: "center" },
   addFriendBtn: { backgroundColor: colors.pinkSoft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
   feedReactionPill: {
     flexDirection: "row",
@@ -550,7 +650,7 @@ const s = StyleSheet.create({
     backgroundColor: "#FAF7FC",
   },
   feedReactionText: { fontSize: 12.5, fontWeight: "700", color: colors.ink },
-  fab: { position: "absolute", bottom: 14, right: 16 },
+  fab: { position: "absolute", bottom: 92, right: 16 },
   fabGrad: {
     width: 54,
     height: 54,
