@@ -3,7 +3,7 @@ import { router, Stack, usePathname, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Image, Platform, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { SessionProvider, useSession } from "@/lib/session";
 import { colors } from "@/lib/theme";
@@ -59,9 +59,37 @@ function PersistentFooter() {
   );
 }
 
+const PRELOAD_ASSETS = [
+  require("../../assets/welcome-women.jpg"),
+  require("../../assets/auth-women.png"),
+  require("../../assets/otp-shield.png"),
+  require("../../assets/profile-clipboard.png"),
+  require("../../assets/apartment-hero.png"),
+  require("../../assets/society-thumb.jpg"),
+  require("../../assets/verify-woman.png"),
+  require("../../assets/verified-shield.png"),
+];
+
 function Root() {
   const { ready, token, me } = useSession();
   const segments = useSegments();
+  useEffect(() => {
+    PRELOAD_ASSETS.forEach((asset) => {
+      try {
+        const src = Image.resolveAssetSource(asset);
+        const uri = src?.uri ?? (typeof asset === "string" ? asset : null);
+        if (!uri) return;
+        if (Platform.OS === "web" && typeof window !== "undefined") {
+          const img = new (window as any).Image();
+          img.src = uri;
+        } else {
+          Image.prefetch(uri).catch(() => {});
+        }
+      } catch {
+        // ignore
+      }
+    });
+  }, []);
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
