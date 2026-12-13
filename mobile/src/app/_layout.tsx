@@ -102,6 +102,9 @@ const PRELOAD_ASSETS = [
   require("../../assets/bazaar-pickle.jpg"),
   require("../../assets/bazaar-planter.jpg"),
   require("../../assets/bazaar-tuition.jpg"),
+  require("../../assets/post-cookies.jpg"),
+  require("../../assets/post-cab.jpg"),
+  require("../../assets/post-gratitude.jpg"),
 ];
 
 function Root() {

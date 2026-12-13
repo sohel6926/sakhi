@@ -24,6 +24,27 @@ const QUICK = [
   { icon: "diamond" as const, color: "#0284C7", bg: "#E0F2FE", label: "Plans", to: "/plans", sos: false },
 ] as const;
 
+const POST_PHOTOS = {
+  cookies: require("../../../assets/post-cookies.jpg"),
+  cab: require("../../../assets/post-cab.jpg"),
+  gratitude: require("../../../assets/post-gratitude.jpg"),
+  tiffin: require("../../../assets/bazaar-tiffin.jpg"),
+  cake: require("../../../assets/bazaar-cake.jpg"),
+  earrings: require("../../../assets/bazaar-earrings.jpg"),
+  planter: require("../../../assets/bazaar-planter.jpg"),
+};
+
+function photoForPost(p: Post) {
+  const t = `${p.text} ${p.emoji ?? ""}`.toLowerCase();
+  if (t.includes("cookie") || t.includes("bake") || t.includes("oven") || p.emoji === "🍪") return POST_PHOTOS.cookies;
+  if (t.includes("cab") || t.includes("ikea") || t.includes("inorbit") || t.includes("ride") || p.emoji === "🚗") return POST_PHOTOS.cab;
+  if (t.includes("cake") || t.includes("truffle")) return POST_PHOTOS.cake;
+  if (t.includes("tiffin") || t.includes("idli") || t.includes("dosa")) return POST_PHOTOS.tiffin;
+  if (t.includes("jhumka") || t.includes("jewel") || t.includes("earring")) return POST_PHOTOS.earrings;
+  if (t.includes("plant") || t.includes("terracotta")) return POST_PHOTOS.planter;
+  return POST_PHOTOS.gratitude;
+}
+
 const URGENT_EMOJI: Record<string, string> = { GAS: "🔥", MEDICINE: "💊", RIDE: "🚗", ESSENTIALS: "🥛", POWER: "🔌", CHILD: "👶", BLOOD: "🩸", PET: "🐕", OTHER: "🆘" };
 
 function greeting() {
@@ -355,10 +376,12 @@ export default function Home() {
 
               <P>{p.text}</P>
 
-              {p.emoji ? (
-                <View style={{ backgroundColor: colors.amberSoft, borderRadius: 14, paddingVertical: 14, alignItems: "center" }}>
-                  <Text style={{ fontSize: 44 }}>{p.emoji}</Text>
-                </View>
+              {(p.emoji || p.kind === "GRATITUDE" || p.kind === "SELL") ? (
+                <Image
+                  source={photoForPost(p)}
+                  style={{ width: "100%", height: 168, borderRadius: 14, backgroundColor: "#F5EFF8" }}
+                  resizeMode="cover"
+                />
               ) : null}
 
               <Row style={{ justifyContent: "space-between", marginTop: 2 }}>

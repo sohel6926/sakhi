@@ -1,11 +1,32 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, Share, Text, View } from "react-native";
+import { Image, Pressable, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, H2, Input, Loading, P, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { colors, rupees, timeAgo } from "@/lib/theme";
 import type { Post } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
+
+const POST_PHOTOS = {
+  cookies: require("../../assets/post-cookies.jpg"),
+  cab: require("../../assets/post-cab.jpg"),
+  gratitude: require("../../assets/post-gratitude.jpg"),
+  tiffin: require("../../assets/bazaar-tiffin.jpg"),
+  cake: require("../../assets/bazaar-cake.jpg"),
+  earrings: require("../../assets/bazaar-earrings.jpg"),
+  planter: require("../../assets/bazaar-planter.jpg"),
+};
+
+function photoForPost(p: Post) {
+  const t = `${p.text} ${p.emoji ?? ""}`.toLowerCase();
+  if (t.includes("cookie") || t.includes("bake") || t.includes("oven") || p.emoji === "🍪") return POST_PHOTOS.cookies;
+  if (t.includes("cab") || t.includes("ikea") || t.includes("inorbit") || t.includes("ride") || p.emoji === "🚗") return POST_PHOTOS.cab;
+  if (t.includes("cake") || t.includes("truffle")) return POST_PHOTOS.cake;
+  if (t.includes("tiffin") || t.includes("idli") || t.includes("dosa")) return POST_PHOTOS.tiffin;
+  if (t.includes("jhumka") || t.includes("jewel") || t.includes("earring")) return POST_PHOTOS.earrings;
+  if (t.includes("plant") || t.includes("terracotta")) return POST_PHOTOS.planter;
+  return POST_PHOTOS.gratitude;
+}
 
 export default function PostDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -59,7 +80,13 @@ export default function PostDetail() {
         </Row>
 
         <P style={{ fontSize: 15, lineHeight: 22 }}>{p.text}</P>
-        {p.emoji ? <Text style={{ fontSize: 52, textAlign: "center", backgroundColor: colors.amberSoft, borderRadius: 14, paddingVertical: 16 }}>{p.emoji}</Text> : null}
+        {(p.emoji || p.kind === "GRATITUDE" || p.kind === "SELL") ? (
+          <Image
+            source={photoForPost(p)}
+            style={{ width: "100%", height: 185, borderRadius: 14, backgroundColor: "#F5EFF8" }}
+            resizeMode="cover"
+          />
+        ) : null}
 
         <Row gap={18} style={{ paddingTop: 4 }}>
           <Pressable onPress={toggleLike} hitSlop={8}>
