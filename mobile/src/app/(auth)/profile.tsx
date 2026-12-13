@@ -95,6 +95,47 @@ function toggleItem(list: string[], value: string) {
   return list.includes(value) ? list.filter((x) => x !== value) : [...list, value];
 }
 
+function IconField({
+  label,
+  required,
+  icon,
+  value,
+  onChangeText,
+  placeholder,
+  autoFocus,
+  keyboardType,
+}: {
+  label: string;
+  required?: boolean;
+  icon: keyof typeof Ionicons.glyphMap;
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder: string;
+  autoFocus?: boolean;
+  keyboardType?: "default" | "number-pad";
+}) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={ps.fieldLabel}>
+        {label}
+        {required ? <Text style={{ color: colors.pink }}> *</Text> : null}
+      </Text>
+      <View style={ps.iconInputBox}>
+        <Ionicons name={icon} size={18} color="#9A8FA8" />
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor="#B3ACBD"
+          autoFocus={autoFocus}
+          keyboardType={keyboardType}
+          style={ps.iconInput}
+        />
+      </View>
+    </View>
+  );
+}
+
 function ChipGroup({
   label,
   options,
@@ -152,6 +193,8 @@ export default function Profile() {
   const [firstItemPrice, setFirstItemPrice] = useState("");
   const [storeFulfillment, setStoreFulfillment] = useState<"DELIVERY" | "PICKUP">(me?.store?.fulfillment ?? "DELIVERY");
   const [storeUpi, setStoreUpi] = useState(me?.store?.upiId ?? "");
+  const [ageDropdownOpen, setAgeDropdownOpen] = useState(false);
+  const [customAgeMode, setCustomAgeMode] = useState(() => Boolean(initial?.age && !AGE_GROUPS.includes(initial.age)));
   const [loading, setLoading] = useState(false);
 
   async function save(skipOptional = false) {
@@ -214,44 +257,6 @@ export default function Profile() {
       setLoading(false);
     }
   }
-
-function IconField({
-  label,
-  required,
-  icon,
-  value,
-  onChangeText,
-  placeholder,
-  autoFocus,
-}: {
-  label: string;
-  required?: boolean;
-  icon: keyof typeof Ionicons.glyphMap;
-  value: string;
-  onChangeText: (t: string) => void;
-  placeholder: string;
-  autoFocus?: boolean;
-}) {
-  return (
-    <View style={{ gap: 6 }}>
-      <Text style={ps.fieldLabel}>
-        {label}
-        {required ? <Text style={{ color: colors.pink }}> *</Text> : null}
-      </Text>
-      <View style={ps.iconInputBox}>
-        <Ionicons name={icon} size={18} color="#9A8FA8" />
-        <TextInput
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          placeholderTextColor="#B3ACBD"
-          autoFocus={autoFocus}
-          style={ps.iconInput}
-        />
-      </View>
-    </View>
-  );
-}
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
@@ -318,17 +323,63 @@ function IconField({
               placeholder="Home baker, tailor, tutor, homemaker…"
             />
 
-            <IconField
-              label="Age or age group (optional)"
-              icon="calendar-outline"
-              value={age}
-              onChangeText={setAge}
-              placeholder="e.g. 32 or pick a group below"
-            />
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {AGE_GROUPS.map((g) => (
-                <Chip key={g} label={g} active={age === g} onPress={() => setAge(age === g ? "" : g)} />
-              ))}
+            <View style={{ gap: 6 }}>
+              <Text style={ps.fieldLabel}>Age or age group (optional)</Text>
+              <Pressable
+                onPress={() => setAgeDropdownOpen((v) => !v)}
+                style={ps.iconInputBox}
+              >
+                <Ionicons name="calendar-outline" size={18} color="#9A8FA8" />
+                <Text style={[ps.iconInput, !age && !customAgeMode && { color: "#B3ACBD" }]}>
+                  {customAgeMode ? (age ? `Custom: ${age}` : "Custom age") : age || "Select age group or enter custom"}
+                </Text>
+                <Ionicons name={ageDropdownOpen ? "chevron-up" : "chevron-down"} size={18} color="#7A7486" />
+              </Pressable>
+              {ageDropdownOpen ? (
+                <View style={ps.dropdownMenu}>
+                  {AGE_GROUPS.map((g) => {
+                    const active = !customAgeMode && age === g;
+                    return (
+                      <Pressable
+                        key={g}
+                        onPress={() => {
+                          setCustomAgeMode(false);
+                          setAge(active ? "" : g);
+                          setAgeDropdownOpen(false);
+                        }}
+                        style={[ps.dropdownItem, active && ps.dropdownItemActive]}
+                      >
+                        <Text style={[ps.dropdownItemText, active && { color: colors.pinkDark, fontWeight: "700" }]}>{g}</Text>
+                        {active ? <Ionicons name="checkmark" size={16} color={colors.pinkDark} /> : null}
+                      </Pressable>
+                    );
+                  })}
+                  <Pressable
+                    onPress={() => {
+                      setCustomAgeMode(true);
+                      if (AGE_GROUPS.includes(age)) setAge("");
+                      setAgeDropdownOpen(false);
+                    }}
+                    style={[ps.dropdownItem, customAgeMode && ps.dropdownItemActive]}
+                  >
+                    <Text style={[ps.dropdownItemText, customAgeMode && { color: colors.pinkDark, fontWeight: "700" }]}>Custom age…</Text>
+                    {customAgeMode ? <Ionicons name="checkmark" size={16} color={colors.pinkDark} /> : null}
+                  </Pressable>
+                </View>
+              ) : null}
+              {customAgeMode ? (
+                <View style={[ps.iconInputBox, { marginTop: 4 }]}>
+                  <Ionicons name="create-outline" size={18} color="#9A8FA8" />
+                  <TextInput
+                    value={age}
+                    onChangeText={(t) => setAge(t.replace(/\D/g, "").slice(0, 3))}
+                    placeholder="Enter your age (e.g. 32)"
+                    placeholderTextColor="#B3ACBD"
+                    keyboardType="number-pad"
+                    style={ps.iconInput}
+                  />
+                </View>
+              ) : null}
             </View>
 
             <IconField
@@ -544,6 +595,25 @@ const ps = StyleSheet.create({
     backgroundColor: "#fff",
   },
   iconInput: { flex: 1, fontSize: 15, color: colors.ink, outlineStyle: "none" as any },
+  dropdownMenu: {
+    borderWidth: 1.2,
+    borderColor: "#E4D7EC",
+    borderRadius: 14,
+    backgroundColor: "#fff",
+    overflow: "hidden",
+    marginTop: 2,
+  },
+  dropdownItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F5EFF8",
+  },
+  dropdownItemActive: { backgroundColor: "#FDF4F8" },
+  dropdownItemText: { fontSize: 14.5, color: colors.ink },
   avatarNote: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F7F2FA", padding: 12, borderRadius: 14 },
   ctaBtn: { borderRadius: 999, paddingVertical: 15, alignItems: "center", justifyContent: "center" },
   ctaText: { color: "#fff", fontSize: 16, fontWeight: "800" },
