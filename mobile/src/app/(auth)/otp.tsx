@@ -120,8 +120,8 @@ export default function Otp() {
               </Pressable>
             )}
 
-            <View style={{ alignItems: "center", marginTop: 4 }}>
-              <BlendedArt source={require("../../../assets/otp-shield.png")} style={{ width: 132, height: 118 }} />
+            <View style={{ alignItems: "center", marginTop: 2 }}>
+              <BlendedArt source={require("../../../assets/otp-shield.png")} style={{ width: 118, height: 102 }} />
             </View>
           </View>
         </View>
@@ -137,8 +137,8 @@ const s = StyleSheet.create({
     marginHorizontal: 16,
     backgroundColor: "#fff",
     borderRadius: 24,
-    padding: 18,
-    gap: 14,
+    padding: 16,
+    gap: 11,
     borderWidth: 1,
     borderColor: colors.line,
     shadowColor: "#7B3FA0",
