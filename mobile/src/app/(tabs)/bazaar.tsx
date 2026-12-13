@@ -1,22 +1,28 @@
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Image, ScrollView, Text, View } from "react-native";
-import { Badge, Button, Card, Chip, Empty, GradientCard, H1, Input, Loading, Row, Screen, SectionHeader, Small } from "@/components/ui";
-import { colors, formatTower, rupees } from "@/lib/theme";
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { WavyTopBackdrop } from "@/components/AuthHeader";
+import { Avatar, Badge, Empty, Loading, Row, Small } from "@/components/ui";
+import { useSession } from "@/lib/session";
+import { colors, formatTower, gradients, rupees } from "@/lib/theme";
 import type { Listing } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
 const CATS = [
-  { key: "", label: "All" },
-  { key: "FOOD", label: "🍱 Food" },
-  { key: "FASHION", label: "👗 Fashion" },
-  { key: "BEAUTY", label: "💅 Beauty" },
-  { key: "TUITION", label: "📖 Tuition" },
-  { key: "HANDMADE", label: "🎨 Handmade" },
-  { key: "TAILORING", label: "🧵 Tailoring" },
-];
+  { key: "", label: "All", icon: "grid" as const, color: colors.ink, bg: "#F3EDF7" },
+  { key: "FOOD", label: "Food", icon: "fast-food" as const, color: "#D97706", bg: "#FEF3C7" },
+  { key: "FASHION", label: "Fashion", icon: "shirt" as const, color: "#0284C7", bg: "#E0F2FE" },
+  { key: "BEAUTY", label: "Beauty", icon: "color-palette" as const, color: "#E11D48", bg: "#FFE4E6" },
+  { key: "TUITION", label: "Tuition", icon: "book" as const, color: "#7C3AED", bg: "#F3E8FF" },
+  { key: "HANDMADE", label: "Crafts", icon: "gift" as const, color: "#DB2777", bg: "#FCE7F3" },
+  { key: "TAILORING", label: "Tailoring", icon: "cut" as const, color: "#059669", bg: "#D1FAE5" },
+] as const;
 
 export default function Bazaar() {
+  const { me } = useSession();
   const [scope, setScope] = useState<"SOCIETY" | "NEARBY" | "CITY">("NEARBY");
   const [cat, setCat] = useState("");
   const [q, setQ] = useState("");
@@ -24,70 +30,272 @@ export default function Bazaar() {
   const { data, loading, reload } = useApi<Listing[]>(path);
 
   return (
-    <Screen onRefresh={reload} refreshing={loading && !!data}>
-      <H1>Sakhi Bazaar 🛍️</H1>
-      <Input value={q} onChangeText={setQ} placeholder="🔍 Tiffin, tailoring, tuition, jewellery…" returnKeyType="search" />
-
-      <Row style={{ flexWrap: "wrap" }}>
-        <Chip label="🏠 My society" active={scope === "SOCIETY"} onPress={() => setScope("SOCIETY")} />
-        <Chip label="📍 Nearby · 5 km" active={scope === "NEARBY"} onPress={() => setScope("NEARBY")} />
-        <Chip label="🏙️ City" active={scope === "CITY"} onPress={() => setScope("CITY")} />
-      </Row>
-      <Small>🛵 Delivery inside your gate · 🚶‍♀️ Pickup from nearby</Small>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {CATS.map((c) => (
-          <Chip key={c.key} label={c.label} active={cat === c.key} onPress={() => setCat(c.key)} />
-        ))}
-      </ScrollView>
-
-      <GradientCard>
-        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>🏠 Businesses run by women in your society</Text>
-        <Text style={{ color: "#fff" }}>Zero commission for the first 6 months. Payments straight to your UPI.</Text>
-        <Row>
-          <Button title="Open my shop in 5 min" kind="white" small onPress={() => router.push("/new-listing")} />
-          <Button title="My plan" kind="white" small onPress={() => router.push("/plans")} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
+      <WavyTopBackdrop height={150} />
+      <ScrollView
+        contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={reload} tintColor={colors.pink} />}
+      >
+        {/* Top Bar matching Sakhi Bazaar Reference */}
+        <Row style={{ justifyContent: "space-between" }}>
+          <Row gap={10}>
+            <Pressable onPress={() => router.push("/me")}>
+              <Avatar name={me?.name} size={40} />
+            </Pressable>
+            <Text style={s.pageTitle}>Sakhi Bazaar 🛍️</Text>
+          </Row>
+          <Row gap={10}>
+            <Pressable onPress={() => router.push("/friends")} hitSlop={8}>
+              <Ionicons name="heart-outline" size={22} color={colors.ink} />
+            </Pressable>
+            <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
+              <Ionicons name="bag-handle-outline" size={22} color={colors.ink} />
+            </Pressable>
+            <Pressable onPress={() => router.push("/new-listing")} hitSlop={8}>
+              <Ionicons name="add-circle-outline" size={23} color={colors.pinkDark} />
+            </Pressable>
+          </Row>
         </Row>
-      </GradientCard>
 
-      <SectionHeader
-        title={scope === "SOCIETY" ? "Trending near you" : scope === "NEARBY" ? "Trending within 5 km" : "Trending in your city"}
-      />
-      {loading && !data ? <Loading /> : null}
-      {data && data.length === 0 ? <Empty emoji="🧺" text="Nothing here yet. Be the first to sell in this category!" /> : null}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-        {data?.map((l) => (
-          <Card key={l.id} style={{ width: "48.4%" }} onPress={() => router.push({ pathname: "/listing-detail", params: { id: l.id } })}>
-            <View style={{ backgroundColor: colors.amberSoft, borderRadius: 14, alignItems: "center", paddingVertical: l.photos?.[0]?.imageUri ? 0 : 16, overflow: "hidden" }}>
-              {l.photos?.[0]?.imageUri ? (
-                <Image source={{ uri: l.photos[0].imageUri }} style={{ width: "100%", height: 96 }} resizeMode="cover" />
-              ) : (
-                <Text style={{ fontSize: 40 }}>{l.emoji}</Text>
-              )}
-            </View>
-            {l.boosted ? <Badge label="📢 Promoted" tone="amber" /> : l.seller.pro ? <Badge label="💎 Pro seller" tone="purple" /> : null}
-            <Text style={{ fontWeight: "700" }} numberOfLines={2}>
-              {l.title}
+        {/* Rounded Search Bar */}
+        <View style={s.searchBox}>
+          <Ionicons name="search" size={18} color="#7A7486" />
+          <TextInput
+            value={q}
+            onChangeText={setQ}
+            placeholder="Search for tiffin, tailoring, tuition, jewellery..."
+            placeholderTextColor="#9A93A5"
+            returnKeyType="search"
+            style={s.searchInput}
+          />
+          {q ? (
+            <Pressable onPress={() => setQ("")}>
+              <Ionicons name="close-circle" size={18} color={colors.muted} />
+            </Pressable>
+          ) : (
+            <Ionicons name="options-outline" size={18} color={colors.pink} />
+          )}
+        </View>
+
+        {/* 3 Scope Pills */}
+        <Row gap={8}>
+          {[
+            { key: "SOCIETY" as const, icon: "home" as const, label: "My Society" },
+            { key: "NEARBY" as const, icon: "location" as const, label: "Nearby · 5 km" },
+            { key: "CITY" as const, icon: "business" as const, label: "City" },
+          ].map((item) => {
+            const active = scope === item.key;
+            return (
+              <Pressable key={item.key} onPress={() => setScope(item.key)} style={{ flex: 1 }}>
+                {active ? (
+                  <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.scopeActive}>
+                    <Ionicons name={item.icon} size={14} color="#fff" />
+                    <Text style={s.scopeActiveText} numberOfLines={1}>
+                      {item.label}
+                    </Text>
+                  </LinearGradient>
+                ) : (
+                  <View style={s.scopeIdle}>
+                    <Ionicons name={item.icon} size={14} color={colors.pink} />
+                    <Text style={s.scopeIdleText} numberOfLines={1}>
+                      {item.label}
+                    </Text>
+                  </View>
+                )}
+              </Pressable>
+            );
+          })}
+        </Row>
+
+        <Small style={{ textAlign: "center" }}>🛵 Delivery inside your gate · 🚶‍♀️ Pickup from nearby</Small>
+
+        {/* Shop by Categories */}
+        <Row style={{ justifyContent: "space-between" }}>
+          <Row gap={6}>
+            <Ionicons name="apps" size={17} color={colors.pink} />
+            <Text style={s.secHeading}>Shop by Categories</Text>
+          </Row>
+          <Pressable onPress={() => setCat("")}>
+            <Text style={{ color: colors.pinkDark, fontWeight: "700", fontSize: 12.5 }}>See All ›</Text>
+          </Pressable>
+        </Row>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 2 }}>
+          {CATS.map((c) => {
+            const active = cat === c.key;
+            return (
+              <Pressable key={c.key} onPress={() => setCat(c.key)} style={{ alignItems: "center", gap: 5, width: 64 }}>
+                <View style={[s.catIconBox, { backgroundColor: c.bg }, active && s.catIconActive]}>
+                  <Ionicons name={c.icon} size={24} color={c.color} />
+                </View>
+                <Text style={[s.catLabel, active && { color: colors.pinkDark, fontWeight: "800" }]} numberOfLines={1}>
+                  {c.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Hero Seller Banner with Shopping Cart Art */}
+        <LinearGradient colors={["#DF2972", "#9B25A2"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.heroCard}>
+          <View style={{ flex: 1, gap: 6, paddingRight: 88 }}>
+            <Text style={{ color: "#fff", fontWeight: "900", fontSize: 16.5, lineHeight: 21 }}>
+              🏠 Businesses run by women in your society
             </Text>
-            <Text style={{ color: colors.pink, fontWeight: "800" }}>
-              {rupees(l.price)}
-              <Text style={{ color: colors.muted, fontWeight: "400", fontSize: 12 }}>{l.unit ?? ""}</Text>
+            <Text style={{ color: "rgba(255,255,255,0.92)", fontSize: 12.5, lineHeight: 17 }}>
+              Zero commission for the first 6 months. Payments straight to your UPI.
             </Text>
-            <Small numberOfLines={1}>
-              {l.seller.name} · {l.distanceKm ? l.societyName ?? l.seller.tower : formatTower(l.seller.tower)}
-            </Small>
-            <Small style={{ color: l.distanceKm ? colors.purple : colors.green, fontWeight: "700" }}>
-              {l.distanceKm ? `📍 ${l.distanceKm.toFixed(1)} km · Pickup` : "🏠 In gate · Delivery"}
-            </Small>
-            <Row style={{ justifyContent: "space-between" }}>
-              <Small>
-                ⭐ {l.rating.toFixed(1)} ({l.ratingCount})
-              </Small>
-              <Small style={{ color: colors.pink, fontWeight: "700" }}>Store ›</Small>
+            <Row gap={8} style={{ marginTop: 4, flexWrap: "wrap" }}>
+              <Pressable onPress={() => router.push("/new-listing")} style={s.whiteCta}>
+                <Text style={{ color: colors.pinkDark, fontWeight: "800", fontSize: 12 }}>Open my shop in 5 min</Text>
+              </Pressable>
+              <Pressable onPress={() => router.push("/plans")} style={s.outlineCta}>
+                <Text style={{ color: "#fff", fontWeight: "700", fontSize: 12 }}>My plan</Text>
+              </Pressable>
             </Row>
-          </Card>
-        ))}
-      </View>
-    </Screen>
+          </View>
+          <Image source={require("../../../assets/bazaar-cart.png")} style={s.cartImg} resizeMode="contain" />
+        </LinearGradient>
+
+        {/* Trending Section */}
+        <Row style={{ justifyContent: "space-between", marginTop: 2 }}>
+          <Text style={s.secHeading}>
+            {scope === "SOCIETY" ? "🔥 Trending near you" : scope === "NEARBY" ? "🔥 Trending within 5 km" : "🔥 Trending in your city"}
+          </Text>
+          <Pressable onPress={reload}>
+            <Text style={{ color: colors.pinkDark, fontWeight: "700", fontSize: 12.5 }}>Refresh ›</Text>
+          </Pressable>
+        </Row>
+
+        {loading && !data ? <Loading /> : null}
+        {data && data.length === 0 ? <Empty emoji="🧺" text="Nothing here yet. Be the first to sell in this category!" /> : null}
+
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+          {data?.map((l) => (
+            <Pressable
+              key={l.id}
+              onPress={() => router.push({ pathname: "/listing-detail", params: { id: l.id } })}
+              style={s.productCard}
+            >
+              <View style={s.productThumb}>
+                {l.photos?.[0]?.imageUri ? (
+                  <Image source={{ uri: l.photos[0].imageUri }} style={{ width: "100%", height: 106 }} resizeMode="cover" />
+                ) : (
+                  <Text style={{ fontSize: 44 }}>{l.emoji}</Text>
+                )}
+              </View>
+
+              {l.boosted ? <Badge label="📢 Promoted" tone="amber" /> : l.seller.pro ? <Badge label="💎 Pro" tone="purple" /> : null}
+
+              <Text style={s.productTitle} numberOfLines={2}>
+                {l.title}
+              </Text>
+
+              <Small numberOfLines={1}>
+                {l.seller.name} · {l.distanceKm ? l.societyName ?? l.seller.tower : formatTower(l.seller.tower)}
+              </Small>
+
+              <Small style={{ color: l.distanceKm ? colors.purple : colors.green, fontWeight: "700" }}>
+                {l.distanceKm ? `📍 ${l.distanceKm.toFixed(1)} km · Pickup` : "🏠 In gate · Delivery"}
+              </Small>
+
+              <Row style={{ justifyContent: "space-between", alignItems: "center", marginTop: 2 }}>
+                <View>
+                  <Text style={{ color: colors.pinkDark, fontWeight: "900", fontSize: 15 }}>
+                    {rupees(l.price)}
+                    <Text style={{ color: colors.muted, fontWeight: "500", fontSize: 11 }}>{l.unit ?? ""}</Text>
+                  </Text>
+                  <Small>⭐ {l.rating.toFixed(1)}</Small>
+                </View>
+
+                <LinearGradient colors={gradients.brand} style={s.cartCircleBtn}>
+                  <Ionicons name="cart-outline" size={16} color="#fff" />
+                </LinearGradient>
+              </Row>
+            </Pressable>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
+
+const s = StyleSheet.create({
+  pageTitle: { fontSize: 21, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 },
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#fff",
+    borderRadius: 999,
+    borderWidth: 1.2,
+    borderColor: "#E4D7EC",
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  searchInput: { flex: 1, fontSize: 14, color: colors.ink, outlineStyle: "none" as any },
+  scopeActive: {
+    borderRadius: 999,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+  },
+  scopeActiveText: { color: "#fff", fontSize: 12, fontWeight: "800" },
+  scopeIdle: {
+    borderRadius: 999,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  scopeIdleText: { color: colors.ink, fontSize: 12, fontWeight: "700" },
+  secHeading: { fontSize: 16, fontWeight: "800", color: colors.ink },
+  catIconBox: {
+    width: 58,
+    height: 58,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: "transparent",
+  },
+  catIconActive: { borderColor: colors.pink, backgroundColor: "#FDF2F8" },
+  catLabel: { fontSize: 11.5, fontWeight: "600", color: colors.ink },
+  heroCard: { borderRadius: 22, padding: 16, position: "relative", overflow: "hidden", minHeight: 132, justifyContent: "center" },
+  whiteCta: { backgroundColor: "#fff", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999 },
+  outlineCta: { borderWidth: 1.2, borderColor: "rgba(255,255,255,0.75)", paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
+  cartImg: { position: "absolute", right: 6, bottom: 4, width: 102, height: 102 },
+  productCard: {
+    width: "48.4%",
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 10,
+    gap: 5,
+    borderWidth: 1,
+    borderColor: colors.line,
+    shadowColor: "#7B3FA0",
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  productThumb: {
+    backgroundColor: "#FDF4F8",
+    borderRadius: 14,
+    height: 106,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  productTitle: { fontWeight: "800", fontSize: 13.5, color: colors.ink, lineHeight: 17 },
+  cartCircleBtn: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+});

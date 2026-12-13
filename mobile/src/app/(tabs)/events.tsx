@@ -1,9 +1,14 @@
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Text, View } from "react-native";
-import { Badge, Button, Card, Chip, GradientCard, H1, Note, P, Row, Screen, SectionHeader, Small } from "@/components/ui";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { WavyTopBackdrop } from "@/components/AuthHeader";
+import { Avatar, Badge, Button, Card, Chip, GradientCard, Note, Row, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
-import { colors, eventDate, rupees } from "@/lib/theme";
+import { useSession } from "@/lib/session";
+import { colors, eventDate, gradients, rupees } from "@/lib/theme";
 import type { EventItem, Kitty, Outing } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
@@ -15,22 +20,68 @@ const SLOTS = [
 ] as const;
 
 export default function Events() {
-  // Tab lives in the URL, so Home's "Weekend" shortcut and the chips stay in sync.
+  const { me } = useSession();
   const params = useLocalSearchParams<{ tab?: string }>();
   const tab = params.tab === "weekend" ? "weekend" : "kitty";
   const setTab = (t: "kitty" | "weekend") => router.setParams({ tab: t });
 
   return (
-    <Screen>
-      <Row style={{ justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-        <H1 style={{ flex: 1 }}>{tab === "kitty" ? "Kitty & Events 🎉" : "Weekend Plans 🌤️"}</H1>
-        {tab === "kitty" ? (
-          <Button title="＋ Create an Event" small kind="primary" onPress={() => router.push("/new-post?mode=event")} />
-        ) : null}
-      </Row>
-      <P muted>Host it, split it, remember it: without one WhatsApp fight.</P>
-      {tab === "kitty" ? <KittyAndEvents /> : <Weekend />}
-    </Screen>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
+      <WavyTopBackdrop height={150} />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        <Row style={{ justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+          <Row gap={10} style={{ flex: 1 }}>
+            <Pressable onPress={() => router.push("/me")}>
+              <Avatar name={me?.name} size={40} />
+            </Pressable>
+            <Text style={s.pageTitle} numberOfLines={1}>
+              {tab === "kitty" ? "Kitty & Events 🎉" : "Weekend Plans 🌤️"}
+            </Text>
+          </Row>
+          {tab === "kitty" ? (
+            <Pressable onPress={() => router.push("/new-post?mode=event")}>
+              <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.createPill}>
+                <Ionicons name="add" size={15} color="#fff" />
+                <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12.5 }}>Create an Event</Text>
+              </LinearGradient>
+            </Pressable>
+          ) : null}
+        </Row>
+
+        <Small>Host it, split it, remember it: without one WhatsApp fight.</Small>
+
+        <Row gap={8}>
+          <Pressable onPress={() => setTab("kitty")} style={{ flex: 1 }}>
+            {tab === "kitty" ? (
+              <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.tabActive}>
+                <Ionicons name="sparkles" size={14} color="#fff" />
+                <Text style={s.tabActiveText}>Kitty & Events</Text>
+              </LinearGradient>
+            ) : (
+              <View style={s.tabIdle}>
+                <Ionicons name="sparkles-outline" size={14} color={colors.muted} />
+                <Text style={s.tabIdleText}>Kitty & Events</Text>
+              </View>
+            )}
+          </Pressable>
+          <Pressable onPress={() => setTab("weekend")} style={{ flex: 1 }}>
+            {tab === "weekend" ? (
+              <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.tabActive}>
+                <Ionicons name="sunny" size={14} color="#fff" />
+                <Text style={s.tabActiveText}>Weekend Plans</Text>
+              </LinearGradient>
+            ) : (
+              <View style={s.tabIdle}>
+                <Ionicons name="sunny-outline" size={14} color={colors.muted} />
+                <Text style={s.tabIdleText}>Weekend Plans</Text>
+              </View>
+            )}
+          </Pressable>
+        </Row>
+
+        {tab === "kitty" ? <KittyAndEvents /> : <Weekend />}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -55,12 +106,32 @@ function KittyAndEvents() {
   }
 
   return (
-    <>
-      <Row style={{ flexWrap: "wrap" }}>
-        <Chip label="🏠 My society" active={scope === "SOCIETY"} onPress={() => setScope("SOCIETY")} />
-        <Chip label="📍 Nearby · 5 km" active={scope === "NEARBY"} onPress={() => setScope("NEARBY")} />
-        <Chip label="🏙️ City" active={scope === "CITY"} onPress={() => setScope("CITY")} />
+    <View style={{ gap: 14 }}>
+      <Row gap={8}>
+        {[
+          { key: "SOCIETY" as const, icon: "home" as const, label: "My society" },
+          { key: "NEARBY" as const, icon: "location" as const, label: "Nearby · 5 km" },
+          { key: "CITY" as const, icon: "business" as const, label: "City" },
+        ].map((item) => {
+          const active = scope === item.key;
+          return (
+            <Pressable key={item.key} onPress={() => setScope(item.key)} style={{ flex: 1 }}>
+              {active ? (
+                <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.tabActive}>
+                  <Ionicons name={item.icon} size={13} color="#fff" />
+                  <Text style={s.tabActiveText} numberOfLines={1}>{item.label}</Text>
+                </LinearGradient>
+              ) : (
+                <View style={s.tabIdle}>
+                  <Ionicons name={item.icon} size={13} color={colors.pink} />
+                  <Text style={s.tabIdleText} numberOfLines={1}>{item.label}</Text>
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
       </Row>
+
       <Small>
         {scope === "SOCIETY"
           ? "Showing your society only"
@@ -99,12 +170,12 @@ function KittyAndEvents() {
         return (
           <Card key={e.id} onPress={() => router.push({ pathname: "/event-detail", params: { id: e.id } })}>
             <Row gap={12} style={{ alignItems: "flex-start" }}>
-              <View style={{ backgroundColor: colors.pinkSoft, borderRadius: 12, padding: 8, alignItems: "center", width: 54 }}>
-                <Text style={{ fontWeight: "800", fontSize: 18, color: colors.pink }}>{d.day}</Text>
-                <Text style={{ fontSize: 11, fontWeight: "700", color: colors.pink }}>{d.month}</Text>
+              <View style={{ backgroundColor: colors.pinkSoft, borderRadius: 14, padding: 8, alignItems: "center", width: 54 }}>
+                <Text style={{ fontWeight: "900", fontSize: 18, color: colors.pink }}>{d.day}</Text>
+                <Text style={{ fontSize: 11, fontWeight: "800", color: colors.pinkDark }}>{d.month}</Text>
               </View>
               <View style={{ flex: 1, gap: 3 }}>
-                <Text style={{ fontWeight: "700", fontSize: 15 }}>
+                <Text style={{ fontWeight: "800", fontSize: 15.5, color: colors.ink }}>
                   {e.title} {e.emoji}
                 </Text>
                 <Small style={{ color: e.distanceKm ? colors.purple : colors.ink, fontWeight: "600" }}>
@@ -122,7 +193,7 @@ function KittyAndEvents() {
                 <Row style={{ flexWrap: "wrap" }}>
                   <Badge label={e.category.toLowerCase()} tone="purple" />
                   {e.openToNearby ? <Badge label="Open to nearby" tone="green" /> : null}
-                  <Small style={{ color: colors.green }}>
+                  <Small style={{ color: colors.green, fontWeight: "700" }}>
                     {e.going} going · {e.seatsLeft} left
                   </Small>
                 </Row>
@@ -130,19 +201,18 @@ function KittyAndEvents() {
             </Row>
             <Row style={{ justifyContent: "space-between" }}>
               <Button title={e.rsvpd ? "✓ You're going" : "RSVP"} small kind={e.rsvpd ? "secondary" : "primary"} onPress={() => rsvp(e)} />
-              <Small style={{ color: colors.pink, fontWeight: "700" }}>View details ›</Small>
+              <Small style={{ color: colors.pinkDark, fontWeight: "700" }}>View details ›</Small>
             </Row>
           </Card>
         );
       })}
-    </>
+    </View>
   );
 }
 
 function Weekend() {
   const avail = useApi<{ mySlots: string[]; freeBySlot: Record<string, number> }>("/availability");
   const outings = useApi<Outing[]>("/outings");
-  // Optimistic selection while saving; otherwise the server's copy.
   const [pending, setPending] = useState<string[] | null>(null);
   const slots = pending ?? avail.data?.mySlots ?? [];
 
@@ -153,7 +223,7 @@ function Weekend() {
   );
 
   async function toggle(slot: string) {
-    const next = slots.includes(slot) ? slots.filter((s) => s !== slot) : [...slots, slot];
+    const next = slots.includes(slot) ? slots.filter((x) => x !== slot) : [...slots, slot];
     setPending(next);
     try {
       await api("/availability", { method: "PUT", body: { slots: next } });
@@ -174,18 +244,18 @@ function Weekend() {
     }
   }
 
-  const matched = slots.reduce((n, s) => Math.max(n, (avail.data?.freeBySlot[s] ?? 1) - 1), 0);
+  const matched = slots.reduce((n, slotKey) => Math.max(n, (avail.data?.freeBySlot[slotKey] ?? 1) - 1), 0);
   const upcoming = outings.data?.filter((o) => !o.dayTrip) ?? [];
   const trips = outings.data?.filter((o) => o.dayTrip) ?? [];
 
   return (
-    <>
+    <View style={{ gap: 14 }}>
       <Card>
         <Text style={{ fontWeight: "800", fontSize: 16 }}>Say when you're free 🙋‍♀️</Text>
         <Small>No planning, no 40-message group chat. Mark your slots and we'll match you with neighbours.</Small>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-          {SLOTS.map((s) => (
-            <Chip key={s.key} label={`${s.label} · ${avail.data?.freeBySlot[s.key] ?? 0}`} active={slots.includes(s.key)} onPress={() => toggle(s.key)} />
+          {SLOTS.map((sl) => (
+            <Chip key={sl.key} label={`${sl.label} · ${avail.data?.freeBySlot[sl.key] ?? 0}`} active={slots.includes(sl.key)} onPress={() => toggle(sl.key)} />
           ))}
         </View>
         {slots.length ? (
@@ -207,7 +277,7 @@ function Weekend() {
         <OutingCard key={o.id} o={o} onJoin={() => join(o)} />
       ))}
       <Note>🛡️ Every outing: verified residents only · live location shared with the group · "reached home" check-in · one-tap SOS to 3 society contacts.</Note>
-    </>
+    </View>
   );
 }
 
@@ -220,7 +290,7 @@ function OutingCard({ o, onJoin }: { o: Outing; onJoin: () => void }) {
       <Row gap={12}>
         <Text style={{ fontSize: 34 }}>{o.emoji}</Text>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontWeight: "700", fontSize: 15 }}>{o.title}</Text>
+          <Text style={{ fontWeight: "800", fontSize: 15, color: colors.ink }}>{o.title}</Text>
           <Small>
             {d.weekday} · {d.time} · {o.place} · {o.cost}
           </Small>
@@ -234,7 +304,7 @@ function OutingCard({ o, onJoin }: { o: Outing; onJoin: () => void }) {
               <Badge key={t} label={t} tone="purple" />
             ))}
             {o.cabPool ? <Badge label="🚗 Cab pool from gate" tone="green" /> : null}
-            <Small style={{ color: colors.green }}>
+            <Small style={{ color: colors.green, fontWeight: "700" }}>
               {o.going} going · {slotsLeft} left
             </Small>
           </Row>
@@ -242,8 +312,28 @@ function OutingCard({ o, onJoin }: { o: Outing; onJoin: () => void }) {
       </Row>
       <Row style={{ justifyContent: "space-between" }}>
         <Button title={o.joined ? "✓ You're in" : "I'm in"} small kind={o.joined ? "secondary" : "primary"} onPress={onJoin} />
-        <Small style={{ color: colors.pink, fontWeight: "700" }}>View details ›</Small>
+        <Small style={{ color: colors.pinkDark, fontWeight: "700" }}>View details ›</Small>
       </Row>
     </Card>
   );
 }
+
+const s = StyleSheet.create({
+  pageTitle: { fontSize: 20, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 },
+  createPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
+  tabActive: { borderRadius: 999, paddingVertical: 9, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
+  tabActiveText: { color: "#fff", fontSize: 12, fontWeight: "800" },
+  tabIdle: {
+    borderRadius: 999,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  tabIdleText: { color: colors.ink, fontSize: 12, fontWeight: "700" },
+});

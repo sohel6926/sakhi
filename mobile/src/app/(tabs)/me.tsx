@@ -1,6 +1,8 @@
 import { router } from "expo-router";
-import { Pressable, Share, Text, View } from "react-native";
-import { Avatar, Badge, Button, Card, GradientCard, H1, Row, Screen, SectionHeader, Small } from "@/components/ui";
+import { Pressable, RefreshControl, ScrollView, Share, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { WavyTopBackdrop } from "@/components/AuthHeader";
+import { Avatar, Badge, Button, Card, GradientCard, H1, Row, SectionHeader, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
 import { useSession } from "@/lib/session";
 import { colors, gradients, rupees } from "@/lib/theme";
@@ -45,7 +47,13 @@ export default function MeTab() {
   }
 
   return (
-    <Screen onRefresh={() => (refresh(), detail.reload())}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
+      <WavyTopBackdrop height={170} />
+      <ScrollView
+        contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={detail.loading} onRefresh={() => (refresh(), detail.reload())} tintColor={colors.pink} />}
+      >
       <Row gap={12}>
         <Avatar name={me.name} size={60} />
         <View style={{ flex: 1 }}>
@@ -228,6 +236,7 @@ export default function MeTab() {
       ))}
 
       <Button title="🚪 Log Out" kind="secondary" onPress={handleLogout} />
-    </Screen>
+      </ScrollView>
+    </SafeAreaView>
   );
 }

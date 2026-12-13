@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, Stack, usePathname, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -6,7 +7,7 @@ import { useEffect } from "react";
 import { Image, Platform, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { SessionProvider, useSession } from "@/lib/session";
-import { colors } from "@/lib/theme";
+import { colors, gradients } from "@/lib/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -37,9 +38,16 @@ function PersistentFooter() {
         flexDirection: "row",
         backgroundColor: "#fff",
         borderTopWidth: 1,
-        borderTopColor: colors.line,
-        paddingTop: 6,
-        paddingBottom: Math.max(6, insets.bottom),
+        borderTopColor: "#F2E7F5",
+        borderTopLeftRadius: 22,
+        borderTopRightRadius: 22,
+        paddingTop: 8,
+        paddingBottom: Math.max(8, insets.bottom),
+        shadowColor: "#7B3FA0",
+        shadowOpacity: 0.08,
+        shadowRadius: 12,
+        shadowOffset: { width: 0, height: -4 },
+        elevation: 8,
       }}
     >
       {FOOTER_TABS.map((t) => {
@@ -50,8 +58,19 @@ function PersistentFooter() {
             onPress={() => router.replace(t.to as any)}
             style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 2 }}
           >
-            <Ionicons name={focused ? t.active : t.inactive} size={22} color={focused ? colors.pink : colors.muted} />
-            <Text style={{ fontSize: 11, fontWeight: "600", color: focused ? colors.pink : colors.muted }}>{t.title}</Text>
+            {focused ? (
+              <LinearGradient
+                colors={gradients.brand}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{ paddingHorizontal: 14, paddingVertical: 5, borderRadius: 16 }}
+              >
+                <Ionicons name={t.active} size={19} color="#fff" />
+              </LinearGradient>
+            ) : (
+              <Ionicons name={t.inactive} size={21} color={colors.muted} />
+            )}
+            <Text style={{ fontSize: 10.5, fontWeight: focused ? "800" : "600", color: focused ? colors.pinkDark : colors.muted }}>{t.title}</Text>
           </Pressable>
         );
       })}
@@ -69,6 +88,10 @@ const PRELOAD_ASSETS = [
   require("../../assets/verify-woman.png"),
   require("../../assets/verified-shield.png"),
   require("../../assets/verified-footer-homes.png"),
+  require("../../assets/home-kettle.png"),
+  require("../../assets/bazaar-cart.png"),
+  require("../../assets/services-helper.png"),
+  require("../../assets/provider-shop.png"),
 ];
 
 function Root() {

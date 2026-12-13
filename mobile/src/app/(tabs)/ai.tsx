@@ -1,10 +1,14 @@
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, Share, Text, View } from "react-native";
-import { Button, Card, Chip, H1, Input, Note, P, Row, Screen, Small } from "@/components/ui";
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { WavyTopBackdrop } from "@/components/AuthHeader";
+import { Avatar, Button, Card, Chip, Input, Note, P, Row, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
-import { colors, rupees } from "@/lib/theme";
+import { colors, gradients, rupees } from "@/lib/theme";
 import { handleError } from "@/lib/useApi";
 
 type Tool = "caption" | "price" | "ask";
@@ -17,21 +21,55 @@ export default function AiStudio() {
   const plan = me?.plan;
 
   return (
-    <Screen>
-      <H1>AI Studio 🤖</H1>
-      <P muted>Your free marketing team. Speaks Hindi, Telugu & English.</P>
-      <Pressable onPress={() => router.push("/plans")}>
-        <Note tone={plan?.aiLimit && plan.aiUsed >= plan.aiLimit ? "pink" : "purple"}>
-          {plan?.aiLimit == null ? `💎 ${plan?.name}: unlimited AI` : `✨ ${plan.aiUsed}/${plan.aiLimit} AI uses this month on ${plan.name}. Tap for more ›`}
-        </Note>
-      </Pressable>
-      <Row style={{ flexWrap: "wrap" }}>
-        <Chip label="✍️ Caption writer" active={tool === "caption"} onPress={() => setTool("caption")} />
-        <Chip label="💰 Price helper" active={tool === "price"} onPress={() => setTool("price")} />
-        <Chip label="💬 Ask Sakhi" active={tool === "ask"} onPress={() => setTool("ask")} />
-      </Row>
-      {tool === "caption" ? <Caption onUsed={refresh} /> : tool === "price" ? <Price /> : <Ask onUsed={refresh} />}
-    </Screen>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
+      <WavyTopBackdrop height={150} />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Row style={{ justifyContent: "space-between" }}>
+          <Row gap={10}>
+            <Pressable onPress={() => router.push("/me")}>
+              <Avatar name={me?.name} size={40} />
+            </Pressable>
+            <View>
+              <Text style={{ fontSize: 21, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }}>AI Studio 🤖</Text>
+              <Small>Your free marketing team · Hindi, Telugu & English</Small>
+            </View>
+          </Row>
+        </Row>
+
+        <Pressable onPress={() => router.push("/plans")}>
+          <Note tone={plan?.aiLimit && plan.aiUsed >= plan.aiLimit ? "pink" : "purple"}>
+            {plan?.aiLimit == null ? `💎 ${plan?.name}: unlimited AI` : `✨ ${plan.aiUsed}/${plan.aiLimit} AI uses this month on ${plan.name}. Tap for more ›`}
+          </Note>
+        </Pressable>
+
+        <Row gap={8}>
+          {[
+            { key: "caption" as const, icon: "create" as const, label: "Captions" },
+            { key: "price" as const, icon: "calculator" as const, label: "Pricing" },
+            { key: "ask" as const, icon: "chatbubbles" as const, label: "Ask Sakhi" },
+          ].map((item) => {
+            const active = tool === item.key;
+            return (
+              <Pressable key={item.key} onPress={() => setTool(item.key)} style={{ flex: 1 }}>
+                {active ? (
+                  <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={aiS.tabActive}>
+                    <Ionicons name={item.icon} size={14} color="#fff" />
+                    <Text style={aiS.tabActiveText}>{item.label}</Text>
+                  </LinearGradient>
+                ) : (
+                  <View style={aiS.tabIdle}>
+                    <Ionicons name={item.icon} size={14} color={colors.pink} />
+                    <Text style={aiS.tabIdleText}>{item.label}</Text>
+                  </View>
+                )}
+              </Pressable>
+            );
+          })}
+        </Row>
+
+        {tool === "caption" ? <Caption onUsed={refresh} /> : tool === "price" ? <Price /> : <Ask onUsed={refresh} />}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -178,3 +216,20 @@ function Ask({ onUsed }: { onUsed: () => void }) {
     </>
   );
 }
+
+const aiS = StyleSheet.create({
+  tabActive: { borderRadius: 999, paddingVertical: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
+  tabActiveText: { color: "#fff", fontSize: 12.5, fontWeight: "800" },
+  tabIdle: {
+    borderRadius: 999,
+    paddingVertical: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  tabIdleText: { color: colors.ink, fontSize: 12.5, fontWeight: "700" },
+});
