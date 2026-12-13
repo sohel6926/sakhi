@@ -3,12 +3,13 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Redirect, Tabs } from "expo-router";
 import { Text, View } from "react-native";
 import { useSession } from "@/lib/session";
-import { colors, gradients } from "@/lib/theme";
+import { colors } from "@/lib/theme";
 
 const tabIcon = (
   active: keyof typeof Ionicons.glyphMap,
   inactive: keyof typeof Ionicons.glyphMap,
-  label: string
+  label: string,
+  dot?: boolean
 ) =>
   function TabBadge({ focused }: { focused: boolean }) {
     if (focused) {
@@ -18,10 +19,10 @@ const tabIcon = (
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{
-            minWidth: 58,
+            minWidth: 62,
             height: 50,
             paddingHorizontal: 10,
-            borderRadius: 20,
+            borderRadius: 22,
             alignItems: "center",
             justifyContent: "center",
             gap: 2,
@@ -40,8 +41,25 @@ const tabIcon = (
       );
     }
     return (
-      <View style={{ alignItems: "center", justifyContent: "center", gap: 3 }}>
-        <Ionicons name={inactive} size={21} color="#2D2638" />
+      <View style={{ alignItems: "center", justifyContent: "center", gap: 3, position: "relative" }}>
+        <View style={{ position: "relative" }}>
+          <Ionicons name={inactive} size={21} color="#2D2638" />
+          {dot ? (
+            <View
+              style={{
+                position: "absolute",
+                top: -1,
+                right: -3,
+                width: 7,
+                height: 7,
+                borderRadius: 4,
+                backgroundColor: colors.pink,
+                borderWidth: 1,
+                borderColor: "#fff",
+              }}
+            />
+          ) : null}
+        </View>
         <Text style={{ fontSize: 10.5, fontWeight: "600", color: "#2D2638" }} numberOfLines={1}>
           {label}
         </Text>
@@ -85,11 +103,14 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="home" options={{ title: "Home", tabBarIcon: tabIcon("home", "home-outline", "Home") }} />
-      <Tabs.Screen name="events" options={{ title: "Events", tabBarIcon: tabIcon("calendar", "calendar-outline", "Events") }} />
+      <Tabs.Screen name="posts" options={{ title: "Posts", tabBarIcon: tabIcon("newspaper", "newspaper-outline", "Posts") }} />
+      <Tabs.Screen name="messages" options={{ title: "Messages", tabBarIcon: tabIcon("chatbubble-ellipses", "chatbubble-ellipses-outline", "Messages", true) }} />
       <Tabs.Screen name="bazaar" options={{ title: "Bazaar", tabBarIcon: tabIcon("bag-handle", "bag-handle-outline", "Bazaar") }} />
-      <Tabs.Screen name="help" options={{ title: "Help", tabBarIcon: tabIcon("hand-left", "hand-left-outline", "Help") }} />
       <Tabs.Screen name="ai" options={{ title: "AI", tabBarIcon: tabIcon("sparkles", "sparkles-outline", "AI") }} />
-      <Tabs.Screen name="me" options={{ title: "Me", tabBarIcon: tabIcon("person", "person-outline", "Me") }} />
+      {/* Secondary tab routes reachable from Home tiles & header avatar without cluttering the 5-pill dock */}
+      <Tabs.Screen name="events" options={{ href: null }} />
+      <Tabs.Screen name="help" options={{ href: null }} />
+      <Tabs.Screen name="me" options={{ href: null }} />
     </Tabs>
   );
 }

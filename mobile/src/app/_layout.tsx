@@ -13,18 +13,17 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const FOOTER_TABS = [
   { key: "home", title: "Home", active: "home" as const, inactive: "home-outline" as const, to: "/home" },
-  { key: "events", title: "Events", active: "calendar" as const, inactive: "calendar-outline" as const, to: "/events" },
+  { key: "posts", title: "Posts", active: "newspaper" as const, inactive: "newspaper-outline" as const, to: "/posts" },
+  { key: "messages", title: "Messages", active: "chatbubble-ellipses" as const, inactive: "chatbubble-ellipses-outline" as const, to: "/messages" },
   { key: "bazaar", title: "Bazaar", active: "bag-handle" as const, inactive: "bag-handle-outline" as const, to: "/bazaar" },
-  { key: "help", title: "Help", active: "hand-left" as const, inactive: "hand-left-outline" as const, to: "/help" },
   { key: "ai", title: "AI", active: "sparkles" as const, inactive: "sparkles-outline" as const, to: "/ai" },
-  { key: "me", title: "Me", active: "person" as const, inactive: "person-outline" as const, to: "/me" },
 ] as const;
 
 function activeFooterKey(pathname: string): string {
-  if (pathname.startsWith("/event") || pathname.startsWith("/outing") || pathname.startsWith("/kitty") || pathname.startsWith("/new-outing")) return "events";
+  if (pathname.startsWith("/post")) return "posts";
+  if (pathname.startsWith("/friends") || pathname.startsWith("/member") || pathname.startsWith("/activity") || pathname.startsWith("/message")) return "messages";
   if (pathname.startsWith("/listing") || pathname.startsWith("/new-listing") || pathname.startsWith("/create-store")) return "bazaar";
-  if (pathname.startsWith("/service") || pathname.startsWith("/urgent")) return "help";
-  if (pathname.startsWith("/wallet") || pathname.startsWith("/settings") || pathname.startsWith("/plans")) return "me";
+  if (pathname.startsWith("/ai")) return "ai";
   return "home";
 }
 
