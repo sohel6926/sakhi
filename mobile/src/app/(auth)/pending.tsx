@@ -3,7 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BlendedArt, SakhiTopBar, WavyFooter } from "@/components/AuthHeader";
+import { BlendedArt, SakhiTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
 import { Button, Card, H1, Note, P, Small } from "@/components/ui";
 import { useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
@@ -47,12 +47,13 @@ export default function Pending() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
+      <WavyTopBackdrop height={210} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 12 }}>
           <SakhiTopBar showBack={false} />
 
           <View style={{ paddingHorizontal: 20, alignItems: "center", gap: 12, marginTop: 4 }}>
-            <BlendedArt source={require("../../../assets/verified-shield.jpg")} style={{ width: 176, height: 158 }} />
+            <BlendedArt source={require("../../../assets/verified-shield.png")} style={{ width: 176, height: 158 }} />
 
             <View style={{ alignItems: "center", gap: 6 }}>
               <Text style={s.title}>

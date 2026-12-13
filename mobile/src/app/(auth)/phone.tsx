@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AuthHeader, WavyFooter } from "@/components/AuthHeader";
+import { AuthHeader, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
 import { api } from "@/lib/api";
 import { colors, gradients } from "@/lib/theme";
 import { handleError } from "@/lib/useApi";
@@ -36,7 +36,8 @@ export default function Phone() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled">
+      <WavyTopBackdrop height={260} />
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View>
           <AuthHeader />
 

@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AuthHeader, BlendedArt, WavyFooter } from "@/components/AuthHeader";
+import { AuthHeader, BlendedArt, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
 import { api } from "@/lib/api";
 import { nextRoute, useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
@@ -49,7 +49,8 @@ export default function Otp() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled">
+      <WavyTopBackdrop height={260} />
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View>
           <AuthHeader />
 
@@ -120,7 +121,7 @@ export default function Otp() {
             )}
 
             <View style={{ alignItems: "center", marginTop: 4 }}>
-              <BlendedArt source={require("../../../assets/otp-shield.jpg")} style={{ width: 132, height: 118 }} />
+              <BlendedArt source={require("../../../assets/otp-shield.png")} style={{ width: 132, height: 118 }} />
             </View>
           </View>
         </View>

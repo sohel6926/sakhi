@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BlendedArt, SakhiTopBar, WavyFooter } from "@/components/AuthHeader";
+import { BlendedArt, SakhiTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Card, Chip, H2, Input, Row, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -255,6 +255,7 @@ function IconField({
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
+      <WavyTopBackdrop height={210} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={{ gap: 14 }}>
           <SakhiTopBar />
@@ -265,7 +266,7 @@ function IconField({
                 <Text style={ps.h1}>{isEdit ? "Edit your profile ✨" : "What should we call you?"}</Text>
                 <View style={ps.pinkLine} />
               </View>
-              <BlendedArt source={require("../../../assets/profile-clipboard.jpg")} style={{ width: 92, height: 92 }} />
+              <BlendedArt source={require("../../../assets/profile-clipboard.png")} style={{ width: 96, height: 96 }} />
             </View>
 
             <Text style={ps.sub}>

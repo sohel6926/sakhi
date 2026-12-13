@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BlendedArt, SakhiTopBar, WavyFooter } from "@/components/AuthHeader";
+import { BlendedArt, SakhiTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
@@ -81,6 +81,7 @@ export default function CommunityScreen() {
   if (picked) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
+        <WavyTopBackdrop height={210} />
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={{ gap: 14 }}>
             <SakhiTopBar onBack={() => setPicked(null)} />
@@ -92,12 +93,12 @@ export default function CommunityScreen() {
                   <View style={s.pinkLine} />
                   <Text style={s.sub}>Add your flat details so your neighbours can recognize you in your society.</Text>
                 </View>
-                <BlendedArt source={require("../../../assets/apartment-hero.jpg")} style={{ width: 124, height: 106 }} />
+                <BlendedArt source={require("../../../assets/apartment-hero.png")} style={{ width: 124, height: 106 }} />
               </View>
             </View>
 
             <View style={s.societyPickCard}>
-              <Image source={require("../../../assets/apartment-hero.jpg")} style={s.thumbLarge} resizeMode="cover" />
+              <Image source={require("../../../assets/society-thumb.jpg")} style={s.thumbLarge} resizeMode="cover" />
               <View style={{ flex: 1, gap: 4 }}>
                 <Text style={s.socTitle}>{picked.name}</Text>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
@@ -204,6 +205,7 @@ export default function CommunityScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
+      <WavyTopBackdrop height={210} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={{ gap: 14 }}>
           <SakhiTopBar />
@@ -214,7 +216,7 @@ export default function CommunityScreen() {
                 <Text style={s.h1}>Where do you live?</Text>
                 <View style={s.pinkLine} />
               </View>
-              <BlendedArt source={require("../../../assets/apartment-hero.jpg")} style={{ width: 118, height: 98 }} />
+              <BlendedArt source={require("../../../assets/apartment-hero.png")} style={{ width: 118, height: 98 }} />
             </View>
             <Text style={s.sub}>Sakhi works apartment by apartment. Search your gated community, area or PIN code.</Text>
 
@@ -254,7 +256,7 @@ export default function CommunityScreen() {
             <View style={{ gap: 10 }}>
               {list.map((c) => (
                 <Pressable key={c.id} onPress={() => setPicked(c)} style={({ pressed }) => [s.socCard, pressed && { opacity: 0.88 }]}>
-                  <Image source={require("../../../assets/apartment-hero.jpg")} style={s.thumb} resizeMode="cover" />
+                  <Image source={require("../../../assets/society-thumb.jpg")} style={s.thumb} resizeMode="cover" />
                   <View style={{ flex: 1, gap: 3 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
                       <Text style={s.socCardName} numberOfLines={1}>

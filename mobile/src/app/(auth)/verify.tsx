@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BlendedArt, SakhiTopBar, WavyFooter } from "@/components/AuthHeader";
+import { BlendedArt, SakhiTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
@@ -78,6 +78,7 @@ export default function Verify() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
+      <WavyTopBackdrop height={210} />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 14 }}>
           <SakhiTopBar />
@@ -93,7 +94,7 @@ export default function Verify() {
                 </View>
                 <View style={s.pinkLine} />
               </View>
-              <BlendedArt source={require("../../../assets/verify-woman.jpg")} style={{ width: 120, height: 106 }} />
+              <BlendedArt source={require("../../../assets/verify-woman.png")} style={{ width: 116, height: 116 }} />
             </View>
 
             <Text style={s.sub}>
