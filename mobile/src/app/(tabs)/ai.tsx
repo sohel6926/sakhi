@@ -23,18 +23,21 @@ export default function AiStudio() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
       <WavyTopBackdrop height={150} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 105 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <Row style={{ justifyContent: "space-between" }}>
-          <Row gap={10}>
-            <Pressable onPress={() => router.push("/me")}>
-              <Avatar name={me?.name} size={40} />
-            </Pressable>
-            <View>
-              <Text style={{ fontSize: 21, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }}>AI Studio 🤖</Text>
-              <Small>Your free marketing team · Hindi, Telugu & English</Small>
-            </View>
-          </Row>
+
+      {/* Fixed Header */}
+      <Row style={{ justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
+        <Row gap={10}>
+          <Pressable onPress={() => router.push("/me")}>
+            <Avatar name={me?.name} size={40} />
+          </Pressable>
+          <View>
+            <Text style={{ fontSize: 21, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }}>AI Studio 🤖</Text>
+            <Small>Your free marketing team · Hindi, Telugu & English</Small>
+          </View>
         </Row>
+      </Row>
+
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
         <Pressable onPress={() => router.push("/plans")}>
           <Note tone={plan?.aiLimit && plan.aiUsed >= plan.aiLimit ? "pink" : "purple"}>

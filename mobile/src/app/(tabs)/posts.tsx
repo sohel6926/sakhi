@@ -114,21 +114,24 @@ export default function PostsTab() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#FBF3F8" }} edges={["top"]}>
       <WavyTopBackdrop height={155} />
+
+      {/* Fixed Top Avatar & Notification Bell */}
+      <Row style={{ justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 10, paddingBottom: 6 }}>
+        <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
+          <Avatar name={me?.name} size={42} />
+        </Pressable>
+        <Pressable onPress={() => router.push("/activity")} style={s.bellBtn} hitSlop={8}>
+          <Ionicons name="notifications-outline" size={23} color={colors.ink} />
+          <View style={s.bellDot} />
+        </Pressable>
+      </Row>
+
       <ScrollView
-        contentContainerStyle={{ padding: 14, gap: 12, paddingBottom: 105 }}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 14, paddingTop: 6, gap: 12, paddingBottom: 105 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={feed.loading && !!feed.data} onRefresh={reloadAll} tintColor={colors.pink} />}
       >
-        {/* Top Avatar & Notification Bell */}
-        <Row style={{ justifyContent: "space-between" }}>
-          <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
-            <Avatar name={me?.name} size={42} />
-          </Pressable>
-          <Pressable onPress={() => router.push("/activity")} style={s.bellBtn} hitSlop={8}>
-            <Ionicons name="notifications-outline" size={23} color={colors.ink} />
-            <View style={s.bellDot} />
-          </Pressable>
-        </Row>
 
         {/* Rounded Search Bar */}
         <View style={s.searchBox}>

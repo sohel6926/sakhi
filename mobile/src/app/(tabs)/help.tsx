@@ -49,24 +49,26 @@ export default function Help() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
       <WavyTopBackdrop height={150} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 105 }} showsVerticalScrollIndicator={false}>
-        {/* Top Bar matching Sakhi Services Reference */}
-        <Row style={{ justifyContent: "space-between" }}>
-          <Row gap={10}>
-            <Pressable onPress={() => router.push("/me")}>
-              <Avatar name={me?.name} size={40} />
-            </Pressable>
-            <Text style={s.pageTitle}>{tab === "services" ? "Sakhi Services 🛠️" : "Urgent Help 🆘"}</Text>
-          </Row>
-          <Row gap={8}>
-            <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
-              <Ionicons name="clipboard-outline" size={21} color={colors.ink} />
-            </Pressable>
-            <Pressable onPress={() => router.push("/urgent-new")} hitSlop={8}>
-              <Ionicons name="alert-circle-outline" size={22} color={colors.red} />
-            </Pressable>
-          </Row>
+
+      {/* Fixed Top Bar */}
+      <Row style={{ justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
+        <Row gap={10}>
+          <Pressable onPress={() => router.push("/me")}>
+            <Avatar name={me?.name} size={40} />
+          </Pressable>
+          <Text style={s.pageTitle}>{tab === "services" ? "Sakhi Services 🛠️" : "Urgent Help 🆘"}</Text>
         </Row>
+        <Row gap={8}>
+          <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
+            <Ionicons name="clipboard-outline" size={21} color={colors.ink} />
+          </Pressable>
+          <Pressable onPress={() => router.push("/urgent-new")} hitSlop={8}>
+            <Ionicons name="alert-circle-outline" size={22} color={colors.red} />
+          </Pressable>
+        </Row>
+      </Row>
+
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }} showsVerticalScrollIndicator={false}>
 
         {/* Clean Tab Switcher */}
         <Row gap={8}>

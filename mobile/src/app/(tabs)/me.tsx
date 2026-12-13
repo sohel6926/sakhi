@@ -49,13 +49,10 @@ export default function MeTab() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
       <WavyTopBackdrop height={170} />
-      <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 105 }}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={detail.loading} onRefresh={() => (refresh(), detail.reload())} tintColor={colors.pink} />}
-      >
-      <Row gap={12}>
-        <Avatar name={me.name} size={60} />
+
+      {/* Fixed Header */}
+      <Row gap={12} style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 }}>
+        <Avatar name={me.name} size={54} />
         <View style={{ flex: 1 }}>
           <Row style={{ justifyContent: "space-between" }}>
             <H1 style={{ fontSize: 20 }}>{me.name}</H1>
@@ -71,6 +68,13 @@ export default function MeTab() {
           </Row>
         </View>
       </Row>
+
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={detail.loading} onRefresh={() => (refresh(), detail.reload())} tintColor={colors.pink} />}
+      >
 
       <Card>
         <Row style={{ justifyContent: "space-between" }}>

@@ -76,28 +76,31 @@ export default function MessagesTab() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#FBF3F8" }} edges={["top"]}>
       <WavyTopBackdrop height={145} />
+
+      {/* Fixed Header */}
+      <Row style={{ justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 10, paddingBottom: 6 }}>
+        <Row gap={10}>
+          <Pressable onPress={() => router.push("/me")}>
+            <Avatar name={me?.name} size={42} />
+          </Pressable>
+          <Text style={{ fontSize: 22, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }}>Messages</Text>
+        </Row>
+        <Row gap={10}>
+          <Pressable onPress={() => router.push("/friends")} hitSlop={8}>
+            <Ionicons name="person-add-outline" size={22} color={colors.ink} />
+          </Pressable>
+          <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
+            <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+          </Pressable>
+        </Row>
+      </Row>
+
       <ScrollView
-        contentContainerStyle={{ padding: 14, gap: 12, paddingBottom: 105 }}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 14, paddingTop: 6, gap: 12, paddingBottom: 105 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={friends.loading && !friends.data} onRefresh={() => (friends.reload(), activity.reload())} tintColor={colors.pink} />}
       >
-        {/* Header */}
-        <Row style={{ justifyContent: "space-between" }}>
-          <Row gap={10}>
-            <Pressable onPress={() => router.push("/me")}>
-              <Avatar name={me?.name} size={42} />
-            </Pressable>
-            <Text style={{ fontSize: 22, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }}>Messages</Text>
-          </Row>
-          <Row gap={10}>
-            <Pressable onPress={() => router.push("/friends")} hitSlop={8}>
-              <Ionicons name="person-add-outline" size={22} color={colors.ink} />
-            </Pressable>
-            <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
-              <Ionicons name="notifications-outline" size={22} color={colors.ink} />
-            </Pressable>
-          </Row>
-        </Row>
 
         {/* Search */}
         <View style={s.searchBox}>

@@ -22,9 +22,9 @@ export default function Pending() {
   if (v === "HOLD") {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} showsVerticalScrollIndicator={false}>
+        <SakhiTopBar showBack={false} />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} showsVerticalScrollIndicator={false}>
           <View style={{ gap: 14 }}>
-            <SakhiTopBar showBack={false} />
             <View style={{ paddingHorizontal: 18, gap: 14 }}>
               <Ionicons name="pause-circle" size={48} color={colors.amber} />
               <H1>Your account is on hold</H1>
@@ -48,9 +48,9 @@ export default function Pending() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
       <WavyTopBackdrop height={210} />
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} showsVerticalScrollIndicator={false}>
+      <SakhiTopBar showBack={false} />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 12 }}>
-          <SakhiTopBar showBack={false} />
 
           <View style={{ paddingHorizontal: 20, alignItems: "center", gap: 12, marginTop: 4 }}>
             <BlendedArt source={require("../../../assets/verified-shield.png")} style={{ width: 176, height: 158 }} />

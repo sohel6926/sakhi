@@ -82,9 +82,9 @@ export default function CommunityScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
         <WavyTopBackdrop height={210} />
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <SakhiTopBar onBack={() => setPicked(null)} />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={{ gap: 14 }}>
-            <SakhiTopBar onBack={() => setPicked(null)} />
 
             <View style={{ paddingHorizontal: 18 }}>
               <View style={s.heroRow}>
@@ -206,9 +206,9 @@ export default function CommunityScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
       <WavyTopBackdrop height={210} />
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <SakhiTopBar />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={{ gap: 14 }}>
-          <SakhiTopBar />
 
           <View style={{ paddingHorizontal: 18, gap: 10 }}>
             <View style={s.heroRow}>

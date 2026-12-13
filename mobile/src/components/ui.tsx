@@ -34,7 +34,7 @@ export function Screen({
   padded?: boolean;
   edges?: ("top" | "bottom")[];
 }) {
-  const inner = padded ? { padding: 16, paddingBottom: 40, gap: 14 } : undefined;
+  const inner = padded ? { padding: 16, paddingBottom: 105, gap: 14 } : undefined;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={edges}>
       {scroll ? (

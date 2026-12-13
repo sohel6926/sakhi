@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, Image, Modal, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGrad, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
@@ -165,7 +165,6 @@ export default function Home() {
   const friendsData = useApi<FriendsOverview>("/friends");
   const nearbyData = useApi<{ totalSocieties: number; openEvents: number; shops: number }>("/nearby");
   const [promoIdx, setPromoIdx] = useState(0);
-  const [fabOpen, setFabOpen] = useState(false);
   const live = urgent.data?.find((u) => u.status === "OPEN" && !u.mine);
   const nextEvent = events.data?.[0];
 
@@ -214,14 +213,6 @@ export default function Home() {
     }
   }
 
-  const PLUS_ACTIONS = [
-    { icon: "create" as const, color: colors.purple, title: "Post", subtitle: "Share news or ask your neighbours", to: "/new-post", bg: colors.purpleSoft, urgent: false },
-    { icon: "bag-handle" as const, color: "#D97706", title: "Sell something", subtitle: "List an item or open your shop", to: "/new-listing", bg: colors.amberSoft, urgent: false },
-    { icon: "sparkles" as const, color: colors.pinkDark, title: "Host an event", subtitle: "Kitty party, chai evening, workshop", to: "/new-post?mode=event", bg: colors.pinkSoft, urgent: false },
-    { icon: "sunny" as const, color: colors.green, title: "Plan a weekend", subtitle: "Outings and trips with sakhis", to: "/new-outing", bg: colors.greenSoft, urgent: false },
-    { icon: "alert-circle" as const, color: colors.red, title: "Urgent help", subtitle: "Gas, medicine, ride, milk", to: "/urgent-new", bg: colors.redSoft, urgent: true },
-  ];
-
   const reloadAll = () => {
     feed.reload();
     events.reload();
@@ -233,43 +224,46 @@ export default function Home() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#FBF3F8" }} edges={["top"]}>
       <WavyTopBackdrop height={200} />
+
+      {/* Fixed Top Header */}
+      <View style={[s.headerWrap, { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 6 }]}>
+        <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.8 : 1 }]}>
+          <Row gap={10}>
+            <Avatar name={me?.name} size={46} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 12.5, color: "#5E556B", fontWeight: "600" }}>{greeting()}</Text>
+              <Text style={{ fontSize: 20, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }} numberOfLines={1}>
+                {me?.name}
+              </Text>
+            </View>
+          </Row>
+        </Pressable>
+
+        {/* Decorative seamless woman + botanical leaf accent */}
+        <View style={s.headerCenterArt} pointerEvents="none">
+          <Svg width={94} height={56} viewBox="0 0 94 56" style={{ position: "absolute", bottom: -4, left: -12 }}>
+            <Ellipse cx="18" cy="40" rx="10" ry="4" transform="rotate(-35 18 40)" fill="#86EFAC" fillOpacity="0.65" />
+            <Ellipse cx="12" cy="48" rx="8" ry="3.5" transform="rotate(-15 12 48)" fill="#4ADE80" fillOpacity="0.5" />
+            <Ellipse cx="76" cy="40" rx="10" ry="4" transform="rotate(35 76 40)" fill="#86EFAC" fillOpacity="0.65" />
+            <Ellipse cx="82" cy="48" rx="8" ry="3.5" transform="rotate(15 82 48)" fill="#4ADE80" fillOpacity="0.5" />
+          </Svg>
+          <Image source={require("../../../assets/verify-woman.png")} style={{ width: 58, height: 64 }} resizeMode="contain" />
+        </View>
+
+        <Pressable onPress={() => router.push("/new-post")} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
+          <LinearGradient colors={["#F43F85", "#D82B7D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.postPill}>
+            <Ionicons name="add" size={16} color="#fff" />
+            <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13.5 }}>Post</Text>
+          </LinearGradient>
+        </Pressable>
+      </View>
+
       <ScrollView
-        contentContainerStyle={{ padding: 14, gap: 11, paddingBottom: 105 }}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 14, paddingTop: 6, gap: 11, paddingBottom: 105 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={feed.loading && !!feed.data} onRefresh={reloadAll} tintColor={colors.pink} />}
       >
-        {/* Top Header matching exact reference layout */}
-        <View style={s.headerWrap}>
-          <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.8 : 1 }]}>
-            <Row gap={10}>
-              <Avatar name={me?.name} size={46} />
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12.5, color: "#5E556B", fontWeight: "600" }}>{greeting()}</Text>
-                <Text style={{ fontSize: 20, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }} numberOfLines={1}>
-                  {me?.name}
-                </Text>
-              </View>
-            </Row>
-          </Pressable>
-
-          {/* Decorative seamless woman + botanical leaf accent */}
-          <View style={s.headerCenterArt} pointerEvents="none">
-            <Svg width={94} height={56} viewBox="0 0 94 56" style={{ position: "absolute", bottom: -4, left: -12 }}>
-              <Ellipse cx="18" cy="40" rx="10" ry="4" transform="rotate(-35 18 40)" fill="#86EFAC" fillOpacity="0.65" />
-              <Ellipse cx="12" cy="48" rx="8" ry="3.5" transform="rotate(-15 12 48)" fill="#4ADE80" fillOpacity="0.5" />
-              <Ellipse cx="76" cy="40" rx="10" ry="4" transform="rotate(35 76 40)" fill="#86EFAC" fillOpacity="0.65" />
-              <Ellipse cx="82" cy="48" rx="8" ry="3.5" transform="rotate(15 82 48)" fill="#4ADE80" fillOpacity="0.5" />
-            </Svg>
-            <Image source={require("../../../assets/verify-woman.png")} style={{ width: 58, height: 64 }} resizeMode="contain" />
-          </View>
-
-          <Pressable onPress={() => router.push("/new-post")} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
-            <LinearGradient colors={["#F43F85", "#D82B7D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.postPill}>
-              <Ionicons name="add" size={16} color="#fff" />
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13.5 }}>Post</Text>
-            </LinearGradient>
-          </Pressable>
-        </View>
 
         {/* Location Pill */}
         <View style={s.locPill}>
@@ -504,52 +498,6 @@ export default function Home() {
           );
         })}
       </ScrollView>
-
-      {/* Floating + Action Button seated cleanly above floating pill dock */}
-      <Pressable onPress={() => setFabOpen(true)} style={({ pressed }) => [s.fab, pressed && { opacity: 0.85 }]}>
-        <LinearGradient colors={["#F43F85", "#8B2D9B"]} style={s.fabGrad}>
-          <Ionicons name="add" size={28} color="#fff" />
-        </LinearGradient>
-      </Pressable>
-
-      <Modal visible={fabOpen} transparent animationType="fade" onRequestClose={() => setFabOpen(false)}>
-        <Pressable onPress={() => setFabOpen(false)} style={{ flex: 1, backgroundColor: "rgba(30,27,38,0.45)", justifyContent: "flex-end" }}>
-          <Pressable
-            onPress={() => {}}
-            style={{ backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, paddingBottom: 28, gap: 10 }}
-          >
-            <View style={{ width: 38, height: 4, borderRadius: 2, backgroundColor: colors.line, alignSelf: "center", marginBottom: 4 }} />
-            <Text style={{ fontWeight: "800", fontSize: 18, color: colors.ink, marginBottom: 4 }}>What do you want to do?</Text>
-            {PLUS_ACTIONS.map((act) => (
-              <Pressable
-                key={act.title}
-                onPress={() => {
-                  setFabOpen(false);
-                  router.push(act.to as any);
-                }}
-                style={({ pressed }) => ({
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 12,
-                  paddingVertical: 10,
-                  paddingHorizontal: 8,
-                  borderRadius: 14,
-                  backgroundColor: pressed ? colors.bg : "transparent",
-                })}
-              >
-                <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: act.bg, alignItems: "center", justifyContent: "center" }}>
-                  <Ionicons name={act.icon} size={22} color={act.color} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontWeight: "700", fontSize: 15, color: act.urgent ? colors.red : colors.ink }}>{act.title}</Text>
-                  <Small>{act.subtitle}</Small>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-              </Pressable>
-            ))}
-          </Pressable>
-        </Pressable>
-      </Modal>
     </SafeAreaView>
   );
 }

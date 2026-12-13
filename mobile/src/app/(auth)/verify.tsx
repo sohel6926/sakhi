@@ -79,9 +79,9 @@ export default function Verify() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
       <WavyTopBackdrop height={210} />
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }} showsVerticalScrollIndicator={false}>
+      <SakhiTopBar />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 14 }}>
-          <SakhiTopBar />
 
           <View style={{ paddingHorizontal: 18, gap: 10 }}>
             <View style={s.heroRow}>

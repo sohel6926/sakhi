@@ -51,31 +51,34 @@ export default function Bazaar() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
       <WavyTopBackdrop height={150} />
+
+      {/* Fixed Top Bar */}
+      <Row style={{ justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
+        <Row gap={10}>
+          <Pressable onPress={() => router.push("/me")}>
+            <Avatar name={me?.name} size={40} />
+          </Pressable>
+          <Text style={s.pageTitle}>Sakhi Bazaar 🛍️</Text>
+        </Row>
+        <Row gap={10}>
+          <Pressable onPress={() => router.push("/friends")} hitSlop={8}>
+            <Ionicons name="heart-outline" size={22} color={colors.ink} />
+          </Pressable>
+          <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
+            <Ionicons name="bag-handle-outline" size={22} color={colors.ink} />
+          </Pressable>
+          <Pressable onPress={() => router.push("/new-listing")} hitSlop={8}>
+            <Ionicons name="add-circle-outline" size={23} color={colors.pinkDark} />
+          </Pressable>
+        </Row>
+      </Row>
+
       <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 105 }}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={reload} tintColor={colors.pink} />}
       >
-        {/* Top Bar matching Sakhi Bazaar Reference */}
-        <Row style={{ justifyContent: "space-between" }}>
-          <Row gap={10}>
-            <Pressable onPress={() => router.push("/me")}>
-              <Avatar name={me?.name} size={40} />
-            </Pressable>
-            <Text style={s.pageTitle}>Sakhi Bazaar 🛍️</Text>
-          </Row>
-          <Row gap={10}>
-            <Pressable onPress={() => router.push("/friends")} hitSlop={8}>
-              <Ionicons name="heart-outline" size={22} color={colors.ink} />
-            </Pressable>
-            <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
-              <Ionicons name="bag-handle-outline" size={22} color={colors.ink} />
-            </Pressable>
-            <Pressable onPress={() => router.push("/new-listing")} hitSlop={8}>
-              <Ionicons name="add-circle-outline" size={23} color={colors.pinkDark} />
-            </Pressable>
-          </Row>
-        </Row>
 
         {/* Rounded Search Bar */}
         <View style={s.searchBox}>

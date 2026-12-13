@@ -28,25 +28,28 @@ export default function Events() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
       <WavyTopBackdrop height={150} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 105 }} showsVerticalScrollIndicator={false}>
-        <Row style={{ justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-          <Row gap={10} style={{ flex: 1 }}>
-            <Pressable onPress={() => router.push("/me")}>
-              <Avatar name={me?.name} size={40} />
-            </Pressable>
-            <Text style={s.pageTitle} numberOfLines={1}>
-              {tab === "kitty" ? "Kitty & Events 🎉" : "Weekend Plans 🌤️"}
-            </Text>
-          </Row>
-          {tab === "kitty" ? (
-            <Pressable onPress={() => router.push("/new-post?mode=event")}>
-              <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.createPill}>
-                <Ionicons name="add" size={15} color="#fff" />
-                <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12.5 }}>Create an Event</Text>
-              </LinearGradient>
-            </Pressable>
-          ) : null}
+
+      {/* Fixed Header */}
+      <Row style={{ justifyContent: "space-between", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
+        <Row gap={10} style={{ flex: 1 }}>
+          <Pressable onPress={() => router.push("/me")}>
+            <Avatar name={me?.name} size={40} />
+          </Pressable>
+          <Text style={s.pageTitle} numberOfLines={1}>
+            {tab === "kitty" ? "Kitty & Events 🎉" : "Weekend Plans 🌤️"}
+          </Text>
         </Row>
+        {tab === "kitty" ? (
+          <Pressable onPress={() => router.push("/new-post?mode=event")}>
+            <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.createPill}>
+              <Ionicons name="add" size={15} color="#fff" />
+              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12.5 }}>Create an Event</Text>
+            </LinearGradient>
+          </Pressable>
+        ) : null}
+      </Row>
+
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }} showsVerticalScrollIndicator={false}>
 
         <Small>Host it, split it, remember it: without one WhatsApp fight.</Small>
 
