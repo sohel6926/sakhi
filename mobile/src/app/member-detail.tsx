@@ -70,7 +70,7 @@ export default function MemberDetail() {
     <Screen edges={["bottom"]} onRefresh={reload} refreshing={loading}>
       <GradientCard colors={gradients.brand}>
         <Row gap={14}>
-          <Avatar name={m.name} size={62} tone="amber" />
+          <Avatar name={m.name} size={62} tone="amber" showPhoto />
           <View style={{ flex: 1, gap: 4 }}>
             <H1 style={{ color: "#fff" }}>{m.name}</H1>
             <Text style={{ color: "#fff", fontWeight: "600" }}>

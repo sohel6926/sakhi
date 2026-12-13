@@ -137,18 +137,12 @@ export default function Home() {
         <Row style={{ justifyContent: "space-between" }}>
           <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
             <Row gap={10}>
-              <Avatar name={me?.name} size={46} />
+              <Avatar name={me?.name} size={46} showPhoto />
               <View>
                 <Text style={{ fontSize: 12.5, color: "#5E556B", fontWeight: "600" }}>{greeting()}</Text>
                 <Text style={{ fontSize: 21, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }}>{me?.name}</Text>
               </View>
             </Row>
-          </Pressable>
-          <Pressable onPress={() => router.push("/new-post")} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
-            <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.postPill}>
-              <Ionicons name="add" size={16} color="#fff" />
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13.5 }}>Post</Text>
-            </LinearGradient>
           </Pressable>
         </Row>
 
@@ -333,7 +327,7 @@ export default function Home() {
             <Pressable key={p.id} onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })} style={s.card}>
               <Row>
                 <Pressable onPress={() => p.author.id !== me?.id && router.push({ pathname: "/member-detail", params: { id: p.author.id } })}>
-                  <Avatar name={p.author.name} size={38} tone="purple" />
+                  <Avatar name={p.author.name} size={40} tone="purple" showPhoto />
                 </Pressable>
                 <Pressable style={{ flex: 1 }} onPress={() => p.author.id !== me?.id && router.push({ pathname: "/member-detail", params: { id: p.author.id } })}>
                   <Row gap={5}>

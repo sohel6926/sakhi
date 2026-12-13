@@ -196,7 +196,7 @@ function Services() {
       {filtered?.map((srv) => (
         <Pressable key={srv.id} onPress={() => router.push({ pathname: "/service-detail", params: { id: srv.id } })} style={s.card}>
           <Row style={{ alignItems: "flex-start" }} gap={12}>
-            <Avatar name={srv.name} size={46} tone="amber" />
+            <Avatar name={srv.name} size={46} tone="amber" showPhoto />
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ fontWeight: "800", fontSize: 15.5, color: colors.ink }}>{srv.name}</Text>
               <Small>

@@ -11,6 +11,25 @@ import { colors, formatTower, gradients, rupees } from "@/lib/theme";
 import type { Listing } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
+const BAZAAR_PHOTOS = {
+  tiffin: require("../../../assets/bazaar-tiffin.jpg"),
+  earrings: require("../../../assets/bazaar-earrings.jpg"),
+  cake: require("../../../assets/bazaar-cake.jpg"),
+  pickle: require("../../../assets/bazaar-pickle.jpg"),
+  planter: require("../../../assets/bazaar-planter.jpg"),
+  tuition: require("../../../assets/bazaar-tuition.jpg"),
+};
+
+function photoForListing(l: Listing) {
+  const t = `${l.title} ${l.category}`.toLowerCase();
+  if (t.includes("cake") || t.includes("bakery") || t.includes("cookie")) return BAZAAR_PHOTOS.cake;
+  if (t.includes("pickle") || t.includes("avakaya") || t.includes("jar")) return BAZAAR_PHOTOS.pickle;
+  if (t.includes("kundan") || t.includes("earring") || t.includes("jewel") || l.category === "FASHION") return BAZAAR_PHOTOS.earrings;
+  if (t.includes("tuition") || t.includes("maths") || l.category === "TUITION") return BAZAAR_PHOTOS.tuition;
+  if (t.includes("terracotta") || t.includes("planter") || l.category === "HANDMADE") return BAZAAR_PHOTOS.planter;
+  return BAZAAR_PHOTOS.tiffin;
+}
+
 const CATS = [
   { key: "", label: "All", icon: "grid" as const, color: colors.ink, bg: "#F3EDF7" },
   { key: "FOOD", label: "Food", icon: "fast-food" as const, color: "#D97706", bg: "#FEF3C7" },
@@ -180,39 +199,41 @@ export default function Bazaar() {
             >
               <View style={s.productThumb}>
                 {l.photos?.[0]?.imageUri ? (
-                  <Image source={{ uri: l.photos[0].imageUri }} style={{ width: "100%", height: 106 }} resizeMode="cover" />
+                  <Image source={{ uri: l.photos[0].imageUri }} style={s.productImg} resizeMode="cover" />
                 ) : (
-                  <Text style={{ fontSize: 44 }}>{l.emoji}</Text>
+                  <Image source={photoForListing(l)} style={s.productImg} resizeMode="cover" />
                 )}
               </View>
 
-              {l.boosted ? <Badge label="📢 Promoted" tone="amber" /> : l.seller.pro ? <Badge label="💎 Pro" tone="purple" /> : null}
+              <View style={s.productBody}>
+                {l.boosted ? <Badge label="📢 Promoted" tone="amber" /> : l.seller.pro ? <Badge label="💎 Pro" tone="purple" /> : null}
 
-              <Text style={s.productTitle} numberOfLines={2}>
-                {l.title}
-              </Text>
+                <Text style={s.productTitle} numberOfLines={2}>
+                  {l.title}
+                </Text>
 
-              <Small numberOfLines={1}>
-                {l.seller.name} · {l.distanceKm ? l.societyName ?? l.seller.tower : formatTower(l.seller.tower)}
-              </Small>
+                <Small numberOfLines={1}>
+                  {l.seller.name} · {l.distanceKm ? l.societyName ?? l.seller.tower : formatTower(l.seller.tower)}
+                </Small>
 
-              <Small style={{ color: l.distanceKm ? colors.purple : colors.green, fontWeight: "700" }}>
-                {l.distanceKm ? `📍 ${l.distanceKm.toFixed(1)} km · Pickup` : "🏠 In gate · Delivery"}
-              </Small>
+                <Small style={{ color: l.distanceKm ? colors.purple : colors.green, fontWeight: "700" }}>
+                  {l.distanceKm ? `📍 ${l.distanceKm.toFixed(1)} km · Pickup` : "🏠 In gate · Delivery"}
+                </Small>
 
-              <Row style={{ justifyContent: "space-between", alignItems: "center", marginTop: 2 }}>
-                <View>
-                  <Text style={{ color: colors.pinkDark, fontWeight: "900", fontSize: 15 }}>
-                    {rupees(l.price)}
-                    <Text style={{ color: colors.muted, fontWeight: "500", fontSize: 11 }}>{l.unit ?? ""}</Text>
-                  </Text>
-                  <Small>⭐ {l.rating.toFixed(1)}</Small>
-                </View>
+                <Row style={{ justifyContent: "space-between", alignItems: "center", marginTop: 2 }}>
+                  <View>
+                    <Text style={{ color: colors.pinkDark, fontWeight: "900", fontSize: 15 }}>
+                      {rupees(l.price)}
+                      <Text style={{ color: colors.muted, fontWeight: "500", fontSize: 11 }}>{l.unit ?? ""}</Text>
+                    </Text>
+                    <Small>⭐ {l.rating.toFixed(1)}</Small>
+                  </View>
 
-                <LinearGradient colors={gradients.brand} style={s.cartCircleBtn}>
-                  <Ionicons name="cart-outline" size={16} color="#fff" />
-                </LinearGradient>
-              </Row>
+                  <LinearGradient colors={gradients.brand} style={s.cartCircleBtn}>
+                    <Ionicons name="cart-outline" size={16} color="#fff" />
+                  </LinearGradient>
+                </Row>
+              </View>
             </Pressable>
           ))}
         </View>
@@ -278,10 +299,10 @@ const s = StyleSheet.create({
     width: "48.4%",
     backgroundColor: "#fff",
     borderRadius: 18,
-    padding: 10,
-    gap: 5,
+    padding: 0,
     borderWidth: 1,
     borderColor: colors.line,
+    overflow: "hidden",
     shadowColor: "#7B3FA0",
     shadowOpacity: 0.05,
     shadowRadius: 8,
@@ -290,11 +311,17 @@ const s = StyleSheet.create({
   },
   productThumb: {
     backgroundColor: "#FDF4F8",
-    borderRadius: 14,
-    height: 106,
-    alignItems: "center",
-    justifyContent: "center",
+    width: "100%",
+    height: 118,
     overflow: "hidden",
+  },
+  productImg: {
+    width: "100%",
+    height: "100%",
+  },
+  productBody: {
+    padding: 10,
+    gap: 5,
   },
   productTitle: { fontWeight: "800", fontSize: 13.5, color: colors.ink, lineHeight: 17 },
   cartCircleBtn: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },

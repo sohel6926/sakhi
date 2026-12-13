@@ -173,7 +173,7 @@ function MemberCard({ m, actions }: { m: MemberProfile; actions: React.ReactNode
   return (
     <Card onPress={() => router.push({ pathname: "/member-detail", params: { id: m.id } })}>
       <Row gap={12} style={{ alignItems: "flex-start" }}>
-        <Avatar name={m.name} size={46} tone="purple" />
+        <Avatar name={m.name} size={46} tone="purple" showPhoto />
         <View style={{ flex: 1, gap: 3 }}>
           <Row gap={6}>
             <Text style={{ fontWeight: "700", fontSize: 15, color: colors.ink }}>{m.name}</Text>

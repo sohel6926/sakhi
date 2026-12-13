@@ -42,7 +42,7 @@ export default function PostDetail() {
     <Screen edges={["bottom"]} onRefresh={reload} refreshing={loading}>
       <Card>
         <Row>
-          <Avatar name={p.author.name} size={42} tone="purple" />
+          <Avatar name={p.author.name} size={42} tone="purple" showPhoto />
           <View style={{ flex: 1 }}>
             <Row gap={6}>
               <Text style={{ fontWeight: "700", fontSize: 15 }}>{p.author.name}</Text>
@@ -83,7 +83,7 @@ export default function PostDetail() {
           comments.map((c) => (
             <View key={c.id} style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.line, gap: 4 }}>
               <Row gap={8}>
-                <Avatar name={c.author.name} size={30} />
+                <Avatar name={c.author.name} size={30} showPhoto />
                 <View style={{ flex: 1 }}>
                   <Row gap={6}>
                     <Text style={{ fontWeight: "700", fontSize: 13 }}>{c.author.name}</Text>

@@ -92,6 +92,16 @@ const PRELOAD_ASSETS = [
   require("../../assets/bazaar-cart.png"),
   require("../../assets/services-helper.png"),
   require("../../assets/provider-shop.png"),
+  require("../../assets/avatar-1.jpg"),
+  require("../../assets/avatar-2.jpg"),
+  require("../../assets/avatar-3.jpg"),
+  require("../../assets/avatar-4.jpg"),
+  require("../../assets/bazaar-tiffin.jpg"),
+  require("../../assets/bazaar-earrings.jpg"),
+  require("../../assets/bazaar-cake.jpg"),
+  require("../../assets/bazaar-pickle.jpg"),
+  require("../../assets/bazaar-planter.jpg"),
+  require("../../assets/bazaar-tuition.jpg"),
 ];
 
 function Root() {

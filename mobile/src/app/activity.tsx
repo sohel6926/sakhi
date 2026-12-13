@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { Badge, Card, Chip, Empty, H2, Loading, Row, Screen, Small } from "@/components/ui";
+import { Avatar, Badge, Card, Chip, Empty, H2, Loading, Row, Screen, Small } from "@/components/ui";
 import { colors, eventDate, timeAgo } from "@/lib/theme";
 import type { ActivityCategory, ActivityItem, EventItem, Outing } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -138,10 +138,13 @@ export default function ActivityScreen() {
               <Text style={{ fontWeight: "700", fontSize: 15, color: colors.ink }}>{item.title}</Text>
               {item.subtitle ? <Small style={{ color: colors.ink }}>{item.subtitle}</Small> : null}
               {item.withWho ? (
-                <Small style={{ color: colors.pinkDark }}>
-                  👤 With {item.withWho}
-                  {item.withTower ? ` (${item.withTower})` : ""}
-                </Small>
+                <Row gap={8} style={{ marginTop: 2 }}>
+                  <Avatar name={item.withWho} size={24} showPhoto />
+                  <Small style={{ color: colors.pinkDark, fontWeight: "600" }}>
+                    With {item.withWho}
+                    {item.withTower ? ` (${item.withTower})` : ""}
+                  </Small>
+                </Row>
               ) : null}
             </Card>
           );

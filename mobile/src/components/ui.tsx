@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -172,7 +173,35 @@ export function Badge({ label, tone = "pink" }: { label: string; tone?: "pink" |
   );
 }
 
-export function Avatar({ name, size = 40, tone = "pink" }: { name?: string | null; size?: number; tone?: "pink" | "purple" | "amber" }) {
+const AVATAR_PHOTOS = [
+  require("../../assets/avatar-1.jpg"),
+  require("../../assets/avatar-2.jpg"),
+  require("../../assets/avatar-3.jpg"),
+  require("../../assets/avatar-4.jpg"),
+];
+
+export function Avatar({
+  name,
+  size = 40,
+  tone = "pink",
+  showPhoto = false,
+}: {
+  name?: string | null;
+  size?: number;
+  tone?: "pink" | "purple" | "amber";
+  showPhoto?: boolean;
+}) {
+  if (showPhoto && name && name.trim().length > 1) {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+    return (
+      <Image
+        source={AVATAR_PHOTOS[hash % AVATAR_PHOTOS.length]}
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.pinkSoft }}
+        resizeMode="cover"
+      />
+    );
+  }
   const c = tone === "purple" ? gradients.brand : tone === "amber" ? gradients.gold : gradients.warm;
   return (
     <LinearGradient colors={c} style={{ width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center" }}>
