@@ -122,6 +122,14 @@ const PRELOAD_ASSETS = [
   require("../../assets/post-cookies.jpg"),
   require("../../assets/post-cab.jpg"),
   require("../../assets/post-gratitude.jpg"),
+  require("../../assets/cat-fashion.jpg"),
+  require("../../assets/cat-beauty.jpg"),
+  require("../../assets/cat-tailoring.jpg"),
+  require("../../assets/cat-maid.jpg"),
+  require("../../assets/cat-aya.jpg"),
+  require("../../assets/cat-beautician.jpg"),
+  require("../../assets/cat-cook.jpg"),
+  require("../../assets/cat-ironing.jpg"),
 ];
 
 function Root() {

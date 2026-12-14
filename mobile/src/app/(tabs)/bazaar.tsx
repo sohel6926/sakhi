@@ -153,9 +153,9 @@ export default function Bazaar() {
           {CATS.map((c) => {
             const active = cat === c.key;
             return (
-              <Pressable key={c.key} onPress={() => setCat(c.key)} style={{ alignItems: "center", gap: 5, width: 64 }}>
+              <Pressable key={c.key} onPress={() => setCat(c.key)} style={{ alignItems: "center", gap: 5, width: 66 }}>
                 <View style={[s.catIconBox, { backgroundColor: c.bg }, active && s.catIconActive]}>
-                  <BazaarCategoryIcon category={c.key} size={36} />
+                  <BazaarCategoryIcon category={c.key} size={62} />
                 </View>
                 <Text style={[s.catLabel, active && { color: colors.pinkDark, fontWeight: "800" }]} numberOfLines={1}>
                   {c.label}
@@ -302,13 +302,14 @@ const s = StyleSheet.create({
   scopeIdleText: { color: colors.ink, fontSize: 12, fontWeight: "700" },
   secHeading: { fontSize: 16, fontWeight: "800", color: colors.ink },
   catIconBox: {
-    width: 58,
-    height: 58,
+    width: 62,
+    height: 62,
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
     borderColor: "transparent",
+    overflow: "hidden",
   },
   catIconActive: { borderColor: colors.pink, backgroundColor: "#FDF2F8" },
   catLabel: { fontSize: 11.5, fontWeight: "600", color: colors.ink },
