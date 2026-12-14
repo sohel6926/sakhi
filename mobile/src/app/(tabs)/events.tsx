@@ -32,9 +32,16 @@ export default function Events() {
 
       {/* Fixed Header */}
       <Row style={{ justifyContent: "space-between", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
-        <Row gap={10} style={{ flex: 1 }}>
+        <Row gap={8} style={{ flex: 1 }}>
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
+            hitSlop={8}
+            style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#F3E8F6" }}
+          >
+            <Ionicons name="chevron-back" size={18} color={colors.pinkDark} />
+          </Pressable>
           <Pressable onPress={() => router.push("/me")} hitSlop={8}>
-            <Avatar name={me?.name} size={40} />
+            <Avatar name={me?.name} size={38} />
           </Pressable>
           <Text style={s.pageTitle} numberOfLines={1}>
             {tab === "kitty" ? "Kitty & Events 🎉" : "Weekend Plans 🌤️"}

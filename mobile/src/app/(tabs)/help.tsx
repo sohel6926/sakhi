@@ -54,9 +54,16 @@ export default function Help() {
 
       {/* Fixed Top Bar */}
       <Row style={{ justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
-        <Row gap={10}>
+        <Row gap={8}>
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
+            hitSlop={8}
+            style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#F3E8F6" }}
+          >
+            <Ionicons name="chevron-back" size={18} color={colors.pinkDark} />
+          </Pressable>
           <Pressable onPress={() => router.push("/me")} hitSlop={8}>
-            <Avatar name={me?.name} size={40} />
+            <Avatar name={me?.name} size={38} />
           </Pressable>
           <Text style={s.pageTitle}>{tab === "services" ? "Sakhi Services 🛠️" : "Urgent Help 🆘"}</Text>
         </Row>

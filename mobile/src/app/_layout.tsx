@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Image, Platform, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import { HamburgerMenuButton } from "@/components/AppMenu";
 import { SessionProvider, useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
 
@@ -158,16 +159,41 @@ function Root() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },
-          headerTintColor: colors.pink,
-          headerTitleStyle: { color: colors.ink, fontWeight: "700" },
+          headerTintColor: colors.pinkDark,
+          headerTitleStyle: { color: colors.ink, fontWeight: "800", fontSize: 17 },
           headerShadowVisible: false,
           headerStyle: { backgroundColor: colors.bg },
+          headerLeft: () => (
+            <Pressable
+              onPress={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 17,
+                backgroundColor: "#FFF5FA",
+                borderWidth: 1,
+                borderColor: "#F3E8F6",
+                alignItems: "center",
+                justifyContent: "center",
+                marginLeft: 8,
+              }}
+              hitSlop={8}
+              accessibilityLabel="Go back"
+            >
+              <Ionicons name="chevron-back" size={20} color={colors.pinkDark} />
+            </Pressable>
+          ),
+          headerRight: () => (
+            <View style={{ marginRight: 10 }}>
+              <HamburgerMenuButton />
+            </View>
+          ),
         }}
       >
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="me" options={{ headerShown: false }} />
-        <Stack.Screen name="plans" options={{ presentation: "modal" }} />
+        <Stack.Screen name="plans" options={{ presentation: "modal", headerShown: true, title: "Plans & Upgrades" }} />
         <Stack.Screen name="leaderboard" options={{ headerShown: true, title: "Sakhi of the Week" }} />
         <Stack.Screen name="new-post" options={{ presentation: "modal", headerShown: true, title: "New post" }} />
         <Stack.Screen name="new-listing" options={{ presentation: "modal", headerShown: true, title: "Sell something" }} />
@@ -177,18 +203,18 @@ function Root() {
         <Stack.Screen name="event-detail" options={{ headerShown: true, title: "Event details" }} />
         <Stack.Screen name="outing-detail" options={{ headerShown: true, title: "Weekend plan details" }} />
         <Stack.Screen name="listing-detail" options={{ headerShown: true, title: "Product details" }} />
-        <Stack.Screen name="wishlist" options={{ headerShown: false }} />
-        <Stack.Screen name="cart" options={{ headerShown: false }} />
-        <Stack.Screen name="checkout" options={{ headerShown: false }} />
-        <Stack.Screen name="order-confirmed" options={{ headerShown: false }} />
-        <Stack.Screen name="order-tracking" options={{ headerShown: false }} />
-        <Stack.Screen name="order-detail" options={{ headerShown: false }} />
+        <Stack.Screen name="wishlist" options={{ headerShown: true, title: "My Wishlist" }} />
+        <Stack.Screen name="cart" options={{ headerShown: true, title: "Shopping Cart" }} />
+        <Stack.Screen name="checkout" options={{ headerShown: true, title: "Checkout" }} />
+        <Stack.Screen name="order-confirmed" options={{ headerShown: true, title: "Order Confirmed" }} />
+        <Stack.Screen name="order-tracking" options={{ headerShown: true, title: "Track Order" }} />
+        <Stack.Screen name="order-detail" options={{ headerShown: true, title: "Order Details" }} />
         <Stack.Screen name="service-detail" options={{ headerShown: true, title: "Service details" }} />
-        <Stack.Screen name="service-book" options={{ headerShown: false }} />
-        <Stack.Screen name="service-checkout" options={{ headerShown: false }} />
-        <Stack.Screen name="service-confirmed" options={{ headerShown: false }} />
-        <Stack.Screen name="service-tracking" options={{ headerShown: false }} />
-        <Stack.Screen name="service-booking-detail" options={{ headerShown: false }} />
+        <Stack.Screen name="service-book" options={{ headerShown: true, title: "Book Service" }} />
+        <Stack.Screen name="service-checkout" options={{ headerShown: true, title: "Service Checkout" }} />
+        <Stack.Screen name="service-confirmed" options={{ headerShown: true, title: "Booking Confirmed" }} />
+        <Stack.Screen name="service-tracking" options={{ headerShown: true, title: "Track Service" }} />
+        <Stack.Screen name="service-booking-detail" options={{ headerShown: true, title: "Booking Details" }} />
         <Stack.Screen name="service-register" options={{ presentation: "modal", headerShown: true, title: "Register as Service Provider" }} />
         <Stack.Screen name="post-detail" options={{ headerShown: true, title: "Post & comments" }} />
         <Stack.Screen name="friends" options={{ headerShown: true, title: "Friends Circle" }} />

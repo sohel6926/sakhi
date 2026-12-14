@@ -1,12 +1,31 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { Button, Card, Chip, H2, Input, Loading, Note, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, rupees } from "@/lib/theme";
 import type { CartItem, OrderRecord, PaymentMode } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
+
+const BAZAAR_PHOTOS = {
+  tiffin: require("../../assets/bazaar-tiffin.jpg"),
+  earrings: require("../../assets/bazaar-earrings.jpg"),
+  cake: require("../../assets/bazaar-cake.jpg"),
+  pickle: require("../../assets/bazaar-pickle.jpg"),
+  planter: require("../../assets/bazaar-planter.jpg"),
+  tuition: require("../../assets/bazaar-tuition.jpg"),
+};
+
+function photoForCheckoutItem(it: CartItem) {
+  const t = `${it.title} ${it.category ?? ""}`.toLowerCase();
+  if (t.includes("cake") || t.includes("bakery") || t.includes("cookie")) return BAZAAR_PHOTOS.cake;
+  if (t.includes("pickle") || t.includes("avakaya") || t.includes("jar")) return BAZAAR_PHOTOS.pickle;
+  if (t.includes("kundan") || t.includes("earring") || t.includes("jewel") || it.category === "FASHION") return BAZAAR_PHOTOS.earrings;
+  if (t.includes("tuition") || t.includes("maths") || it.category === "TUITION") return BAZAAR_PHOTOS.tuition;
+  if (t.includes("terracotta") || t.includes("planter") || it.category === "HANDMADE") return BAZAAR_PHOTOS.planter;
+  return BAZAAR_PHOTOS.tiffin;
+}
 
 export default function CheckoutScreen() {
   const { me } = useSession();
@@ -58,11 +77,21 @@ export default function CheckoutScreen() {
       <Card>
         <H2>Order Summary ({items.length} items)</H2>
         {items.map((it) => (
-          <Row key={it.id} style={{ justifyContent: "space-between", paddingVertical: 4 }}>
-            <Text style={{ flex: 1, color: colors.ink }}>
-              {it.qty} × {it.title}
-            </Text>
-            <Text style={{ fontWeight: "700", color: colors.ink }}>{rupees(it.price * it.qty)}</Text>
+          <Row key={it.id} gap={10} style={{ justifyContent: "space-between", alignItems: "center", paddingVertical: 6 }}>
+            <Image
+              source={photoForCheckoutItem(it)}
+              style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: "#F9F5FC" }}
+              resizeMode="cover"
+            />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={{ fontWeight: "700", color: colors.ink }} numberOfLines={2}>
+                {it.title}
+              </Text>
+              <Small>
+                Qty: {it.qty} {it.unit ? `· ${it.unit}` : ""} · {it.sellerName}
+              </Small>
+            </View>
+            <Text style={{ fontWeight: "800", color: colors.ink }}>{rupees(it.price * it.qty)}</Text>
           </Row>
         ))}
         <View style={{ height: 1, backgroundColor: colors.line, marginVertical: 4 }} />
