@@ -6,9 +6,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "@/lib/theme";
 
 const POINTS = [
-  { icon: "people" as const, iconBg: ["#F472B6", "#C084FC"] as const, text: "Meet the women in your own apartment", urgent: false },
+  { icon: "people" as const, iconBg: ["#F472B6", "#C084FC"] as const, text: "Connect with women across India", urgent: false },
   { icon: "sparkles" as const, iconBg: ["#FB923C", "#F43F5E"] as const, text: "Kitty parties, events & weekend plans", urgent: false },
-  { icon: "bag-handle" as const, iconBg: ["#EC4899", "#F59E0B"] as const, text: "Buy & sell inside your gate", urgent: false },
+  { icon: "bag-handle" as const, iconBg: ["#EC4899", "#F59E0B"] as const, text: "Shop from trusted ones", urgent: false },
   { icon: "alert" as const, iconBg: ["#EF4444", "#DC2626"] as const, text: "Urgent help in minutes", urgent: true },
   { icon: "hardware-chip" as const, iconBg: ["#38BDF8", "#8B5CF6"] as const, text: "AI that runs your business for you", urgent: false },
 ] as const;
@@ -30,7 +30,7 @@ export default function Welcome() {
                 <Ionicons name="heart" size={18} color="rgba(255,215,235,0.95)" />
               </View>
               <Text style={s.brand}>Sakhi</Text>
-              <Text style={s.tag}>Your society. Your sisterhood.{"\n"}Your business.</Text>
+              <Text style={s.tag}>Your community. Your sisterhood.{"\n"}Your business.</Text>
               <View style={s.underline} />
             </View>
             <View style={s.avatarRing}>

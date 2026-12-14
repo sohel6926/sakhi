@@ -81,11 +81,11 @@ export function AuthHeader() {
             <Text style={s.brand}>Sakhi</Text>
             <SakhiHeartLogo size={34} />
           </View>
-          <Text style={s.tag}>Your society. Your sisterhood.{"\n"}Your business.</Text>
+          <Text style={s.tag}>Your community. Your sisterhood.{"\n"}Your business.</Text>
           <View style={s.underlineBar} />
         </View>
 
-        <Image source={require("../../assets/auth-women.png")} style={s.heroImg} resizeMode="contain" />
+        <Image source={require("../../assets/verify-woman.png")} style={s.heroImg} resizeMode="contain" />
       </View>
     </View>
   );
@@ -247,7 +247,7 @@ const s = StyleSheet.create({
   brand: { color: "#7B1D6F", fontSize: 34, fontWeight: "900", letterSpacing: -0.8, lineHeight: 38 },
   tag: { color: "#4A4458", fontSize: 12.5, lineHeight: 17, marginTop: 2, fontWeight: "500" },
   underlineBar: { width: 84, height: 3, borderRadius: 2, backgroundColor: "#F472B6", marginTop: 6, opacity: 0.75 },
-  heroImg: { width: 194, height: 152, marginRight: -18, marginBottom: -10 },
+  heroImg: { width: 196, height: 158, marginRight: -18, marginBottom: -10 },
   topBarWrap: { paddingTop: 10, paddingBottom: 4, paddingHorizontal: 16 },
   topBarRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   centerLogo: { flexDirection: "row", alignItems: "center", gap: 5 },

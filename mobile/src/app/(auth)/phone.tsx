@@ -10,9 +10,9 @@ import { colors, gradients } from "@/lib/theme";
 import { handleError } from "@/lib/useApi";
 
 const FOOTER_HIGHLIGHTS = [
-  { icon: "people" as const, color: colors.purple, label: "Meet women\nin your society", bg: colors.purpleSoft, urgent: false },
+  { icon: "people" as const, color: colors.purple, label: "Connect with\nwomen across India", bg: colors.purpleSoft, urgent: false },
   { icon: "calendar" as const, color: colors.pinkDark, label: "Kitty parties\n& events", bg: colors.pinkSoft, urgent: false },
-  { icon: "bag-handle" as const, color: "#D97706", label: "Buy & sell\ninside your gate", bg: colors.amberSoft, urgent: false },
+  { icon: "bag-handle" as const, color: "#D97706", label: "Shop from\ntrusted ones", bg: colors.amberSoft, urgent: false },
   { icon: "alert-circle" as const, color: colors.red, label: "Urgent help\nin minutes", bg: colors.redSoft, urgent: true },
 ];
 
