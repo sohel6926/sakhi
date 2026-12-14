@@ -6,6 +6,7 @@ import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInp
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
+import { BazaarCategoryIcon } from "@/components/CategoryIcons";
 import { Avatar, Badge, Empty, Loading, Row, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -154,7 +155,7 @@ export default function Bazaar() {
             return (
               <Pressable key={c.key} onPress={() => setCat(c.key)} style={{ alignItems: "center", gap: 5, width: 64 }}>
                 <View style={[s.catIconBox, { backgroundColor: c.bg }, active && s.catIconActive]}>
-                  <Ionicons name={c.icon} size={24} color={c.color} />
+                  <BazaarCategoryIcon category={c.key} size={36} />
                 </View>
                 <Text style={[s.catLabel, active && { color: colors.pinkDark, fontWeight: "800" }]} numberOfLines={1}>
                   {c.label}

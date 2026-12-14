@@ -6,6 +6,7 @@ import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Switch
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
+import { ServiceCategoryIcon } from "@/components/CategoryIcons";
 import { Avatar, Badge, Button, Chip, Input, Note, Row, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
@@ -244,7 +245,7 @@ export default function ServicesTab() {
                 return (
                   <Pressable key={c.key} onPress={() => setCat(c.key)} style={[s.catTile, active && s.catTileActive]}>
                     <View style={[s.catBadge, { backgroundColor: c.bg }]}>
-                      <Ionicons name={c.icon} size={20} color={c.color} />
+                      <ServiceCategoryIcon category={c.key} size={32} />
                     </View>
                     <Text style={[s.catLabel, active && { color: colors.pinkDark, fontWeight: "800" }]} numberOfLines={1}>
                       {c.label}
