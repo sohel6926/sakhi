@@ -1,14 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Share, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
-import { Avatar, Badge, Button, Card, GradientCard, H1, Row, SectionHeader, Small } from "@/components/ui";
+import { Avatar, Badge, Button, Card, Chip, GradientCard, H1, Row, SectionHeader, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
+import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, gradients, rupees } from "@/lib/theme";
-import { useApi } from "@/lib/useApi";
+import type { FriendsOverview } from "@/lib/types";
+import { handleError, useApi } from "@/lib/useApi";
 
 type ScoreDetail = { thisWeek: { action: string; count: number; points: number }[] };
 
@@ -31,8 +34,40 @@ const TIERS = ["🌱", "🥉", "🥈", "🥇", "💎"];
 export default function MeTab() {
   const { me, refresh, signOut } = useSession();
   const detail = useApi<ScoreDetail>("/me/score");
+  const friendsApi = useApi<FriendsOverview>("/friends");
+  const [friendTab, setFriendTab] = useState<"incoming" | "sent" | "friends">("incoming");
+
+  useFocusEffect(
+    useCallback(() => {
+      detail.reload();
+      friendsApi.reload();
+    }, [])
+  );
+
   if (!me) return null;
   const weekTotal = detail.data?.thisWeek.reduce((n, r) => n + r.points, 0) ?? 0;
+  const incoming = friendsApi.data?.incoming ?? [];
+  const sent = friendsApi.data?.sent ?? [];
+  const friends = friendsApi.data?.friends ?? [];
+
+  async function acceptReq(userId: string, name: string) {
+    try {
+      await api(`/friends/${userId}/accept`, { method: "POST" });
+      showAlert("You're now friends 🎉", `${name} is now in your Friends Circle.`);
+      friendsApi.reload();
+    } catch (e) {
+      handleError(e);
+    }
+  }
+
+  async function declineOrCancelReq(userId: string) {
+    try {
+      await api(`/friends/${userId}/decline`, { method: "POST" });
+      friendsApi.reload();
+    } catch (e) {
+      handleError(e);
+    }
+  }
 
   function handleLogout() {
     showAlert("Log out of Sakhi?", "You can sign back in anytime using your mobile number.", [
@@ -92,7 +127,7 @@ export default function MeTab() {
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={detail.loading} onRefresh={() => (refresh(), detail.reload())} tintColor={colors.pink} />}
+        refreshControl={<RefreshControl refreshing={detail.loading} onRefresh={() => (refresh(), detail.reload(), friendsApi.reload())} tintColor={colors.pink} />}
       >
 
       <Card>
@@ -283,6 +318,75 @@ export default function MeTab() {
           <Text style={{ fontWeight: "800", color: colors.pink }}>{me.coins.toLocaleString("en-IN")} coins</Text>
         </Row>
         <Small>Redeem at local salons, cafés and boutiques.</Small>
+      </Card>
+
+      <Card>
+        <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
+          <Small style={{ fontWeight: "700" }}>FRIENDS & REQUESTS</Small>
+          <Pressable onPress={() => router.push("/friends")}>
+            <Text style={{ color: colors.pinkDark, fontWeight: "700", fontSize: 12 }}>Manage All ›</Text>
+          </Pressable>
+        </Row>
+
+        <Row style={{ flexWrap: "wrap" }} gap={6}>
+          <Chip label={`📩 Added Me (${incoming.length})`} active={friendTab === "incoming"} onPress={() => setFriendTab("incoming")} />
+          <Chip label={`⏳ I Added (${sent.length})`} active={friendTab === "sent"} onPress={() => setFriendTab("sent")} />
+          <Chip label={`👯‍♀️ Friends (${friends.length})`} active={friendTab === "friends"} onPress={() => setFriendTab("friends")} />
+        </Row>
+
+        {friendTab === "incoming" ? (
+          incoming.length === 0 ? (
+            <Small>No pending incoming friend requests right now.</Small>
+          ) : (
+            incoming.map((m) => (
+              <Row key={m.id} gap={10} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line }}>
+                <Pressable onPress={() => router.push({ pathname: "/member-detail", params: { id: m.id } })} style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+                  <Avatar name={m.name} size={40} showPhoto />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontWeight: "700", color: colors.ink }}>{m.name}</Text>
+                    <Small>{m.tower}</Small>
+                  </View>
+                </Pressable>
+                <Button title="Accept" small onPress={() => acceptReq(m.id, m.name)} />
+                <Button title="Decline" small kind="ghost" onPress={() => declineOrCancelReq(m.id)} />
+              </Row>
+            ))
+          )
+        ) : friendTab === "sent" ? (
+          sent.length === 0 ? (
+            <Small>You haven't sent any pending friend requests.</Small>
+          ) : (
+            sent.map((m) => (
+              <Row key={m.id} gap={10} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line }}>
+                <Pressable onPress={() => router.push({ pathname: "/member-detail", params: { id: m.id } })} style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+                  <Avatar name={m.name} size={40} showPhoto />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontWeight: "700", color: colors.ink }}>{m.name}</Text>
+                    <Small>{m.tower} · Waiting for approval</Small>
+                  </View>
+                </Pressable>
+                <Button title="Cancel" small kind="ghost" onPress={() => declineOrCancelReq(m.id)} />
+              </Row>
+            ))
+          )
+        ) : friends.length === 0 ? (
+          <Small>No friends in your circle yet. Search & add neighbours from Home or Posts!</Small>
+        ) : (
+          friends.map((m) => (
+            <Pressable
+              key={m.id}
+              onPress={() => router.push({ pathname: "/member-detail", params: { id: m.id } })}
+              style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line }}
+            >
+              <Avatar name={m.name} size={40} showPhoto />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: "700", color: colors.ink }}>{m.name}</Text>
+                <Small>{m.occupation ? `${m.occupation} · ` : ""}{m.tower}</Small>
+              </View>
+              <Text style={{ color: colors.pinkDark, fontWeight: "700", fontSize: 12 }}>View ›</Text>
+            </Pressable>
+          ))
+        )}
       </Card>
 
       {[
