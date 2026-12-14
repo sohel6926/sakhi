@@ -245,11 +245,13 @@ export default function ServicesTab() {
                 return (
                   <Pressable key={c.key} onPress={() => setCat(c.key)} style={[s.catTile, active && s.catTileActive]}>
                     <View style={[s.catBadge, { backgroundColor: c.bg }]}>
-                      <ServiceCategoryIcon category={c.key} size={54} />
+                      <ServiceCategoryIcon category={c.key} size={80} />
                     </View>
-                    <Text style={[s.catLabel, active && { color: colors.pinkDark, fontWeight: "800" }]} numberOfLines={1}>
-                      {c.label}
-                    </Text>
+                    <View style={s.catLabelWrap}>
+                      <Text style={[s.catLabel, active && { color: colors.pinkDark, fontWeight: "800" }]} numberOfLines={1}>
+                        {c.label}
+                      </Text>
+                    </View>
                   </Pressable>
                 );
               })}
@@ -509,15 +511,14 @@ const s = StyleSheet.create({
     width: "23.1%",
     backgroundColor: "#fff",
     borderRadius: 16,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
     alignItems: "center",
-    gap: 5,
     borderWidth: 1,
     borderColor: colors.line,
+    overflow: "hidden",
   },
   catTileActive: { borderColor: colors.pink, backgroundColor: "#FDF2F8" },
-  catBadge: { width: 54, height: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  catBadge: { width: "100%", height: 60, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  catLabelWrap: { paddingVertical: 6, paddingHorizontal: 4, width: "100%", alignItems: "center" },
   catLabel: { fontSize: 11, fontWeight: "700", color: colors.ink, textAlign: "center" },
   card: {
     backgroundColor: "#fff",

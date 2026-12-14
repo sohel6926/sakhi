@@ -27,86 +27,23 @@ const QUICK: { key: TileKey; label: string; to: string }[] = [
   { key: "plans", label: "Plans", to: "/plans" },
 ];
 
+const QUICK_TILE_PHOTOS: Record<TileKey, any> = {
+  events: require("../../../assets/tile-events.jpg"),
+  weekend: require("../../../assets/tile-weekend.jpg"),
+  bazaar: require("../../../assets/cat-fashion.jpg"),
+  services: require("../../../assets/cat-maid.jpg"),
+  urgent: require("../../../assets/tile-urgent.jpg"),
+  ai: require("../../../assets/tile-ai.jpg"),
+  leaderboard: require("../../../assets/tile-leaderboard.jpg"),
+  plans: require("../../../assets/bazaar-earrings.jpg"),
+};
+
 function QuickTileIcon({ k }: { k: TileKey }) {
-  switch (k) {
-    case "events":
-      return (
-        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
-          <Path d="M8 28L14 11L25 22L8 28Z" fill="#F59E0B" />
-          <Path d="M11 19.5L19 24" stroke="#EC4899" strokeWidth="2.5" strokeLinecap="round" />
-          <Circle cx="24" cy="9" r="2.2" fill="#EC4899" />
-          <Circle cx="29" cy="14" r="2" fill="#8B5CF6" />
-          <Circle cx="18" cy="6" r="1.8" fill="#3B82F6" />
-          <Path d="M23 14C25 11 28 11 30 9" stroke="#F43F5E" strokeWidth="1.8" strokeLinecap="round" />
-        </Svg>
-      );
-    case "weekend":
-      return (
-        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
-          <Circle cx="16" cy="14" r="7" fill="#FBBF24" />
-          <Path d="M16 4V6M16 22V24M6 14H8M24 14H26M9 7L10.5 8.5M21.5 19.5L23 21M23 7L21.5 8.5" stroke="#F59E0B" strokeWidth="1.8" strokeLinecap="round" />
-          <Path d="M13 26H27C29.5 26 31 24.3 31 22C31 19.8 29.3 18.1 27.1 18C26.3 15.2 23.8 13.5 20.8 13.5C17.2 13.5 14.3 16.3 14.1 19.8C11.9 20.1 10.5 21.7 10.5 23.5C10.5 25 11.6 26 13 26Z" fill="#E2E8F0" />
-          <Path d="M13 25H26.5C28.5 25 30 23.6 30 21.8C30 20 28.6 18.6 26.8 18.5C26 16.2 23.8 14.8 21.2 14.8C18.1 14.8 15.6 17.2 15.4 20.1C13.5 20.3 12.2 21.6 12.2 23.2C12.2 24.3 12.6 25 13 25Z" fill="#FFFFFF" />
-        </Svg>
-      );
-    case "bazaar":
-      return (
-        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
-          <Rect x="15" y="9" width="14" height="19" rx="2.5" fill="#FBBF24" />
-          <Path d="M19 9V7C19 5.5 20.3 4.5 22 4.5C23.7 4.5 25 5.5 25 7V9" stroke="#D97706" strokeWidth="1.8" />
-          <Rect x="7" y="13" width="15" height="17" rx="3" fill="#EC4899" />
-          <Path d="M11 13V10.5C11 8.8 12.5 7.5 14.5 7.5C16.5 7.5 18 8.8 18 10.5V13" stroke="#9D174D" strokeWidth="2" />
-        </Svg>
-      );
-    case "services":
-      return (
-        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
-          <Rect x="9" y="7" width="18" height="4.5" rx="2" fill="#94A3B8" />
-          <Rect x="11" y="11.5" width="14" height="14" rx="1.5" fill="#3B82F6" />
-          <Path d="M11 15H25M11 18.5H25M11 22H25" stroke="#1D4ED8" strokeWidth="1.5" />
-          <Rect x="9" y="25.5" width="18" height="4.5" rx="2" fill="#94A3B8" />
-        </Svg>
-      );
-    case "urgent":
-      return (
-        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
-          <Path d="M9 26C9 16 12.5 10 18 10C23.5 10 27 16 27 26H9Z" fill="#EF4444" />
-          <Rect x="7" y="25" width="22" height="5" rx="2" fill="#B91C1C" />
-          <SvgText x="18" y="21.5" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontWeight="900">
-            SOS
-          </SvgText>
-        </Svg>
-      );
-    case "ai":
-      return (
-        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
-          <Path d="M18 5V9" stroke="#6366F1" strokeWidth="2.2" strokeLinecap="round" />
-          <Circle cx="18" cy="4.5" r="2.2" fill="#EC4899" />
-          <Rect x="7" y="10" width="22" height="19" rx="7" fill="#60A5FA" />
-          <Rect x="10.5" y="13.5" width="15" height="9.5" rx="4" fill="#1E1B4B" />
-          <Circle cx="14.5" cy="18" r="2" fill="#38BDF8" />
-          <Circle cx="21.5" cy="18" r="2" fill="#38BDF8" />
-          <Path d="M15 26H21" stroke="#1E1B4B" strokeWidth="2" strokeLinecap="round" />
-        </Svg>
-      );
-    case "leaderboard":
-      return (
-        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
-          <Path d="M11 8H25V16C25 20.5 21.8 23.5 18 23.5C14.2 23.5 11 20.5 11 16V8Z" fill="#FBBF24" />
-          <Path d="M11 10H7C7 14 8.5 16.5 11 16.5M25 10H29C29 14 27.5 16.5 25 16.5" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
-          <Rect x="16" y="23" width="4" height="4.5" fill="#D97706" />
-          <Rect x="11.5" y="27" width="13" height="4" rx="1.5" fill="#92400E" />
-        </Svg>
-      );
-    case "plans":
-      return (
-        <Svg width={34} height={34} viewBox="0 0 36 36" fill="none">
-          <Path d="M11 8H25L31 15L18 29L5 15L11 8Z" fill="#38BDF8" />
-          <Path d="M11 8L14.5 15L18 8L21.5 15L25 8" stroke="#E0F2FE" strokeWidth="1.5" />
-          <Path d="M5 15H31M14.5 15L18 29L21.5 15" stroke="#0284C7" strokeWidth="1.4" />
-        </Svg>
-      );
-  }
+  return (
+    <View style={{ width: "100%", height: 58, overflow: "hidden", backgroundColor: "#F9F5FC" }}>
+      <Image source={QUICK_TILE_PHOTOS[k]} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
+    </View>
+  );
 }
 
 const POST_PHOTOS = {
@@ -306,14 +243,16 @@ export default function Home() {
           </Row>
         </Pressable>
 
-        {/* 8-Tile Quick Actions Grid (colorful 3D-style icons directly on white cards) */}
+        {/* 8-Tile Quick Actions Grid (full-bleed real photos with label below) */}
         <View style={s.quickGrid}>
           {QUICK.map((q) => (
             <Pressable key={q.label} onPress={() => router.push(q.to as any)} style={({ pressed }) => [s.quickTile, pressed && { opacity: 0.8 }]}>
               <QuickTileIcon k={q.key} />
-              <Text style={s.quickLabel} numberOfLines={2}>
-                {q.label}
-              </Text>
+              <View style={{ paddingVertical: 6, paddingHorizontal: 4, width: "100%", alignItems: "center" }}>
+                <Text style={s.quickLabel} numberOfLines={2}>
+                  {q.label}
+                </Text>
+              </View>
             </Pressable>
           ))}
         </View>
@@ -535,13 +474,11 @@ const s = StyleSheet.create({
   quickTile: {
     width: "23.2%",
     alignItems: "center",
-    gap: 5,
     backgroundColor: "#fff",
-    borderRadius: 18,
-    paddingVertical: 11,
-    paddingHorizontal: 4,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.line,
+    overflow: "hidden",
     shadowColor: "#7B3FA0",
     shadowOpacity: 0.04,
     shadowRadius: 6,

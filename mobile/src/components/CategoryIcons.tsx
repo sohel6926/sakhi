@@ -36,14 +36,14 @@ export function BazaarCategoryIcon({ category, size = 58 }: Props) {
   return <Image source={src} style={{ width: size, height: size }} resizeMode="cover" />;
 }
 
-export function ServiceCategoryIcon({ category, size = 54 }: Props) {
+export function ServiceCategoryIcon({ category, size = 60 }: Props) {
   const src = SERVICE_CAT_PHOTOS[category];
   if (!src) {
     return (
-      <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center" }}>
         <Ionicons name="grid" size={24} color={colors.pinkDark} />
       </View>
     );
   }
-  return <Image source={src} style={{ width: size, height: size }} resizeMode="cover" />;
+  return <Image source={src} style={{ width: "100%", height: "100%" }} resizeMode="cover" />;
 }
