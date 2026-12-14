@@ -239,19 +239,17 @@ export default function ServicesTab() {
               </Pressable>
             </Row>
 
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
               {SERVICE_CATS.map((c) => {
                 const active = cat === c.key;
                 return (
-                  <Pressable key={c.key} onPress={() => setCat(c.key)} style={[s.catTile, active && s.catTileActive]}>
-                    <View style={[s.catBadge, { backgroundColor: c.bg }]}>
+                  <Pressable key={c.key} onPress={() => setCat(c.key)} style={s.catTile}>
+                    <View style={[s.catBadge, { backgroundColor: c.bg }, active && s.catTileActive]}>
                       <ServiceCategoryIcon category={c.key} size={80} />
                     </View>
-                    <View style={s.catLabelWrap}>
-                      <Text style={[s.catLabel, active && { color: colors.pinkDark, fontWeight: "800" }]} numberOfLines={1}>
-                        {c.label}
-                      </Text>
-                    </View>
+                    <Text style={[s.catLabel, active && { color: colors.pinkDark, fontWeight: "800" }]} numberOfLines={1}>
+                      {c.label}
+                    </Text>
                   </Pressable>
                 );
               })}
@@ -508,18 +506,22 @@ const s = StyleSheet.create({
   heroHelperImg: { position: "absolute", right: 2, bottom: -6, width: 108, height: 140 },
   secTitle: { fontSize: 15.5, fontWeight: "800", color: colors.ink },
   catTile: {
-    width: "23.1%",
-    backgroundColor: "#fff",
-    borderRadius: 16,
+    width: "22.7%",
     alignItems: "center",
+    gap: 6,
+  },
+  catTileActive: { borderColor: colors.pink, borderWidth: 2 },
+  catBadge: {
+    width: "100%",
+    aspectRatio: 1,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
     borderWidth: 1,
     borderColor: colors.line,
-    overflow: "hidden",
   },
-  catTileActive: { borderColor: colors.pink, backgroundColor: "#FDF2F8" },
-  catBadge: { width: "100%", height: 60, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  catLabelWrap: { paddingVertical: 6, paddingHorizontal: 4, width: "100%", alignItems: "center" },
-  catLabel: { fontSize: 11, fontWeight: "700", color: colors.ink, textAlign: "center" },
+  catLabel: { fontSize: 11.5, fontWeight: "700", color: colors.ink, textAlign: "center" },
   card: {
     backgroundColor: "#fff",
     borderRadius: 20,

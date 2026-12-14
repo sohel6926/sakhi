@@ -136,8 +136,6 @@ export default function Bazaar() {
           })}
         </Row>
 
-        <Small style={{ textAlign: "center" }}>🛵 Delivery inside your gate · 🚶‍♀️ Pickup from nearby</Small>
-
         {/* Shop by Categories */}
         <Row style={{ justifyContent: "space-between" }}>
           <Row gap={6}>

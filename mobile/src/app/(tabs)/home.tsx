@@ -40,7 +40,7 @@ const QUICK_TILE_PHOTOS: Record<TileKey, any> = {
 
 function QuickTileIcon({ k }: { k: TileKey }) {
   return (
-    <View style={{ width: "100%", height: 58, overflow: "hidden", backgroundColor: "#F9F5FC" }}>
+    <View style={s.quickImgBox}>
       <Image source={QUICK_TILE_PHOTOS[k]} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
     </View>
   );
@@ -341,16 +341,14 @@ export default function Home() {
           </Row>
         </Pressable>
 
-        {/* 8-Tile Quick Actions Grid (full-bleed real photos with label below) */}
+        {/* 8-Tile Quick Actions Grid (standalone rounded photo + label below, matching Bazaar) */}
         <View style={s.quickGrid}>
           {QUICK.map((q) => (
             <Pressable key={q.label} onPress={() => router.push(q.to as any)} style={({ pressed }) => [s.quickTile, pressed && { opacity: 0.8 }]}>
               <QuickTileIcon k={q.key} />
-              <View style={{ paddingVertical: 6, paddingHorizontal: 4, width: "100%", alignItems: "center" }}>
-                <Text style={s.quickLabel} numberOfLines={2}>
-                  {q.label}
-                </Text>
-              </View>
+              <Text style={s.quickLabel} numberOfLines={2}>
+                {q.label}
+              </Text>
             </Pressable>
           ))}
         </View>
@@ -584,16 +582,21 @@ const s = StyleSheet.create({
   quickTile: {
     width: "23.2%",
     alignItems: "center",
-    backgroundColor: "#fff",
-    borderRadius: 16,
+    gap: 6,
+  },
+  quickImgBox: {
+    width: "100%",
+    aspectRatio: 1,
+    borderRadius: 18,
+    overflow: "hidden",
+    backgroundColor: "#F9F5FC",
     borderWidth: 1,
     borderColor: colors.line,
-    overflow: "hidden",
     shadowColor: "#7B3FA0",
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
   },
   quickLabel: { fontSize: 11, fontWeight: "700", color: colors.ink, textAlign: "center", lineHeight: 13.5 },
   midPill: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 9, borderRadius: 999 },
