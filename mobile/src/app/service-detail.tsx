@@ -20,10 +20,10 @@ export default function ServiceDetail() {
     <Screen edges={["bottom"]} onRefresh={reload} refreshing={loading}>
       <GradientCard colors={gradients.gold}>
         <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-          <Avatar name={s.name} size={56} tone="amber" />
+          <Avatar name={s.name} size={56} tone="amber" showPhoto />
           <Row>
             <Badge label={s.category} tone="purple" />
-            {s.availableNow ? <Badge label="🟢 Free this week" tone="green" /> : null}
+            <Badge label={s.availableNow ? "🟢 Available Now" : "🔴 Unavailable"} tone={s.availableNow ? "green" : "red"} />
           </Row>
         </Row>
         <H1 style={{ color: "#fff" }}>{s.name}</H1>
@@ -34,11 +34,15 @@ export default function ServiceDetail() {
       </GradientCard>
 
       <Card>
-        <H2>About & Details</H2>
+        <H2>About & Availability</H2>
         <P>{s.about ?? "Trusted, neighbour-verified local service provider serving your society."}</P>
-        {s.hours ? <Small>🕒 Availability: {s.hours}</Small> : null}
+        {s.hours ? <Small>🕒 Available Hours: {s.hours}</Small> : null}
+        {s.unavailableDays ? <Small style={{ color: "#B45309", fontWeight: "700" }}>⛔ Not Available: {s.unavailableDays}</Small> : null}
         {s.languages?.length ? <Small>🗣️ Languages: {s.languages.join(", ")}</Small> : null}
-        {s.priceNote ? <Small style={{ color: colors.pink, fontWeight: "700" }}>💰 Starting rate: {s.priceNote}</Small> : null}
+        {s.priceNote ? <Small style={{ color: colors.pink, fontWeight: "700" }}>💰 Service Charge: {s.priceNote}</Small> : null}
+        {s.paymentMode ? (
+          <Small>💳 Payment: {s.paymentMode === "COD" ? "Cash on Service" : s.paymentMode === "PREPAID" ? "Pre-payment / UPI" : "Cash & UPI both accepted"}</Small>
+        ) : null}
       </Card>
 
       {s.servicesList?.length ? (

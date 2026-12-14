@@ -55,12 +55,33 @@ export type MyStore = {
   menuItems?: StoreMenuItem[];
 };
 
+export type ServiceApplicationStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export type ServiceProviderProfile = {
+  id: string;
+  serviceId?: string;
+  category: string;
+  businessName: string;
+  serviceCharge: string;
+  about: string;
+  availableDays: string[];
+  hours: string;
+  unavailableDays: string;
+  availableNow: boolean;
+  scope: "SOCIETY" | "NEARBY";
+  paymentMode: PaymentMode;
+  upiId?: string;
+  status: ServiceApplicationStatus;
+  appliedAt: string;
+};
+
 export type Me = {
   id: string;
   name: string | null;
   occupation: string | null;
   profileDetails?: ProfileDetails | null;
   store?: MyStore | null;
+  serviceProvider?: ServiceProviderProfile | null;
   tower: string | null;
   flat: string | null;
   verification: "PROVISIONAL" | "PENDING" | "VERIFIED" | "HOLD";
@@ -242,6 +263,9 @@ export type Service = {
   review: string | null;
   about?: string;
   hours?: string;
+  availableDays?: string[];
+  unavailableDays?: string;
+  paymentMode?: PaymentMode;
   languages?: string[];
   servicesList?: { name: string; price: string; detail?: string }[];
   contact?: {

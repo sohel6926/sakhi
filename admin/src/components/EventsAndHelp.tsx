@@ -415,11 +415,14 @@ export function SocietyHelpView({
             }}
           >
             <input className="input" style={{ flex: 2, minWidth: 160 }} placeholder="Provider name…" value={newSvc.name} onChange={(e) => setNewSvc({ ...newSvc, name: e.target.value })} />
-            <select className="select" style={{ width: 130 }} value={newSvc.category} onChange={(e) => setNewSvc({ ...newSvc, category: e.target.value })}>
-              <option value="COOK">COOK</option>
+            <select className="select" style={{ width: 140 }} value={newSvc.category} onChange={(e) => setNewSvc({ ...newSvc, category: e.target.value })}>
+              <option value="MAID">MAID</option>
+              <option value="AYA">AYA</option>
+              <option value="BEAUTICIAN">BEAUTICIAN</option>
               <option value="TAILOR">TAILOR</option>
-              <option value="NANNY">NANNY</option>
-              <option value="ELECTRICIAN">ELECTRICIAN</option>
+              <option value="COOK">COOK</option>
+              <option value="IRONING">IRONING</option>
+              <option value="TUITION">TUITION</option>
             </select>
             <input className="input" style={{ width: 130 }} placeholder="Phone" value={newSvc.phone} onChange={(e) => setNewSvc({ ...newSvc, phone: e.target.value })} />
             <button className="btn btn-primary btn-sm" type="submit">+ Add Provider</button>
@@ -427,20 +430,27 @@ export function SocietyHelpView({
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Provider</th><th>Category & Community</th><th>Phone</th><th>Rating / Jobs</th><th>Verified</th><th>Actions</th></tr>
+                <tr><th>Provider & Charge</th><th>Category & Availability</th><th>Phone</th><th>Rating / Jobs</th><th>Approval</th><th>Actions</th></tr>
               </thead>
               <tbody>
                 {state.services.map((s) => (
                   <tr key={s.id}>
-                    <td><strong>{s.name}</strong></td>
-                    <td>{s.category}<div className="kpi-sub">{s.community}</div></td>
+                    <td>
+                      <strong>{s.name}</strong>
+                      {s.serviceCharge ? <div className="kpi-sub">{s.serviceCharge}</div> : null}
+                    </td>
+                    <td>
+                      {s.category} · {s.community}
+                      {s.hours ? <div className="kpi-sub">🕒 {s.hours}</div> : null}
+                      {s.unavailableDays ? <div className="kpi-sub">⛔ Off: {s.unavailableDays}</div> : null}
+                    </td>
                     <td>{s.phone}</td>
                     <td>{s.rating} ★ ({s.jobs} jobs)</td>
-                    <td><span className={`badge ${s.verified ? "badge-green" : "badge-amber"}`}>{s.verified ? "VERIFIED" : "PENDING"}</span></td>
+                    <td><span className={`badge ${s.verified ? "badge-green" : "badge-amber"}`}>{s.verified ? "APPROVED" : "PENDING"}</span></td>
                     <td>
                       <div className="row">
-                        <button className="btn btn-sm btn-primary" onClick={() => onUpdateService(s.id, { verified: !s.verified })}>
-                          {s.verified ? "Revoke" : "Verify"}
+                        <button className={`btn btn-sm ${s.verified ? "btn-amber" : "btn-green"}`} onClick={() => onUpdateService(s.id, { verified: !s.verified })}>
+                          {s.verified ? "Revoke" : "Approve"}
                         </button>
                         <button className="btn btn-sm btn-red" onClick={() => onRemoveService(s.id)}>Remove</button>
                       </div>

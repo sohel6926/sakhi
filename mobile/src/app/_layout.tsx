@@ -16,6 +16,7 @@ const FOOTER_TABS = [
   { key: "posts", title: "Posts", active: "newspaper" as const, inactive: "newspaper-outline" as const, to: "/posts" },
   { key: "messages", title: "Messages", active: "chatbubble-ellipses" as const, inactive: "chatbubble-ellipses-outline" as const, to: "/messages" },
   { key: "bazaar", title: "Bazaar", active: "bag-handle" as const, inactive: "bag-handle-outline" as const, to: "/bazaar" },
+  { key: "services", title: "Services", active: "construct" as const, inactive: "construct-outline" as const, to: "/services" },
   { key: "ai", title: "AI", active: "sparkles" as const, inactive: "sparkles-outline" as const, to: "/ai" },
 ] as const;
 
@@ -23,6 +24,7 @@ function activeFooterKey(pathname: string): string {
   if (pathname.startsWith("/post")) return "posts";
   if (pathname.startsWith("/friends") || pathname.startsWith("/member") || pathname.startsWith("/activity") || pathname.startsWith("/message")) return "messages";
   if (pathname.startsWith("/listing") || pathname.startsWith("/new-listing") || pathname.startsWith("/create-store")) return "bazaar";
+  if (pathname.startsWith("/service")) return "services";
   if (pathname.startsWith("/ai")) return "ai";
   return "home";
 }
@@ -175,6 +177,7 @@ function Root() {
         <Stack.Screen name="outing-detail" options={{ headerShown: true, title: "Weekend plan details" }} />
         <Stack.Screen name="listing-detail" options={{ headerShown: true, title: "Store details" }} />
         <Stack.Screen name="service-detail" options={{ headerShown: true, title: "Service details" }} />
+        <Stack.Screen name="service-register" options={{ presentation: "modal", headerShown: true, title: "Register as Service Provider" }} />
         <Stack.Screen name="post-detail" options={{ headerShown: true, title: "Post & comments" }} />
         <Stack.Screen name="friends" options={{ headerShown: true, title: "Friends Circle" }} />
         <Stack.Screen name="member-detail" options={{ headerShown: true, title: "Sakhi Profile" }} />

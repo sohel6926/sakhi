@@ -19,7 +19,7 @@ const QUICK: { key: TileKey; label: string; to: string }[] = [
   { key: "events", label: "Kitty & Events", to: "/events" },
   { key: "weekend", label: "Weekend Plans", to: "/events?tab=weekend" },
   { key: "bazaar", label: "Bazaar", to: "/bazaar" },
-  { key: "services", label: "Services", to: "/help" },
+  { key: "services", label: "Services", to: "/services" },
   { key: "urgent", label: "Urgent", to: "/help?tab=urgent" },
   { key: "ai", label: "AI Studio", to: "/ai" },
   { key: "leaderboard", label: "Leaderboard", to: "/leaderboard" },

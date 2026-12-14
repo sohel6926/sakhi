@@ -149,6 +149,9 @@ export type AdminService = {
   rating: number;
   jobs: number;
   availableNow: boolean;
+  serviceCharge?: string;
+  hours?: string;
+  unavailableDays?: string;
 };
 
 export type AdminUrgent = {
@@ -603,9 +606,12 @@ export const INITIAL_ADMIN_STATE: AdminState = {
     { id: "k2", name: "Zenith Gold Kitty", host: "Swathi Reddy", community: "Aparna Sarovar Zenith", round: "Month 3 of 8", potAmount: 24000, paidCount: 7, totalMembers: 8, reported: true, reportReason: "One member delayed payment by 6 days; host requested audit", status: "ACTIVE" },
   ],
   services: [
-    { id: "s1", name: "Lakshmi Tailoring & Falls/Pico", category: "TAILOR", community: "My Home Bhooja", phone: "9849011122", verified: true, rating: 4.9, jobs: 64, availableNow: true },
-    { id: "s2", name: "Sunita Aunty Cook", category: "COOK", community: "My Home Bhooja", phone: "9849022233", verified: true, rating: 4.7, jobs: 39, availableNow: true },
-    { id: "s3", name: "Asha Baby Care & Nanny", category: "NANNY", community: "Prestige Shantiniketan", phone: "9849044455", verified: false, rating: 4.6, jobs: 12, availableNow: false },
+    { id: "s1", name: "Lakshmi Tailoring & Falls/Pico", category: "TAILOR", community: "My Home Bhooja", phone: "9849011122", verified: true, rating: 4.9, jobs: 64, availableNow: true, serviceCharge: "Blouse from ₹450", hours: "Mon–Sat · 9:30 AM – 7:30 PM", unavailableDays: "Sundays" },
+    { id: "s2", name: "Sunita Aunty Cook", category: "COOK", community: "My Home Bhooja", phone: "9849022233", verified: true, rating: 4.7, jobs: 39, availableNow: true, serviceCharge: "₹4,500/month", hours: "Daily · 6:30 AM – 8:30 PM", unavailableDays: "2nd Saturdays" },
+    { id: "s4", name: "Padma Didi Home Maid & Deep Clean", category: "MAID", community: "My Home Bhooja", phone: "9849411112", verified: true, rating: 4.9, jobs: 82, availableNow: true, serviceCharge: "From ₹3,500/month", hours: "Mon–Sat · 7 AM – 6:30 PM", unavailableDays: "Sundays" },
+    { id: "s5", name: "Shanthi Aya & Elder/Baby Care", category: "AYA", community: "My Home Bhooja", phone: "9912311161", verified: true, rating: 4.9, jobs: 44, availableNow: true, serviceCharge: "₹550/shift", hours: "Mon–Sat · 8 AM – 6 PM", unavailableDays: "Sundays" },
+    { id: "s6", name: "Neha Glow Home Beautician", category: "BEAUTICIAN", community: "My Home Bhooja", phone: "9849911150", verified: true, rating: 4.9, jobs: 71, availableNow: true, serviceCharge: "From ₹399", hours: "Tue–Sun · 10 AM – 8 PM", unavailableDays: "Mondays" },
+    { id: "s_app1", name: "Priya Sharma · Tailoring Application", category: "TAILOR", community: "My Home Bhooja", phone: "9849012345", verified: false, rating: 5.0, jobs: 0, availableNow: true, serviceCharge: "₹400/visit", hours: "Mon–Sat · 10 AM – 6 PM", unavailableDays: "Sundays" },
   ],
   urgentRequests: [
     { id: "urg1", category: "GAS", requester: "Sneha Nair", community: "My Home Bhooja", note: "Cylinder finished mid-cooking — need induction or kettle for 30 mins", status: "OPEN", responders: 2, resolutionMins: null, createdAt: "25 mins ago" },

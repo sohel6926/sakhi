@@ -178,6 +178,49 @@ export default function MeTab() {
 
       <Card>
         <Row style={{ justifyContent: "space-between" }}>
+          <Small style={{ fontWeight: "700" }}>🛠️ MY SERVICE BUSINESS PROFILE</Small>
+          {me.serviceProvider ? (
+            <Badge
+              label={me.serviceProvider.status === "APPROVED" ? "✔ Approved" : me.serviceProvider.status === "PENDING" ? "⏳ Pending" : "Rejected"}
+              tone={me.serviceProvider.status === "APPROVED" ? "green" : me.serviceProvider.status === "PENDING" ? "amber" : "red"}
+            />
+          ) : null}
+        </Row>
+        {me.serviceProvider?.status === "APPROVED" ? (
+          <>
+            <Text style={{ fontWeight: "800", fontSize: 17, color: colors.ink }}>
+              {me.serviceProvider.businessName} · {me.serviceProvider.category}
+            </Text>
+            <Small style={{ color: colors.ink }}>{me.serviceProvider.about}</Small>
+            <Small style={{ color: colors.pinkDark, fontWeight: "700" }}>💰 Service Charge: {me.serviceProvider.serviceCharge}</Small>
+            <Small>🕒 Available: {me.serviceProvider.availableDays.join(", ")} · {me.serviceProvider.hours}</Small>
+            {me.serviceProvider.unavailableDays ? (
+              <Small style={{ color: "#B45309" }}>⛔ Not Available: {me.serviceProvider.unavailableDays}</Small>
+            ) : null}
+            <Small>
+              Status: {me.serviceProvider.availableNow ? "🟢 Currently Available" : "🔴 Paused / Unavailable"}
+            </Small>
+            <Row gap={8}>
+              <Button title="⚙️ Service Dashboard" small onPress={() => router.push("/services")} />
+              <Button title="📝 Post Update" small kind="secondary" onPress={() => router.push("/new-post")} />
+            </Row>
+          </>
+        ) : me.serviceProvider?.status === "PENDING" ? (
+          <>
+            <Text style={{ fontWeight: "700", fontSize: 15, color: colors.ink }}>{me.serviceProvider.businessName}</Text>
+            <Small>Your application ({me.serviceProvider.category}) is pending Admin approval. Once approved, your Business Profile and My Dashboard tab unlock.</Small>
+          </>
+        ) : (
+          <>
+            <Text style={{ fontWeight: "700", fontSize: 15, color: colors.ink }}>Offer Maid, Aya, Beautician or Tailoring Services</Text>
+            <Small>Register with your pre-filled profile to get verified by Admin and manage your charges & availability.</Small>
+            <Button title="🛠️ Register as Service Provider" small onPress={() => router.push("/service-register")} style={{ alignSelf: "flex-start" }} />
+          </>
+        )}
+      </Card>
+
+      <Card>
+        <Row style={{ justifyContent: "space-between" }}>
           <Small style={{ fontWeight: "700" }}>🏪 MY STORE ON SAKHI BAZAAR</Small>
           {me.store ? <Badge label={me.store.category} tone="purple" /> : null}
         </Row>

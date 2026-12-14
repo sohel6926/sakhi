@@ -663,6 +663,105 @@ const state = {
         { author: "Kavitha Iyer", tower: "Tower B", rating: 5, comment: "Fixed our tripping MCB in 15 mins without overcharging." },
       ],
     },
+    {
+      id: "s4",
+      name: "Padma Didi Home Maid & Deep Clean",
+      category: "MAID",
+      location: "My Home Bhooja · Towers A–E",
+      distanceM: 95,
+      rating: 4.9,
+      jobs: 82,
+      priceNote: "From ₹3,500/month",
+      verifiedBy: 26,
+      availableNow: true,
+      review: "Very thorough, honest, and punctual every morning.",
+      about:
+        "Trusted residential maid & housekeeping specialist serving My Home Bhooja for 7+ years. Covers daily sweeping/mopping, utensil wash, balcony & bathroom sanitising, and festival deep cleaning.",
+      hours: "Mon–Sat · 7:00 AM – 1:00 PM & 4:00 PM – 6:30 PM",
+      availableDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      unavailableDays: "Sundays & 2nd Saturdays",
+      paymentMode: "BOTH",
+      languages: ["Telugu", "Hindi"],
+      servicesList: [
+        { name: "Daily Housekeeping (Sweep, Mop & Utensils)", price: "₹3,500 / month", detail: "Morning or evening 1-hour slot" },
+        { name: "Kitchen & Bathroom Deep Clean", price: "₹600 / visit", detail: "2.5-hour thorough sanitising & degreasing" },
+        { name: "Post-Party / Kitty Cleanup", price: "₹450 / visit", detail: "Quick evening reset after home gatherings" },
+      ],
+      contact: {
+        phoneMasked: "+91 98494 •••• 12 (Verified by 26 residents)",
+        bookingNote: "Book a trial visit via Sakhi · number masked until confirmed",
+        responseTime: "Replies within 15 mins",
+      },
+      reviewsList: [
+        { author: "Ananya Reddy", tower: "Tower A", rating: 5, comment: "Very thorough, honest, and punctual every morning." },
+      ],
+    },
+    {
+      id: "s5",
+      name: "Shanthi Aya & Elder/Baby Care",
+      category: "AYA",
+      location: "Tower C & Nearby Towers",
+      distanceM: 160,
+      rating: 4.9,
+      jobs: 44,
+      priceNote: "₹550/shift · Monthly plans",
+      verifiedBy: 15,
+      availableNow: true,
+      review: "Gentle, patient, and wonderful with both toddlers and elders.",
+      about:
+        "Experienced, background-verified Aya providing compassionate daytime baby care, post-delivery mother support, and senior citizen companionship inside gated societies.",
+      hours: "Mon–Sat · 8:00 AM – 6:00 PM",
+      availableDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      unavailableDays: "Sundays",
+      paymentMode: "BOTH",
+      languages: ["Telugu", "Hindi", "English"],
+      servicesList: [
+        { name: "Full-Day Baby / Toddler Aya (8 hrs)", price: "₹12,000 / month", detail: "Feeding, play, nap routine & hygiene" },
+        { name: "Elder Companionship & Mobility Care", price: "₹650 / shift", detail: "Medicine reminders, walks & meal support" },
+        { name: "On-Call 4-Hour Babysitting", price: "₹550 / visit", detail: "Ideal for appointments or kitty evenings" },
+      ],
+      contact: {
+        phoneMasked: "+91 99123 •••• 61 (Verified by 15 residents)",
+        bookingNote: "Request an in-person introduction in your tower lobby",
+        responseTime: "Replies within 20 mins",
+      },
+      reviewsList: [
+        { author: "Sneha Nair", tower: "Tower D", rating: 5, comment: "Gentle, patient, and wonderful with both toddlers and elders." },
+      ],
+    },
+    {
+      id: "s6",
+      name: "Neha Glow Home Beautician & Mehendi",
+      category: "BEAUTICIAN",
+      location: "Tower B · Home Visits",
+      distanceM: 110,
+      rating: 4.9,
+      jobs: 71,
+      priceNote: "Packages from ₹399",
+      verifiedBy: 21,
+      availableNow: true,
+      review: "Salon-grade cleanup and party saree draping right at home!",
+      about:
+        "Certified home beautician offering hygienic single-use-kit facials, waxing, threading, hair spa, kitty-party makeover, and bridal/festive mehendi inside your society.",
+      hours: "Tue–Sun · 10:00 AM – 8:00 PM",
+      availableDays: ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      unavailableDays: "Mondays",
+      paymentMode: "BOTH",
+      languages: ["Hindi", "English", "Telugu"],
+      servicesList: [
+        { name: "Fruit / Gold Cleanup + Threading", price: "₹499", detail: "Uses sealed single-use disposable kits" },
+        { name: "Full Arms + Legs Waxing & Pedicure", price: "₹899", detail: "Rica wax option available on request" },
+        { name: "Kitty Party Makeup + Saree Draping", price: "₹1,200", detail: "Includes hair styling & pins" },
+      ],
+      contact: {
+        phoneMasked: "+91 98499 •••• 50 (Verified by 21 residents)",
+        bookingNote: "Choose morning or afternoon home visit slot",
+        responseTime: "Replies within 10 mins",
+      },
+      reviewsList: [
+        { author: "Priya Sharma", tower: "Tower B", rating: 5, comment: "Salon-grade cleanup and party saree draping right at home!" },
+      ],
+    },
   ] as Service[],
   urgent: [
     {
@@ -1471,6 +1570,99 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     const s = state.services.find((x) => x.id === serviceDetailMatch[1]);
     if (!s) throw Object.assign(new Error("Service not found"), { status: 404 });
     return s as T;
+  }
+  if (path === "/service-applications" && method === "POST") {
+    const me = getMe(authToken);
+    const serviceId = me.serviceProvider?.serviceId ?? `srv_me_${Date.now()}`;
+    const app = {
+      id: `app_${Date.now()}`,
+      serviceId,
+      category: String(body.category || "TAILOR"),
+      businessName: String(body.businessName || `${me.name ?? "Sakhi"}'s Service`),
+      serviceCharge: String(body.serviceCharge || "₹350 / visit"),
+      about: String(body.about || "Trusted neighbour service inside your gate."),
+      availableDays: Array.isArray(body.availableDays) ? body.availableDays : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      hours: String(body.hours || "9:00 AM – 6:00 PM"),
+      unavailableDays: String(body.unavailableDays || "Sundays"),
+      availableNow: true,
+      scope: (body.scope === "NEARBY" ? "NEARBY" : "SOCIETY") as "SOCIETY" | "NEARBY",
+      paymentMode: (body.paymentMode === "COD" || body.paymentMode === "PREPAID" ? body.paymentMode : "BOTH") as PaymentMode,
+      upiId: body.upiId ? String(body.upiId) : undefined,
+      status: "PENDING" as const,
+      appliedAt: new Date().toISOString(),
+    };
+    state.me = { ...me, serviceProvider: app };
+    return app as T;
+  }
+  if (path === "/service-applications/approve" && method === "POST") {
+    const me = getMe(authToken);
+    if (!me.serviceProvider) throw Object.assign(new Error("No service application found"), { status: 404 });
+    const sp = { ...me.serviceProvider, status: "APPROVED" as const };
+    state.me = { ...me, serviceProvider: sp };
+    const svc: Service = {
+      id: sp.serviceId || `srv_${me.id}`,
+      name: sp.businessName,
+      category: sp.category,
+      location: `${me.community?.name ?? "My Home Bhooja"} · ${me.tower ?? "Tower B"}`,
+      distanceM: 80,
+      rating: 5.0,
+      jobs: 1,
+      priceNote: sp.serviceCharge,
+      verifiedBy: 1,
+      availableNow: sp.availableNow,
+      review: "Newly approved Sakhi neighbour service provider!",
+      about: sp.about,
+      hours: `${sp.availableDays.join(", ")} · ${sp.hours}`,
+      availableDays: sp.availableDays,
+      unavailableDays: sp.unavailableDays,
+      paymentMode: sp.paymentMode,
+      languages: me.profileDetails?.languages ?? ["English", "Hindi"],
+      servicesList: [{ name: sp.businessName, price: sp.serviceCharge, detail: sp.about }],
+      contact: {
+        phoneMasked: "+91 98490 •••• 00 (Verified Resident)",
+        bookingNote: "Request slot via Sakhi · your phone number stays masked",
+        responseTime: "Replies within 15 mins",
+      },
+    };
+    const existingIdx = state.services.findIndex((x) => x.id === svc.id);
+    if (existingIdx >= 0) state.services[existingIdx] = svc;
+    else state.services.unshift(svc);
+    return { serviceProvider: sp, service: svc } as T;
+  }
+  if (path === "/service-provider" && method === "PATCH") {
+    const me = getMe(authToken);
+    if (!me.serviceProvider) throw Object.assign(new Error("No approved service profile"), { status: 404 });
+    const sp = {
+      ...me.serviceProvider,
+      ...(body.businessName !== undefined ? { businessName: String(body.businessName) } : {}),
+      ...(body.category !== undefined ? { category: String(body.category) } : {}),
+      ...(body.serviceCharge !== undefined ? { serviceCharge: String(body.serviceCharge) } : {}),
+      ...(body.about !== undefined ? { about: String(body.about) } : {}),
+      ...(Array.isArray(body.availableDays) ? { availableDays: body.availableDays } : {}),
+      ...(body.hours !== undefined ? { hours: String(body.hours) } : {}),
+      ...(body.unavailableDays !== undefined ? { unavailableDays: String(body.unavailableDays) } : {}),
+      ...(typeof body.availableNow === "boolean" ? { availableNow: body.availableNow } : {}),
+      ...(body.paymentMode ? { paymentMode: body.paymentMode as PaymentMode } : {}),
+      ...(body.upiId !== undefined ? { upiId: String(body.upiId) } : {}),
+    };
+    state.me = { ...me, serviceProvider: sp };
+    const idx = state.services.findIndex((x) => x.id === sp.serviceId);
+    if (idx >= 0) {
+      state.services[idx] = {
+        ...state.services[idx],
+        name: sp.businessName,
+        category: sp.category,
+        priceNote: sp.serviceCharge,
+        about: sp.about,
+        hours: `${sp.availableDays.join(", ")} · ${sp.hours}`,
+        availableDays: sp.availableDays,
+        unavailableDays: sp.unavailableDays,
+        availableNow: sp.availableNow,
+        paymentMode: sp.paymentMode,
+        servicesList: [{ name: sp.businessName, price: sp.serviceCharge, detail: sp.about }],
+      };
+    }
+    return sp as T;
   }
   if (path === "/urgent" && method === "GET") return state.urgent as T;
   if (path === "/urgent" && method === "POST") {
