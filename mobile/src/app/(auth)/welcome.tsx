@@ -3,15 +3,68 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { colors } from "@/lib/theme";
 
 const POINTS = [
-  { icon: "people" as const, iconBg: ["#F472B6", "#C084FC"] as const, text: "Connect with women across India", urgent: false },
-  { icon: "sparkles" as const, iconBg: ["#FB923C", "#F43F5E"] as const, text: "Kitty parties, events & weekend plans", urgent: false },
-  { icon: "bag-handle" as const, iconBg: ["#EC4899", "#F59E0B"] as const, text: "Shop from trusted ones", urgent: false },
-  { icon: "alert" as const, iconBg: ["#EF4444", "#DC2626"] as const, text: "Urgent help in minutes", urgent: true },
-  { icon: "hardware-chip" as const, iconBg: ["#38BDF8", "#8B5CF6"] as const, text: "AI that runs your business for you", urgent: false },
-] as const;
+  { key: "women" as const, text: "Connect with women across India" },
+  { key: "events" as const, text: "Kitty parties, events & weekend plans" },
+  { key: "shop" as const, text: "Shop from trusted ones" },
+  { key: "sos" as const, text: "Urgent help in minutes" },
+  { key: "ai" as const, text: "AI that runs your business for you" },
+];
+
+function WelcomePointIcon({ k }: { k: (typeof POINTS)[number]["key"] }) {
+  switch (k) {
+    case "women":
+      return (
+        <Svg width={28} height={28} viewBox="0 0 36 36">
+          <Circle cx="13" cy="11" r="4" fill="#FDE68A" />
+          <Path d="M7 29 L9 18 C9 16, 17 16, 17 18 L19 29 Z" fill="#EC4899" />
+          <Circle cx="24" cy="11.5" r="3.8" fill="#FDBA74" />
+          <Path d="M18 29 L20 18.5 C20 16.5, 28 16.5, 28 18.5 L30 29 Z" fill="#F59E0B" />
+        </Svg>
+      );
+    case "events":
+      return (
+        <Svg width={28} height={28} viewBox="0 0 36 36">
+          <Path d="M7 29 L14 11 L25 22 Z" fill="#FBBF24" />
+          <Path d="M10.5 20 L19.5 24.5" stroke="#EC4899" strokeWidth="2.6" strokeLinecap="round" />
+          <Circle cx="24" cy="9" r="2.3" fill="#F472B6" />
+          <Circle cx="29" cy="14" r="2" fill="#A78BFA" />
+          <Circle cx="19" cy="6" r="1.8" fill="#38BDF8" />
+          <Path d="M22 14 Q26 10 30 9" stroke="#FB7185" strokeWidth="2" fill="none" strokeLinecap="round" />
+        </Svg>
+      );
+    case "shop":
+      return (
+        <Svg width={28} height={28} viewBox="0 0 36 36">
+          <Rect x="15" y="10" width="14" height="19" rx="2.5" fill="#FACC15" />
+          <Path d="M19 10 V7.5 C19 5.5, 25 5.5, 25 7.5 V10" stroke="#D97706" strokeWidth="2" fill="none" />
+          <Rect x="7" y="13" width="15" height="17" rx="3" fill="#F43F85" />
+          <Path d="M11 13 V10 C11 8, 18 8, 18 10 V13" stroke="#9D174D" strokeWidth="2" fill="none" />
+        </Svg>
+      );
+    case "sos":
+      return (
+        <View style={{ backgroundColor: "#EF4444", borderRadius: 10, width: 34, height: 34, alignItems: "center", justifyContent: "center" }}>
+          <Text style={s.sosText}>SOS</Text>
+        </View>
+      );
+    case "ai":
+      return (
+        <Svg width={28} height={28} viewBox="0 0 36 36">
+          <Path d="M18 5 V9" stroke="#E0F2FE" strokeWidth="2.2" strokeLinecap="round" />
+          <Circle cx="18" cy="4.5" r="2.2" fill="#F472B6" />
+          <Rect x="7" y="10" width="22" height="19" rx="7" fill="#38BDF8" />
+          <Rect x="10.5" y="13.5" width="15" height="9.5" rx="4" fill="#1E1B4B" />
+          <Circle cx="14.5" cy="18" r="2" fill="#67E8F9" />
+          <Circle cx="21.5" cy="18" r="2" fill="#67E8F9" />
+          <Path d="M14.5 25.5 H21.5" stroke="#1E1B4B" strokeWidth="2" strokeLinecap="round" />
+        </Svg>
+      );
+  }
+}
 
 export default function Welcome() {
   return (
@@ -41,13 +94,9 @@ export default function Welcome() {
           <View style={{ gap: 11, marginVertical: 14 }}>
             {POINTS.map((p) => (
               <View key={p.text} style={s.pillCard}>
-                <LinearGradient colors={p.iconBg} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.iconBox}>
-                  {p.urgent ? (
-                    <Text style={s.sosText}>SOS</Text>
-                  ) : (
-                    <Ionicons name={p.icon} size={21} color="#fff" />
-                  )}
-                </LinearGradient>
+                <View style={s.iconBox}>
+                  <WelcomePointIcon k={p.key} />
+                </View>
                 <View style={s.divider} />
                 <Text style={s.point}>{p.text}</Text>
               </View>
@@ -119,13 +168,9 @@ const s = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.22)",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
   },
   sosText: { color: "#fff", fontSize: 12, fontWeight: "900", letterSpacing: 0.5 },
   divider: { width: 1, height: 24, backgroundColor: "rgba(255,255,255,0.28)" },

@@ -9,7 +9,7 @@ import { Avatar, Chip, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
-import type { ProfileDetails } from "@/lib/types";
+import type { ProfileDetails, ProfilePrompt } from "@/lib/types";
 import { handleError } from "@/lib/useApi";
 
 const LANGUAGES = [
@@ -26,8 +26,92 @@ const LANGUAGES = [
   "Urdu",
 ];
 
+const HOBBIES = [
+  "🎨 Painting & Crafts",
+  "🍳 Cooking & Baking",
+  "📚 Reading",
+  "🧘‍♀️ Yoga & Wellness",
+  "🌿 Gardening",
+  "🚶‍♀️ Morning Walks",
+  "☕ Coffee & Chai",
+  "🎬 Movies & Shows",
+  "✈️ Travel & Day Trips",
+  "🎶 Music & Singing",
+  "💃 Dance",
+  "📸 Photography",
+  "🧶 Knitting & Crochet",
+  "🎲 Board Games",
+  "🐾 Pets",
+  "💄 Fashion & Styling",
+  "🧁 Home Business",
+  "👨‍👩‍👧‍👦 Parenting",
+];
+
+const LOOKING_FOR = [
+  "☕ Chai & coffee buddies",
+  "🎉 Kitty party group",
+  "🚶‍♀️ Walk / workout partner",
+  "🛍️ Grow my home business",
+  "🎨 Hobby & craft circle",
+  "🚌 Weekend day trips",
+  "🤝 Friendly connections",
+];
+
+const LIFE_STAGES = ["Single", "Married", "Mom of little ones", "Mom of teens", "Empty nester", "Living with family"];
+const DIETS = ["Veg", "Eggetarian", "Non-Veg", "Vegan", "Jain"];
+const FITNESS = ["Early bird 🌅", "Night owl 🌙", "Daily walker", "Yoga / Pilates", "Gym", "Weekend active"];
+const PETS = ["Dog parent 🐶", "Cat parent 🐱", "Love pets", "No pets"];
+const ZODIAC = ["♈ Aries", "♉ Taurus", "♊ Gemini", "♋ Cancer", "♌ Leo", "♍ Virgo", "♎ Libra", "♏ Scorpio", "♐ Sagittarius", "♑ Capricorn", "♒ Aquarius", "♓ Pisces"];
+
+const PROMPT_QUESTIONS = [
+  "My ideal Sunday looks like…",
+  "A fun fact or hidden talent about me…",
+  "I'm looking for friends who…",
+];
+
 function toggleItem(list: string[], value: string) {
   return list.includes(value) ? list.filter((x) => x !== value) : [...list, value];
+}
+
+function ExpandableField({
+  icon,
+  title,
+  summary,
+  expanded,
+  onToggle,
+  children,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  summary: string;
+  expanded: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <View style={ps.expandWrap}>
+      <Pressable onPress={onToggle} style={ps.iconInputBox}>
+        <Ionicons name={icon} size={18} color={colors.pinkDark} />
+        <View style={{ flex: 1 }}>
+          <Text style={ps.expandTitle}>{title}</Text>
+          {summary ? (
+            <Text style={ps.expandSummary} numberOfLines={1}>
+              {summary}
+            </Text>
+          ) : null}
+        </View>
+        <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={18} color="#7A7486" />
+      </Pressable>
+      {expanded ? (
+        <View style={ps.expandBody}>
+          {children}
+          <Pressable onPress={onToggle} style={ps.donePill}>
+            <Text style={ps.donePillText}>Done ✓</Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 export default function Profile() {
@@ -40,16 +124,48 @@ export default function Profile() {
   const [dob, setDob] = useState(initial?.age ?? "");
   const [languages, setLanguages] = useState<string[]>(initial?.languages ?? []);
   const [occupation, setOccupation] = useState(me?.occupation ?? "");
+  const [bio, setBio] = useState(initial?.bio ?? "");
+  const [hobbies, setHobbies] = useState<string[]>(initial?.hobbies ?? []);
+  const [lookingFor, setLookingFor] = useState<string[]>(initial?.lookingFor ?? []);
+  const [lifeStage, setLifeStage] = useState<string | null>(initial?.lifeStage ?? null);
+  const [diet, setDiet] = useState<string | null>(initial?.diet ?? null);
+  const [fitness, setFitness] = useState<string | null>(initial?.fitness ?? null);
+  const [pets, setPets] = useState<string | null>(initial?.pets ?? null);
+  const [zodiac, setZodiac] = useState<string | null>(initial?.zodiac ?? null);
+  const [promptAnswers, setPromptAnswers] = useState<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const p of initial?.prompts ?? []) map[p.question] = p.answer;
+    return map;
+  });
+
+  const [langOpen, setLangOpen] = useState(false);
+  const [openSection, setOpenSection] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const toggleSection = (key: string) => setOpenSection((prev) => (prev === key ? null : key));
 
   async function save() {
     if (name.trim().length < 2 || loading) return;
     setLoading(true);
     try {
+      const prompts: ProfilePrompt[] = PROMPT_QUESTIONS.map((question) => ({
+        question,
+        answer: (promptAnswers[question] ?? "").trim(),
+      })).filter((p) => p.answer.length > 0);
+
       const profileDetails: ProfileDetails = {
         ...(initial ?? {}),
+        bio: bio.trim() || null,
         age: dob.trim() || null,
         languages,
+        hobbies,
+        lookingFor,
+        lifeStage,
+        diet,
+        fitness,
+        pets,
+        zodiac,
+        prompts,
       };
 
       await api("/me", {
@@ -69,6 +185,9 @@ export default function Profile() {
       setLoading(false);
     }
   }
+
+  const lifestyleSelected = [lifeStage, diet, fitness, pets, zodiac].filter(Boolean) as string[];
+  const promptsFilled = PROMPT_QUESTIONS.filter((q) => (promptAnswers[q] ?? "").trim().length > 0).length;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
@@ -92,8 +211,8 @@ export default function Profile() {
 
             <Text style={ps.sub}>
               {isEdit
-                ? "Update your name, date of birth, languages, and work details anytime."
-                : "Just a few quick details so women across Sakhi can connect with you."}
+                ? "Update your details, hobbies, and icebreakers anytime."
+                : "Fill in your basics and tap any optional field below to expand and personalize your profile."}
             </Text>
           </View>
 
@@ -128,7 +247,7 @@ export default function Profile() {
               <Small style={{ flex: 1, color: "#4A4458" }}>You can stay photo-free. Many women do at first. Your initials work fine.</Small>
             </View>
 
-            {/* 2. Date of Birth (DOB) with Calendar Picker */}
+            {/* 2. Date of Birth (DOB) */}
             <View style={{ gap: 6 }}>
               <Text style={ps.fieldLabel}>Date of Birth (DOB)</Text>
               <View style={ps.iconInputBox}>
@@ -145,9 +264,9 @@ export default function Profile() {
                       outline: "none",
                       background: "transparent",
                       fontSize: 14.5,
-                      fontWeight: "600",
-                      color: "#1F172A",
-                      fontFamily: "inherit",
+                      fontWeight: 500,
+                      color: dob ? "#1F172A" : "#9A93A5",
+                      fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
                       width: "100%",
                     }}
                   />
@@ -163,19 +282,40 @@ export default function Profile() {
               </View>
             </View>
 
-            {/* 3. Languages Known */}
+            {/* 3. Languages Known (Multi-select Dropdown Field) */}
             <View style={{ gap: 6 }}>
               <Text style={ps.fieldLabel}>Languages you know</Text>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                {LANGUAGES.map((lang) => (
-                  <Chip
-                    key={lang}
-                    label={lang}
-                    active={languages.includes(lang)}
-                    onPress={() => setLanguages((prev) => toggleItem(prev, lang))}
-                  />
-                ))}
-              </View>
+              <Pressable onPress={() => setLangOpen((v) => !v)} style={ps.iconInputBox}>
+                <Ionicons name="language-outline" size={18} color="#9A8FA8" />
+                <Text style={[ps.iconInput, languages.length === 0 && { color: "#B3ACBD" }]} numberOfLines={1}>
+                  {languages.length > 0 ? languages.join(", ") : "Select languages (multi-select)"}
+                </Text>
+                <Ionicons name={langOpen ? "chevron-up" : "chevron-down"} size={18} color="#7A7486" />
+              </Pressable>
+              {langOpen ? (
+                <View style={ps.dropdownBox}>
+                  {LANGUAGES.map((lang) => {
+                    const selected = languages.includes(lang);
+                    return (
+                      <Pressable
+                        key={lang}
+                        onPress={() => setLanguages((prev) => toggleItem(prev, lang))}
+                        style={[ps.dropdownRow, selected && ps.dropdownRowActive]}
+                      >
+                        <Text style={[ps.dropdownRowText, selected && { color: colors.pinkDark, fontWeight: "700" }]}>{lang}</Text>
+                        <Ionicons
+                          name={selected ? "checkbox" : "square-outline"}
+                          size={19}
+                          color={selected ? colors.pinkDark : "#B3ACBD"}
+                        />
+                      </Pressable>
+                    );
+                  })}
+                  <Pressable onPress={() => setLangOpen(false)} style={ps.donePill}>
+                    <Text style={ps.donePillText}>Done ✓</Text>
+                  </Pressable>
+                </View>
+              ) : null}
             </View>
 
             {/* 4. What do you do? */}
@@ -191,6 +331,120 @@ export default function Profile() {
                   style={ps.iconInput}
                 />
               </View>
+            </View>
+
+            {/* Collapsible Optional Fields */}
+            <View style={{ gap: 10, paddingTop: 4 }}>
+              <Text style={ps.fieldLabel}>More about you (optional · tap to expand)</Text>
+
+              <ExpandableField
+                icon="chatbubble-ellipses-outline"
+                title="About yourself"
+                summary={bio.trim() ? bio.trim() : "Add a short bio or intro"}
+                expanded={openSection === "bio"}
+                onToggle={() => toggleSection("bio")}
+              >
+                <TextInput
+                  value={bio}
+                  onChangeText={setBio}
+                  placeholder="e.g. Love weekend chai catchups, baking, and meeting new friends..."
+                  placeholderTextColor="#B3ACBD"
+                  multiline
+                  style={ps.textArea}
+                />
+              </ExpandableField>
+
+              <ExpandableField
+                icon="sparkles-outline"
+                title="Hobbies & interests"
+                summary={hobbies.length ? `${hobbies.length} selected · ${hobbies.slice(0, 2).join(", ")}` : "Multi-select hobbies & interests"}
+                expanded={openSection === "hobbies"}
+                onToggle={() => toggleSection("hobbies")}
+              >
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {HOBBIES.map((h) => (
+                    <Chip key={h} label={h} active={hobbies.includes(h)} onPress={() => setHobbies((p) => toggleItem(p, h))} />
+                  ))}
+                </View>
+              </ExpandableField>
+
+              <ExpandableField
+                icon="people-outline"
+                title="Looking to connect for"
+                summary={lookingFor.length ? `${lookingFor.length} selected · ${lookingFor[0]}` : "Multi-select what brings you here"}
+                expanded={openSection === "looking"}
+                onToggle={() => toggleSection("looking")}
+              >
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {LOOKING_FOR.map((item) => (
+                    <Chip key={item} label={item} active={lookingFor.includes(item)} onPress={() => setLookingFor((p) => toggleItem(p, item))} />
+                  ))}
+                </View>
+              </ExpandableField>
+
+              <ExpandableField
+                icon="heart-outline"
+                title="Lifestyle & vibe"
+                summary={lifestyleSelected.length ? lifestyleSelected.join(" · ") : "Life stage, diet, routine, pets, zodiac"}
+                expanded={openSection === "lifestyle"}
+                onToggle={() => toggleSection("lifestyle")}
+              >
+                <View style={{ gap: 10 }}>
+                  <Small style={{ fontWeight: "700" }}>Life Stage</Small>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
+                    {LIFE_STAGES.map((x) => (
+                      <Chip key={x} label={x} active={lifeStage === x} onPress={() => setLifeStage(lifeStage === x ? null : x)} />
+                    ))}
+                  </View>
+                  <Small style={{ fontWeight: "700" }}>Food Preference</Small>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
+                    {DIETS.map((x) => (
+                      <Chip key={x} label={x} active={diet === x} onPress={() => setDiet(diet === x ? null : x)} />
+                    ))}
+                  </View>
+                  <Small style={{ fontWeight: "700" }}>Routine & Fitness</Small>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
+                    {FITNESS.map((x) => (
+                      <Chip key={x} label={x} active={fitness === x} onPress={() => setFitness(fitness === x ? null : x)} />
+                    ))}
+                  </View>
+                  <Small style={{ fontWeight: "700" }}>Pets</Small>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
+                    {PETS.map((x) => (
+                      <Chip key={x} label={x} active={pets === x} onPress={() => setPets(pets === x ? null : x)} />
+                    ))}
+                  </View>
+                  <Small style={{ fontWeight: "700" }}>Zodiac</Small>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
+                    {ZODIAC.map((x) => (
+                      <Chip key={x} label={x} active={zodiac === x} onPress={() => setZodiac(zodiac === x ? null : x)} />
+                    ))}
+                  </View>
+                </View>
+              </ExpandableField>
+
+              <ExpandableField
+                icon="bulb-outline"
+                title="Fun icebreakers & prompts"
+                summary={promptsFilled ? `${promptsFilled} answered` : "Share a fun fact or ideal Sunday"}
+                expanded={openSection === "prompts"}
+                onToggle={() => toggleSection("prompts")}
+              >
+                <View style={{ gap: 10 }}>
+                  {PROMPT_QUESTIONS.map((q) => (
+                    <View key={q} style={{ gap: 4 }}>
+                      <Small style={{ fontWeight: "700", color: colors.ink }}>{q}</Small>
+                      <TextInput
+                        value={promptAnswers[q] ?? ""}
+                        onChangeText={(t) => setPromptAnswers((prev) => ({ ...prev, [q]: t }))}
+                        placeholder="Type your answer..."
+                        placeholderTextColor="#B3ACBD"
+                        style={ps.promptInput}
+                      />
+                    </View>
+                  ))}
+                </View>
+              </ExpandableField>
             </View>
 
             <Pressable
@@ -233,7 +487,7 @@ const ps = StyleSheet.create({
   sectionPill: { flexDirection: "row", alignItems: "center", gap: 10, paddingBottom: 2 },
   sectionIcon: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   sectionTitle: { fontSize: 18, fontWeight: "900", color: colors.ink },
-  fieldLabel: { fontSize: 13.5, fontWeight: "800", color: colors.ink },
+  fieldLabel: { fontSize: 13.5, fontWeight: "700", color: colors.ink },
   iconInputBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -245,7 +499,7 @@ const ps = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
   },
-  iconInput: { flex: 1, fontSize: 14.5, color: colors.ink, fontWeight: "600", outlineStyle: "none" as any },
+  iconInput: { flex: 1, fontSize: 14.5, color: colors.ink, fontWeight: "500", outlineStyle: "none" as any },
   avatarNote: {
     flexDirection: "row",
     alignItems: "center",
@@ -254,6 +508,66 @@ const ps = StyleSheet.create({
     borderRadius: 16,
     padding: 10,
   },
+  dropdownBox: {
+    backgroundColor: "#FBF7FA",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#E4D7EC",
+    padding: 8,
+    gap: 4,
+  },
+  dropdownRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 12,
+  },
+  dropdownRowActive: { backgroundColor: "#FCE7F3" },
+  dropdownRowText: { fontSize: 14, fontWeight: "500", color: colors.ink },
+  expandWrap: { gap: 6 },
+  expandTitle: { fontSize: 13.5, fontWeight: "700", color: colors.ink },
+  expandSummary: { fontSize: 12, color: colors.muted, marginTop: 1 },
+  expandBody: {
+    backgroundColor: "#FBF7FA",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#E4D7EC",
+    padding: 12,
+    gap: 10,
+  },
+  textArea: {
+    backgroundColor: "#fff",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#E4D7EC",
+    padding: 12,
+    minHeight: 78,
+    fontSize: 14,
+    color: colors.ink,
+    textAlignVertical: "top",
+    outlineStyle: "none" as any,
+  },
+  promptInput: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E4D7EC",
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontSize: 13.5,
+    color: colors.ink,
+    outlineStyle: "none" as any,
+  },
+  donePill: {
+    alignSelf: "flex-end",
+    backgroundColor: colors.pinkDark,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  donePillText: { color: "#fff", fontWeight: "800", fontSize: 12 },
   ctaBtn: {
     borderRadius: 999,
     paddingVertical: 15,
