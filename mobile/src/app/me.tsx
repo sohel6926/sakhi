@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, RefreshControl, ScrollView, Share, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -52,8 +53,24 @@ export default function MeTab() {
       <WavyTopBackdrop height={170} />
 
       {/* Fixed Header */}
-      <Row gap={12} style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 }}>
-        <Avatar name={me.name} size={54} />
+      <Row gap={10} style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 }}>
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/home"))}
+          hitSlop={8}
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 17,
+            backgroundColor: "rgba(255,255,255,0.92)",
+            alignItems: "center",
+            justifyContent: "center",
+            borderWidth: 1,
+            borderColor: "#F3E8F6",
+          }}
+        >
+          <Ionicons name="chevron-back" size={19} color={colors.ink} />
+        </Pressable>
+        <Avatar name={me.name} size={50} />
         <View style={{ flex: 1 }}>
           <Row style={{ justifyContent: "space-between", gap: 6 }}>
             <Text style={{ fontSize: 20, fontWeight: "800", color: colors.ink, flex: 1 }} numberOfLines={1}>{me.name}</Text>

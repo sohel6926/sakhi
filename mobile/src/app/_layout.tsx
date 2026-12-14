@@ -166,6 +166,7 @@ function Root() {
       >
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="me" options={{ headerShown: false }} />
         <Stack.Screen name="plans" options={{ presentation: "modal" }} />
         <Stack.Screen name="leaderboard" options={{ headerShown: true, title: "Sakhi of the Week" }} />
         <Stack.Screen name="new-post" options={{ presentation: "modal", headerShown: true, title: "New post" }} />

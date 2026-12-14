@@ -131,7 +131,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="ai" options={{ title: "AI" }} />
       <Tabs.Screen name="events" options={{ href: null }} />
       <Tabs.Screen name="help" options={{ href: null }} />
-      <Tabs.Screen name="me" options={{ href: null }} />
     </Tabs>
   );
 }
