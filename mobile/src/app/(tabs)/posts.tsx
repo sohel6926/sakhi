@@ -6,11 +6,11 @@ import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
-import { Avatar, Row, Small } from "@/components/ui";
+import { Avatar, Badge, Row, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, eventDate, formatTower, rupees, timeAgo } from "@/lib/theme";
-import type { EventItem, Listing, Post, Urgent } from "@/lib/types";
+import type { EventItem, FriendsOverview, Listing, MemberProfile, Post, Urgent } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
 type FilterTab = "ALL" | "HELP" | "EVENTS" | "UPDATES" | "GENERAL";
@@ -52,6 +52,8 @@ export default function PostsTab() {
   const urgent = useApi<Urgent[]>("/urgent");
   const events = useApi<EventItem[]>("/events?scope=NEARBY");
   const listings = useApi<Listing[]>("/listings?scope=SOCIETY");
+  const membersData = useApi<MemberProfile[]>("/members");
+  const friendsData = useApi<FriendsOverview>("/friends");
 
   useFocusEffect(
     useCallback(() => {
@@ -59,6 +61,8 @@ export default function PostsTab() {
       urgent.reload();
       events.reload();
       listings.reload();
+      membersData.reload();
+      friendsData.reload();
     }, [])
   );
 
@@ -67,7 +71,31 @@ export default function PostsTab() {
     urgent.reload();
     events.reload();
     listings.reload();
+    membersData.reload();
+    friendsData.reload();
   };
+
+  function friendStatusFor(userId: string) {
+    if (friendsData.data?.friends.some((f) => f.id === userId)) return "FRIEND";
+    if (friendsData.data?.sent.some((f) => f.id === userId)) return "SENT";
+    if (friendsData.data?.incoming.some((f) => f.id === userId)) return "RECEIVED";
+    return "NONE";
+  }
+
+  async function handleFriendTap(userId: string) {
+    const st = friendStatusFor(userId);
+    if (st === "NONE") {
+      await api(`/friends/${userId}/request`, { method: "POST" });
+      friendsData.reload();
+      membersData.reload();
+    } else if (st === "RECEIVED") {
+      await api(`/friends/${userId}/accept`, { method: "POST" });
+      friendsData.reload();
+      membersData.reload();
+    } else {
+      router.push({ pathname: "/member-detail", params: { id: userId } });
+    }
+  }
 
   async function like(p: Post) {
     feed.setData((d) => d?.map((x) => (x.id === p.id ? { ...x, likedByMe: !x.likedByMe, likes: x.likes + (x.likedByMe ? -1 : 1) } : x)) ?? d);
@@ -94,6 +122,14 @@ export default function PostsTab() {
   }
 
   const needle = q.trim().toLowerCase();
+  const matchedPeople = needle
+    ? (membersData.data ?? []).filter(
+        (m) =>
+          m.name.toLowerCase().includes(needle) ||
+          m.tower.toLowerCase().includes(needle) ||
+          (m.occupation ?? "").toLowerCase().includes(needle)
+      )
+    : [];
   const liveUrgent = (urgent.data ?? []).filter(
     (u) => u.status === "OPEN" && (!needle || u.note.toLowerCase().includes(needle) || (u.requester.name ?? "").toLowerCase().includes(needle))
   );
@@ -137,7 +173,7 @@ export default function PostsTab() {
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder="Search posts, events, help..."
+            placeholder="Search people by name, posts, events..."
             placeholderTextColor="#9A93A5"
             style={s.searchInput}
           />
@@ -157,6 +193,73 @@ export default function PostsTab() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={feed.loading && !!feed.data} onRefresh={reloadAll} tintColor={colors.pink} />}
       >
+        {needle ? (
+          <View style={s.postCard}>
+            <Row style={{ justifyContent: "space-between" }}>
+              <Text style={{ fontWeight: "800", fontSize: 15, color: colors.ink }}>
+                People & Sakhis ({matchedPeople.length})
+              </Text>
+              <Pressable onPress={() => router.push("/friends")}>
+                <Small style={{ color: colors.pinkDark, fontWeight: "700" }}>Friends Circle ›</Small>
+              </Pressable>
+            </Row>
+            {matchedPeople.length === 0 ? (
+              <Small>No Sakhi members match "{q.trim()}".</Small>
+            ) : (
+              matchedPeople.map((m) => {
+                const fst = friendStatusFor(m.id);
+                return (
+                  <Pressable
+                    key={m.id}
+                    onPress={() => router.push({ pathname: "/member-detail", params: { id: m.id } })}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 10,
+                      paddingVertical: 8,
+                      borderTopWidth: 1,
+                      borderTopColor: colors.line,
+                    }}
+                  >
+                    <Avatar name={m.name} size={42} showPhoto />
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontWeight: "800", color: colors.ink, fontSize: 14 }}>{m.name}</Text>
+                      <Small>
+                        {m.occupation ? `${m.occupation} · ` : ""}
+                        {m.tower}
+                      </Small>
+                    </View>
+                    {fst === "NONE" ? (
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation?.();
+                          handleFriendTap(m.id);
+                        }}
+                        style={{ backgroundColor: colors.pinkSoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 }}
+                      >
+                        <Text style={{ color: colors.pinkDark, fontWeight: "800", fontSize: 12 }}>＋ Add</Text>
+                      </Pressable>
+                    ) : fst === "SENT" ? (
+                      <Badge label="⏳ Sent" tone="amber" />
+                    ) : fst === "RECEIVED" ? (
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation?.();
+                          handleFriendTap(m.id);
+                        }}
+                        style={{ backgroundColor: colors.pinkDark, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 }}
+                      >
+                        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>Accept</Text>
+                      </Pressable>
+                    ) : (
+                      <Badge label="👯‍♀️ Friend" tone="pink" />
+                    )}
+                  </Pressable>
+                );
+              })
+            )}
+          </View>
+        ) : null}
 
         {/* Horizontal 5 Filter Pills */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -307,7 +410,13 @@ export default function PostsTab() {
             .map((p) => (
               <Pressable key={p.id} onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })} style={s.postCard}>
                 <Row style={{ justifyContent: "space-between" }}>
-                  <Row gap={10} style={{ flex: 1 }}>
+                  <Pressable
+                    onPress={(e) => {
+                      e.stopPropagation?.();
+                      router.push({ pathname: "/member-detail", params: { id: p.author.id } });
+                    }}
+                    style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}
+                  >
                     <Avatar name={p.author.name} size={42} showPhoto />
                     <View style={{ flex: 1 }}>
                       <Text style={s.authorName}>{p.author.name}</Text>
@@ -315,8 +424,24 @@ export default function PostsTab() {
                         {timeAgo(p.createdAt)} · {p.kind === "SELL" ? "Bazaar" : p.kind === "GRATITUDE" ? "Gratitude" : p.author.tower ?? "Updates"}
                       </Small>
                     </View>
-                  </Row>
-                  <Ionicons name="ellipsis-horizontal" size={16} color={colors.muted} />
+                  </Pressable>
+                  {friendStatusFor(p.author.id) === "NONE" ? (
+                    <Pressable
+                      onPress={(e) => {
+                        e.stopPropagation?.();
+                        handleFriendTap(p.author.id);
+                      }}
+                      style={{ backgroundColor: colors.pinkSoft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 }}
+                    >
+                      <Text style={{ color: colors.pinkDark, fontWeight: "800", fontSize: 11.5 }}>＋ Add</Text>
+                    </Pressable>
+                  ) : friendStatusFor(p.author.id) === "SENT" ? (
+                    <Badge label="⏳ Sent" tone="amber" />
+                  ) : friendStatusFor(p.author.id) === "FRIEND" ? (
+                    <Badge label="👯‍♀️ Friend" tone="pink" />
+                  ) : (
+                    <Ionicons name="ellipsis-horizontal" size={16} color={colors.muted} />
+                  )}
                 </Row>
 
                 <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>

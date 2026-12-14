@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { Avatar, Badge, Button, Card, Chip, Empty, H2, Loading, Note, Row, Screen, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
@@ -10,6 +10,7 @@ import { handleError, useApi } from "@/lib/useApi";
 
 export default function FriendsScreen() {
   const [tab, setTab] = useState<"friends" | "requests" | "discover">("friends");
+  const [q, setQ] = useState("");
   const { data, loading, reload } = useApi<FriendsOverview>("/friends");
 
   useFocusEffect(
@@ -65,14 +66,34 @@ export default function FriendsScreen() {
     }
   }
 
-  const friends = data?.friends ?? [];
-  const incoming = data?.incoming ?? [];
-  const sent = data?.sent ?? [];
-  const discover = data?.discover ?? [];
-  const reqCount = incoming.length + sent.length;
+  const needle = q.trim().toLowerCase();
+  const match = (m: MemberProfile) =>
+    !needle || m.name.toLowerCase().includes(needle) || m.tower.toLowerCase().includes(needle) || (m.occupation ?? "").toLowerCase().includes(needle);
+  const friends = (data?.friends ?? []).filter(match);
+  const incoming = (data?.incoming ?? []).filter(match);
+  const sent = (data?.sent ?? []).filter(match);
+  const discover = (data?.discover ?? []).filter(match);
+  const reqCount = (data?.incoming.length ?? 0) + (data?.sent.length ?? 0);
 
   return (
     <Screen edges={["bottom"]} onRefresh={reload} refreshing={loading && !data}>
+      <TextInput
+        value={q}
+        onChangeText={setQ}
+        placeholder="Search friends & neighbours by name..."
+        placeholderTextColor="#9A93A5"
+        style={{
+          backgroundColor: "#fff",
+          borderRadius: 999,
+          borderWidth: 1.2,
+          borderColor: "#E4D7EC",
+          paddingHorizontal: 16,
+          paddingVertical: 10,
+          fontSize: 13.5,
+          color: colors.ink,
+          outlineStyle: "none" as any,
+        }}
+      />
       <Row style={{ flexWrap: "wrap" }}>
         <Chip label={`👯‍♀️ My Friends (${friends.length})`} active={tab === "friends"} onPress={() => setTab("friends")} />
         <Chip label={`📩 Requests (${reqCount})`} active={tab === "requests"} onPress={() => setTab("requests")} />

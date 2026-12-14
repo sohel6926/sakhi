@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, Image, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGrad, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { HamburgerMenuButton } from "@/components/AppMenu";
@@ -11,7 +11,7 @@ import { Avatar, Badge, Button, GradientCard, Note, P, Row, SectionHeader, Small
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, eventDate, formatTower, gradients, rupees, timeAgo } from "@/lib/theme";
-import type { EventItem, FriendsOverview, Post, Urgent } from "@/lib/types";
+import type { EventItem, FriendsOverview, MemberProfile, Post, Urgent } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
 type TileKey = "events" | "weekend" | "bazaar" | "services" | "urgent" | "ai" | "leaderboard" | "plans";
@@ -101,8 +101,10 @@ export default function Home() {
   const events = useApi<EventItem[]>("/events");
   const urgent = useApi<Urgent[]>("/urgent");
   const friendsData = useApi<FriendsOverview>("/friends");
+  const membersData = useApi<MemberProfile[]>("/members");
   const nearbyData = useApi<{ totalSocieties: number; openEvents: number; shops: number }>("/nearby");
   const [promoIdx, setPromoIdx] = useState(0);
+  const [friendQ, setFriendQ] = useState("");
   const live = urgent.data?.find((u) => u.status === "OPEN" && !u.mine);
   const nextEvent = events.data?.[0];
 
@@ -112,6 +114,7 @@ export default function Home() {
       events.reload();
       urgent.reload();
       friendsData.reload();
+      membersData.reload();
       nearbyData.reload();
     }, [])
   );
@@ -128,9 +131,11 @@ export default function Home() {
     if (st === "NONE") {
       await api(`/friends/${userId}/request`, { method: "POST" });
       friendsData.reload();
+      membersData.reload();
     } else if (st === "RECEIVED") {
       await api(`/friends/${userId}/accept`, { method: "POST" });
       friendsData.reload();
+      membersData.reload();
     } else {
       router.push({ pathname: "/member-detail", params: { id: userId } });
     }
@@ -156,8 +161,19 @@ export default function Home() {
     events.reload();
     urgent.reload();
     friendsData.reload();
+    membersData.reload();
     nearbyData.reload();
   };
+
+  const friendNeedle = friendQ.trim().toLowerCase();
+  const matchedPeople = friendNeedle
+    ? (membersData.data ?? []).filter(
+        (m) =>
+          m.name.toLowerCase().includes(friendNeedle) ||
+          m.tower.toLowerCase().includes(friendNeedle) ||
+          (m.occupation ?? "").toLowerCase().includes(friendNeedle)
+      )
+    : [];
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#FBF3F8" }} edges={["top"]}>
@@ -199,12 +215,94 @@ export default function Home() {
         </Row>
       </View>
 
+      {/* Sticky Friend Search Bar */}
+      <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}>
+        <View style={s.searchBox}>
+          <Ionicons name="search" size={17} color="#7A7486" />
+          <TextInput
+            value={friendQ}
+            onChangeText={setFriendQ}
+            placeholder="Search Sakhis & add friends by name..."
+            placeholderTextColor="#9A93A5"
+            style={s.searchInput}
+          />
+          {friendQ ? (
+            <Pressable onPress={() => setFriendQ("")} hitSlop={8}>
+              <Ionicons name="close-circle" size={18} color={colors.muted} />
+            </Pressable>
+          ) : (
+            <Pressable onPress={() => router.push("/friends")} hitSlop={8}>
+              <Ionicons name="person-add-outline" size={18} color={colors.pinkDark} />
+            </Pressable>
+          )}
+        </View>
+      </View>
+
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ padding: 14, paddingTop: 6, gap: 11, paddingBottom: 105 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={feed.loading && !!feed.data} onRefresh={reloadAll} tintColor={colors.pink} />}
       >
+        {friendNeedle ? (
+          <View style={s.card}>
+            <Row style={{ justifyContent: "space-between" }}>
+              <Text style={{ fontWeight: "800", fontSize: 15, color: colors.ink }}>
+                People matching "{friendQ.trim()}" ({matchedPeople.length})
+              </Text>
+              <Pressable onPress={() => setFriendQ("")}>
+                <Small style={{ color: colors.pinkDark, fontWeight: "700" }}>Clear</Small>
+              </Pressable>
+            </Row>
+            {matchedPeople.length === 0 ? (
+              <Small>No Sakhi members found with that name.</Small>
+            ) : (
+              matchedPeople.map((m) => {
+                const fst = friendStatusFor(m.id);
+                return (
+                  <Pressable
+                    key={m.id}
+                    onPress={() => router.push({ pathname: "/member-detail", params: { id: m.id } })}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 10,
+                      paddingVertical: 8,
+                      borderTopWidth: 1,
+                      borderTopColor: colors.line,
+                    }}
+                  >
+                    <Avatar name={m.name} size={44} showPhoto />
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontWeight: "800", color: colors.ink, fontSize: 14 }}>{m.name}</Text>
+                      <Small>
+                        {m.occupation ? `${m.occupation} · ` : ""}
+                        {m.tower}
+                      </Small>
+                    </View>
+                    {fst === "NONE" ? (
+                      <Pressable
+                        onPress={(e) => {
+                          e.stopPropagation?.();
+                          handleFriendTap(m.id);
+                        }}
+                        style={s.addFriendBtn}
+                      >
+                        <Text style={{ color: colors.pinkDark, fontWeight: "800", fontSize: 12 }}>＋ Add</Text>
+                      </Pressable>
+                    ) : fst === "SENT" ? (
+                      <Badge label="⏳ Sent" tone="amber" />
+                    ) : fst === "RECEIVED" ? (
+                      <Button title="Accept" small onPress={() => handleFriendTap(m.id)} />
+                    ) : (
+                      <Badge label="👯‍♀️ Friend" tone="pink" />
+                    )}
+                  </Pressable>
+                );
+              })
+            )}
+          </View>
+        ) : null}
 
         {/* Location Pill */}
         <View style={s.locPill}>
@@ -449,6 +547,18 @@ const s = StyleSheet.create({
   headerWrap: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", position: "relative", minHeight: 54 },
   headerCenterArt: { width: 70, height: 58, alignItems: "center", justifyContent: "flex-end", marginRight: 6 },
   postPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#fff",
+    borderRadius: 999,
+    borderWidth: 1.2,
+    borderColor: "#E4D7EC",
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  searchInput: { flex: 1, fontSize: 13.5, color: colors.ink, outlineStyle: "none" as any },
   locPill: {
     flexDirection: "row",
     alignItems: "center",

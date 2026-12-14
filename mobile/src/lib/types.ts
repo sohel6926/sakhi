@@ -362,8 +362,16 @@ export type MemberProfile = {
   verified: boolean;
   bio?: string;
   hobbies?: string[];
+  hometown?: string;
+  languages?: string[];
+  lifeStage?: string;
+  storeName?: string;
+  aboutStore?: string;
   friendStatus: FriendStatus;
   commonFriends: { id: string; name: string; tower: string }[];
+  posts?: Post[];
+  listings?: Listing[];
+  service?: Service | null;
 };
 
 export type FriendsOverview = {

@@ -971,12 +971,22 @@ function getFriendStatus(userId: string): FriendStatus {
   return "NONE";
 }
 
-function buildMemberProfile(n: (typeof state.neighbours)[number]): MemberProfile {
+function buildMemberProfile(n: (typeof state.neighbours)[number], includeFull = false): MemberProfile {
   const commonIds = n.circleIds.filter((cid) => state.friendIds.includes(cid));
   const commonFriends = commonIds
     .map((cid) => state.neighbours.find((x) => x.id === cid))
     .filter((x): x is (typeof state.neighbours)[number] => Boolean(x))
     .map((x) => ({ id: x.id, name: x.name, tower: x.tower }));
+  const firstName = n.name.split(" ")[0].toLowerCase();
+  const memberListings = includeFull
+    ? state.listings.filter((l) => l.seller.id === n.id || l.seller.name?.toLowerCase() === n.name.toLowerCase())
+    : undefined;
+  const memberPosts = includeFull
+    ? state.posts.filter((p) => p.author.id === n.id || (p.author.name ?? "").toLowerCase() === n.name.toLowerCase())
+    : undefined;
+  const memberService = includeFull
+    ? state.services.find((s) => s.name.toLowerCase().includes(firstName)) ?? null
+    : undefined;
   return {
     id: n.id,
     name: n.name,
@@ -986,8 +996,13 @@ function buildMemberProfile(n: (typeof state.neighbours)[number]): MemberProfile
     verified: n.verified,
     bio: n.bio,
     hobbies: n.hobbies,
+    storeName: memberListings?.[0]?.storeName ?? undefined,
+    aboutStore: memberListings?.[0]?.aboutStore ?? undefined,
     friendStatus: getFriendStatus(n.id),
     commonFriends,
+    posts: memberPosts,
+    listings: memberListings,
+    service: memberService,
   };
 }
 
@@ -2037,7 +2052,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
 
   // Friends & Member Profiles
   if (path === "/friends" && method === "GET") {
-    const all = state.neighbours.map(buildMemberProfile);
+    const all = state.neighbours.map((n) => buildMemberProfile(n));
     const overview: FriendsOverview = {
       friends: all.filter((m) => m.friendStatus === "FRIEND"),
       incoming: all.filter((m) => m.friendStatus === "RECEIVED"),
@@ -2046,11 +2061,18 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     };
     return overview as T;
   }
+  if (path === "/members" && method === "GET") {
+    const q = (params.get("q") ?? "").trim().toLowerCase();
+    const list = state.neighbours
+      .filter((n) => !q || n.name.toLowerCase().includes(q) || n.tower.toLowerCase().includes(q) || (n.occupation ?? "").toLowerCase().includes(q))
+      .map((n) => buildMemberProfile(n, false));
+    return list as T;
+  }
   const memberDetailMatch = path.match(/^\/members\/([^/]+)$/);
   if (memberDetailMatch && method === "GET") {
     const n = state.neighbours.find((x) => x.id === memberDetailMatch[1]);
     if (!n) throw Object.assign(new Error("Member not found"), { status: 404 });
-    return buildMemberProfile(n) as T;
+    return buildMemberProfile(n, true) as T;
   }
   const friendReqMatch = path.match(/^\/friends\/([^/]+)\/request$/);
   if (friendReqMatch && method === "POST") {
