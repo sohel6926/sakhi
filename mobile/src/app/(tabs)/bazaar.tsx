@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Badge, Empty, Loading, Row, Small } from "@/components/ui";
 import { useSession } from "@/lib/session";
@@ -55,21 +56,22 @@ export default function Bazaar() {
       {/* Fixed Top Bar */}
       <Row style={{ justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
         <Row gap={10}>
-          <Pressable onPress={() => router.push("/me")}>
+          <Pressable onPress={() => router.push("/me")} hitSlop={8}>
             <Avatar name={me?.name} size={40} />
           </Pressable>
           <Text style={s.pageTitle}>Sakhi Bazaar 🛍️</Text>
         </Row>
-        <Row gap={10}>
+        <Row gap={8}>
           <Pressable onPress={() => router.push("/friends")} hitSlop={8}>
-            <Ionicons name="heart-outline" size={22} color={colors.ink} />
+            <Ionicons name="heart-outline" size={21} color={colors.ink} />
           </Pressable>
           <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
-            <Ionicons name="bag-handle-outline" size={22} color={colors.ink} />
+            <Ionicons name="bag-handle-outline" size={21} color={colors.ink} />
           </Pressable>
           <Pressable onPress={() => router.push("/new-listing")} hitSlop={8}>
-            <Ionicons name="add-circle-outline" size={23} color={colors.pinkDark} />
+            <Ionicons name="add-circle-outline" size={22} color={colors.pinkDark} />
           </Pressable>
+          <HamburgerMenuButton />
         </Row>
       </Row>
 

@@ -4,6 +4,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Row, Small } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -115,15 +116,18 @@ export default function PostsTab() {
     <SafeAreaView style={{ flex: 1, backgroundColor: "#FBF3F8" }} edges={["top"]}>
       <WavyTopBackdrop height={155} />
 
-      {/* Fixed Top Avatar & Notification Bell */}
+      {/* Fixed Top Avatar, Notification Bell & Hamburger */}
       <Row style={{ justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 10, paddingBottom: 6 }}>
-        <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
+        <Pressable onPress={() => router.push("/me")} hitSlop={8} style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
           <Avatar name={me?.name} size={42} />
         </Pressable>
-        <Pressable onPress={() => router.push("/activity")} style={s.bellBtn} hitSlop={8}>
-          <Ionicons name="notifications-outline" size={23} color={colors.ink} />
-          <View style={s.bellDot} />
-        </Pressable>
+        <Row gap={8}>
+          <Pressable onPress={() => router.push("/activity")} style={s.bellBtn} hitSlop={8}>
+            <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+            <View style={s.bellDot} />
+          </Pressable>
+          <HamburgerMenuButton />
+        </Row>
       </Row>
 
       {/* Sticky Search Bar */}

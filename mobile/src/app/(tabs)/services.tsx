@@ -4,6 +4,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Badge, Button, Chip, Input, Note, Row, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
@@ -78,37 +79,40 @@ export default function ServicesTab() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
       <WavyTopBackdrop height={155} />
 
-      {/* Fixed Header with Top Register CTA */}
+      {/* Fixed Header with Top Register CTA & Hamburger */}
       <Row style={{ justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
-        <Row gap={10}>
-          <Pressable onPress={() => router.push("/me")}>
+        <Row gap={10} style={{ flex: 1 }}>
+          <Pressable onPress={() => router.push("/me")} hitSlop={8}>
             <Avatar name={me?.name} size={40} />
           </Pressable>
-          <Text style={s.pageTitle}>Sakhi Services 🛠️</Text>
+          <Text style={s.pageTitle} numberOfLines={1}>Sakhi Services 🛠️</Text>
         </Row>
 
-        {isApproved ? (
-          <Pressable onPress={() => setView(view === "dashboard" ? "explore" : "dashboard")}>
-            <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.topRegisterBtn}>
-              <Ionicons name={view === "dashboard" ? "compass" : "briefcase"} size={14} color="#fff" />
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>
-                {view === "dashboard" ? "Explore" : "My Dashboard"}
-              </Text>
-            </LinearGradient>
-          </Pressable>
-        ) : isPending ? (
-          <View style={[s.topRegisterBtn, { backgroundColor: colors.amberSoft }]}>
-            <Ionicons name="time" size={14} color="#B45309" />
-            <Text style={{ color: "#B45309", fontWeight: "800", fontSize: 12 }}>Pending</Text>
-          </View>
-        ) : (
-          <Pressable onPress={() => router.push("/service-register")}>
-            <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.topRegisterBtn}>
-              <Ionicons name="add-circle" size={15} color="#fff" />
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12.5 }}>Register</Text>
-            </LinearGradient>
-          </Pressable>
-        )}
+        <Row gap={6}>
+          {isApproved ? (
+            <Pressable onPress={() => setView(view === "dashboard" ? "explore" : "dashboard")}>
+              <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.topRegisterBtn}>
+                <Ionicons name={view === "dashboard" ? "compass" : "briefcase"} size={14} color="#fff" />
+                <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>
+                  {view === "dashboard" ? "Explore" : "My Dashboard"}
+                </Text>
+              </LinearGradient>
+            </Pressable>
+          ) : isPending ? (
+            <View style={[s.topRegisterBtn, { backgroundColor: colors.amberSoft }]}>
+              <Ionicons name="time" size={14} color="#B45309" />
+              <Text style={{ color: "#B45309", fontWeight: "800", fontSize: 12 }}>Pending</Text>
+            </View>
+          ) : (
+            <Pressable onPress={() => router.push("/service-register")}>
+              <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.topRegisterBtn}>
+                <Ionicons name="add-circle" size={15} color="#fff" />
+                <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>Register</Text>
+              </LinearGradient>
+            </Pressable>
+          )}
+          <HamburgerMenuButton />
+        </Row>
       </Row>
 
       {/* Top Dashboard Tab — ONLY visible once Admin approves registration */}

@@ -4,6 +4,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Row, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
@@ -80,18 +81,19 @@ export default function MessagesTab() {
       {/* Fixed Header */}
       <Row style={{ justifyContent: "space-between", paddingHorizontal: 14, paddingTop: 10, paddingBottom: 6 }}>
         <Row gap={10}>
-          <Pressable onPress={() => router.push("/me")}>
+          <Pressable onPress={() => router.push("/me")} hitSlop={8}>
             <Avatar name={me?.name} size={42} />
           </Pressable>
           <Text style={{ fontSize: 22, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 }}>Messages</Text>
         </Row>
-        <Row gap={10}>
+        <Row gap={8}>
           <Pressable onPress={() => router.push("/friends")} hitSlop={8}>
             <Ionicons name="person-add-outline" size={22} color={colors.ink} />
           </Pressable>
           <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
             <Ionicons name="notifications-outline" size={22} color={colors.ink} />
           </Pressable>
+          <HamburgerMenuButton />
         </Row>
       </Row>
 

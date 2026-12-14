@@ -4,6 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Badge, Button, Card, Chip, GradientCard, Note, Row, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -32,21 +33,24 @@ export default function Events() {
       {/* Fixed Header */}
       <Row style={{ justifyContent: "space-between", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
         <Row gap={10} style={{ flex: 1 }}>
-          <Pressable onPress={() => router.push("/me")}>
+          <Pressable onPress={() => router.push("/me")} hitSlop={8}>
             <Avatar name={me?.name} size={40} />
           </Pressable>
           <Text style={s.pageTitle} numberOfLines={1}>
             {tab === "kitty" ? "Kitty & Events 🎉" : "Weekend Plans 🌤️"}
           </Text>
         </Row>
-        {tab === "kitty" ? (
-          <Pressable onPress={() => router.push("/new-post?mode=event")}>
-            <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.createPill}>
-              <Ionicons name="add" size={15} color="#fff" />
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12.5 }}>Create an Event</Text>
-            </LinearGradient>
-          </Pressable>
-        ) : null}
+        <Row gap={6}>
+          {tab === "kitty" ? (
+            <Pressable onPress={() => router.push("/new-post?mode=event")}>
+              <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.createPill}>
+                <Ionicons name="add" size={15} color="#fff" />
+                <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>Create</Text>
+              </LinearGradient>
+            </Pressable>
+          ) : null}
+          <HamburgerMenuButton />
+        </Row>
       </Row>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }} showsVerticalScrollIndicator={false}>

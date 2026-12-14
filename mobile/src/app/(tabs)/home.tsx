@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { Alert, Image, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGrad, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
+import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Badge, Button, GradientCard, Note, P, Row, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -227,7 +228,7 @@ export default function Home() {
 
       {/* Fixed Top Header */}
       <View style={[s.headerWrap, { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 6 }]}>
-        <Pressable onPress={() => router.push("/me")} style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.8 : 1 }]}>
+        <Pressable onPress={() => router.push("/me")} hitSlop={8} style={({ pressed }) => [{ flex: 1, zIndex: 2, opacity: pressed ? 0.8 : 1 }]}>
           <Row gap={10}>
             <Avatar name={me?.name} size={46} />
             <View style={{ flex: 1 }}>
@@ -247,15 +248,18 @@ export default function Home() {
             <Ellipse cx="76" cy="40" rx="10" ry="4" transform="rotate(35 76 40)" fill="#86EFAC" fillOpacity="0.65" />
             <Ellipse cx="82" cy="48" rx="8" ry="3.5" transform="rotate(15 82 48)" fill="#4ADE80" fillOpacity="0.5" />
           </Svg>
-          <Image source={require("../../../assets/verify-woman.png")} style={{ width: 58, height: 64 }} resizeMode="contain" />
+          <Image source={require("../../../assets/verify-woman.png")} style={{ width: 54, height: 60 }} resizeMode="contain" />
         </View>
 
-        <Pressable onPress={() => router.push("/new-post")} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
-          <LinearGradient colors={["#F43F85", "#D82B7D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.postPill}>
-            <Ionicons name="add" size={16} color="#fff" />
-            <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13.5 }}>Post</Text>
-          </LinearGradient>
-        </Pressable>
+        <Row gap={6}>
+          <Pressable onPress={() => router.push("/new-post")} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
+            <LinearGradient colors={["#F43F85", "#D82B7D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.postPill}>
+              <Ionicons name="add" size={16} color="#fff" />
+              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13 }}>Post</Text>
+            </LinearGradient>
+          </Pressable>
+          <HamburgerMenuButton />
+        </Row>
       </View>
 
       <ScrollView

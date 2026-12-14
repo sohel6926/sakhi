@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Badge, Button, Chip, GradientCard, Note, P, Row, SectionHeader, Small } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -54,7 +55,7 @@ export default function Help() {
       {/* Fixed Top Bar */}
       <Row style={{ justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
         <Row gap={10}>
-          <Pressable onPress={() => router.push("/me")}>
+          <Pressable onPress={() => router.push("/me")} hitSlop={8}>
             <Avatar name={me?.name} size={40} />
           </Pressable>
           <Text style={s.pageTitle}>{tab === "services" ? "Sakhi Services 🛠️" : "Urgent Help 🆘"}</Text>
@@ -66,6 +67,7 @@ export default function Help() {
           <Pressable onPress={() => router.push("/urgent-new")} hitSlop={8}>
             <Ionicons name="alert-circle-outline" size={22} color={colors.red} />
           </Pressable>
+          <HamburgerMenuButton />
         </Row>
       </Row>
 

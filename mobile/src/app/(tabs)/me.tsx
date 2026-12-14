@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { Pressable, RefreshControl, ScrollView, Share, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Badge, Button, Card, GradientCard, H1, Row, SectionHeader, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
@@ -54,9 +55,10 @@ export default function MeTab() {
       <Row gap={12} style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 }}>
         <Avatar name={me.name} size={54} />
         <View style={{ flex: 1 }}>
-          <Row style={{ justifyContent: "space-between" }}>
-            <H1 style={{ fontSize: 20 }}>{me.name}</H1>
+          <Row style={{ justifyContent: "space-between", gap: 6 }}>
+            <Text style={{ fontSize: 20, fontWeight: "800", color: colors.ink, flex: 1 }} numberOfLines={1}>{me.name}</Text>
             <Button title="✏️ Edit" small kind="secondary" onPress={() => router.push("/profile?edit=1")} />
+            <HamburgerMenuButton />
           </Row>
           <Small>
             {me.occupation ? `${me.occupation} · ` : ""}
