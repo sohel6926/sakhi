@@ -287,7 +287,10 @@ export default function ServicesTab() {
                 </Row>
                 <Row style={{ justifyContent: "space-between", marginTop: 4 }}>
                   <Pressable
-                    onPress={() => Alert.alert("Request sent", `${srv.name.split(" ")[0]} will get your request through Sakhi. Your number stays masked.`)}
+                    onPress={(e) => {
+                      e.stopPropagation?.();
+                      router.push({ pathname: "/service-book", params: { id: srv.id } });
+                    }}
                     style={s.bookPill}
                   >
                     <Text style={{ color: colors.pinkDark, fontWeight: "800", fontSize: 12.5 }}>Ask / Book</Text>

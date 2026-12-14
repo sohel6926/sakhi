@@ -176,7 +176,18 @@ function Root() {
         <Stack.Screen name="event-detail" options={{ headerShown: true, title: "Event details" }} />
         <Stack.Screen name="outing-detail" options={{ headerShown: true, title: "Weekend plan details" }} />
         <Stack.Screen name="listing-detail" options={{ headerShown: true, title: "Store details" }} />
+        <Stack.Screen name="wishlist" options={{ headerShown: false }} />
+        <Stack.Screen name="cart" options={{ headerShown: false }} />
+        <Stack.Screen name="checkout" options={{ headerShown: false }} />
+        <Stack.Screen name="order-confirmed" options={{ headerShown: false }} />
+        <Stack.Screen name="order-tracking" options={{ headerShown: false }} />
+        <Stack.Screen name="order-detail" options={{ headerShown: false }} />
         <Stack.Screen name="service-detail" options={{ headerShown: true, title: "Service details" }} />
+        <Stack.Screen name="service-book" options={{ headerShown: false }} />
+        <Stack.Screen name="service-checkout" options={{ headerShown: false }} />
+        <Stack.Screen name="service-confirmed" options={{ headerShown: false }} />
+        <Stack.Screen name="service-tracking" options={{ headerShown: false }} />
+        <Stack.Screen name="service-booking-detail" options={{ headerShown: false }} />
         <Stack.Screen name="service-register" options={{ presentation: "modal", headerShown: true, title: "Register as Service Provider" }} />
         <Stack.Screen name="post-detail" options={{ headerShown: true, title: "Post & comments" }} />
         <Stack.Screen name="friends" options={{ headerShown: true, title: "Friends Circle" }} />

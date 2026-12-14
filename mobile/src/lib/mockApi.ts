@@ -1,4 +1,27 @@
-import type { ActivityItem, EventItem, FriendStatus, FriendsOverview, Kitty, Listing, Me, MemberProfile, Outing, PaymentMode, Plan, Post, PublicUser, Service, Tier, Urgent, WalletSummary } from "./types";
+import type {
+  ActivityItem,
+  CartItem,
+  EventItem,
+  FriendStatus,
+  FriendsOverview,
+  Kitty,
+  Listing,
+  Me,
+  MemberProfile,
+  OrderRecord,
+  OrderStatus,
+  Outing,
+  PaymentMode,
+  Plan,
+  Post,
+  PublicUser,
+  Service,
+  ServiceBooking,
+  ServiceBookingStatus,
+  Tier,
+  Urgent,
+  WalletSummary,
+} from "./types";
 
 const NOW = Date.now();
 const hoursFromNow = (h: number) => new Date(NOW + h * 3600_000).toISOString();
@@ -1002,6 +1025,15 @@ const SEED_MEMBERS: Record<string, Me> = {
     coins: 210,
     score: { score: 51, tier: { name: "Silver Sakhi", emoji: "🥈", min: 35 }, next: { name: "Gold Sakhi", emoji: "🥇", pointsAway: 9 } },
   },
+  "9999999999": {
+    ...structuredClone(PRIYA_TEMPLATE),
+    id: "u_test_9999",
+    name: "Priya Sharma (Test)",
+    occupation: "Home baker & community host",
+    tower: "Tower B",
+    flat: "B-1204",
+    coins: 450,
+  },
 };
 
 function loadMembers(): Record<string, Me> {
@@ -1663,6 +1695,226 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       };
     }
     return sp as T;
+  }
+
+  // Wishlist, Cart, Orders & Service Bookings
+  if (path === "/wishlist" && method === "GET") {
+    const ids = (state as any).wishlistIds as string[] | undefined ?? ["l2", "l3"];
+    (state as any).wishlistIds = ids;
+    return state.listings.filter((l) => ids.includes(l.id)) as T;
+  }
+  if (path === "/wishlist/toggle" && method === "POST") {
+    const ids = ((state as any).wishlistIds as string[] | undefined) ?? ["l2", "l3"];
+    const lid = String(body.listingId);
+    const exists = ids.includes(lid);
+    (state as any).wishlistIds = exists ? ids.filter((x) => x !== lid) : [lid, ...ids];
+    return { saved: !exists, ids: (state as any).wishlistIds } as T;
+  }
+
+  if (path === "/cart" && method === "GET") {
+    if (!(state as any).cart) {
+      (state as any).cart = [
+        {
+          id: "ci_1",
+          listingId: "l1",
+          title: "Homestyle South Indian Tiffin",
+          price: 180,
+          unit: "meal box",
+          qty: 1,
+          sellerName: "Kavitha Iyer",
+          sellerTower: "Tower B",
+          storeName: "Kavitha's Home Tiffin Kitchen",
+          category: "FOOD",
+        },
+      ] as CartItem[];
+    }
+    return (state as any).cart as T;
+  }
+  if (path === "/cart/add" && method === "POST") {
+    const cart = (((state as any).cart as CartItem[] | undefined) ?? []) as CartItem[];
+    const listingId = String(body.listingId);
+    const listing = state.listings.find((x) => x.id === listingId);
+    const title = String(body.title ?? listing?.title ?? "Bazaar Item");
+    const price = Number(body.price ?? listing?.price ?? 0);
+    const qty = Math.max(1, Number(body.qty ?? 1));
+    const existing = cart.find((c) => c.listingId === listingId && c.title === title);
+    if (existing) existing.qty += qty;
+    else {
+      cart.push({
+        id: `ci_${Date.now()}`,
+        listingId,
+        title,
+        price,
+        unit: body.unit ?? listing?.unit ?? null,
+        qty,
+        sellerName: listing?.seller.name ?? "Sakhi Seller",
+        sellerTower: listing?.seller.tower ?? "Tower B",
+        storeName: listing?.storeName ?? listing?.seller.name ?? undefined,
+        category: listing?.category ?? "FOOD",
+      });
+    }
+    (state as any).cart = cart;
+    return cart as T;
+  }
+  const cartItemMatch = path.match(/^\/cart\/([^/]+)$/);
+  if (cartItemMatch && method === "PATCH") {
+    const cart = ((state as any).cart as CartItem[] | undefined) ?? [];
+    const nextQty = Number(body.qty ?? 1);
+    (state as any).cart = nextQty <= 0 ? cart.filter((c) => c.id !== cartItemMatch[1]) : cart.map((c) => (c.id === cartItemMatch[1] ? { ...c, qty: nextQty } : c));
+    return (state as any).cart as T;
+  }
+  if (cartItemMatch && method === "DELETE") {
+    const cart = ((state as any).cart as CartItem[] | undefined) ?? [];
+    (state as any).cart = cart.filter((c) => c.id !== cartItemMatch[1]);
+    return (state as any).cart as T;
+  }
+
+  const ensureOrders = (): OrderRecord[] => {
+    if (!(state as any).orders) {
+      (state as any).orders = [
+        {
+          id: "ORD-1042",
+          items: [
+            {
+              id: "ci_seed",
+              listingId: "l1",
+              title: "Morning Tiffin Box (4 Idli + 2 Vada)",
+              price: 180,
+              unit: "box",
+              qty: 2,
+              sellerName: "Kavitha Iyer",
+              sellerTower: "Tower B",
+              storeName: "Kavitha's Home Tiffin Kitchen",
+              category: "FOOD",
+            },
+          ],
+          subtotal: 360,
+          deliveryFee: 0,
+          total: 360,
+          paymentMode: "BOTH",
+          address: "My Home Bhooja · Tower B, Flat B-1204",
+          note: "Leave at door bell if busy",
+          status: "OUT_FOR_DELIVERY",
+          eta: "15–20 mins",
+          sellerName: "Kavitha Iyer",
+          sellerTower: "Tower B",
+          phoneMasked: "+91 98490 •••• 21 (Verified)",
+          createdAt: hoursAgo(0.6),
+        },
+      ] as OrderRecord[];
+    }
+    return (state as any).orders;
+  };
+
+  if (path === "/orders" && method === "GET") return ensureOrders() as T;
+  const ordMatch = path.match(/^\/orders\/([^/]+)$/);
+  if (ordMatch && method === "GET") {
+    const o = ensureOrders().find((x) => x.id === ordMatch[1]);
+    if (!o) throw Object.assign(new Error("Order not found"), { status: 404 });
+    return o as T;
+  }
+  const ordAdvance = path.match(/^\/orders\/([^/]+)\/advance$/);
+  if (ordAdvance && method === "POST") {
+    const flow: OrderStatus[] = ["PLACED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+    const o = ensureOrders().find((x) => x.id === ordAdvance[1]);
+    if (!o) throw Object.assign(new Error("Order not found"), { status: 404 });
+    const idx = flow.indexOf(o.status);
+    o.status = flow[Math.min(flow.length - 1, idx + 1)];
+    return o as T;
+  }
+  if (path === "/orders" && method === "POST") {
+    const cart = ((state as any).cart as CartItem[] | undefined) ?? [];
+    const items = Array.isArray(body.items) && body.items.length ? (body.items as CartItem[]) : cart;
+    const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+    const first = items[0];
+    const order: OrderRecord = {
+      id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+      items: structuredClone(items),
+      subtotal,
+      deliveryFee: 0,
+      total: subtotal,
+      paymentMode: (body.paymentMode as PaymentMode) || "BOTH",
+      address: String(body.address || `${getMe(authToken).community?.name ?? "My Home Bhooja"} · ${getMe(authToken).tower ?? "Tower B"}`),
+      note: body.note ? String(body.note) : undefined,
+      status: "PLACED",
+      eta: "25–35 mins",
+      sellerName: first?.sellerName ?? "Sakhi Seller",
+      sellerTower: first?.sellerTower ?? "Tower B",
+      phoneMasked: "+91 98490 •••• 21 (Verified)",
+      createdAt: new Date().toISOString(),
+    };
+    ensureOrders().unshift(order);
+    (state as any).cart = [];
+    return order as T;
+  }
+
+  const ensureBookings = (): ServiceBooking[] => {
+    if (!(state as any).serviceBookings) {
+      (state as any).serviceBookings = [
+        {
+          id: "SB-2081",
+          serviceId: "s1",
+          serviceName: "Lakshmi Tailoring & Falls/Pico",
+          category: "TAILOR",
+          packageName: "Simple Lining Blouse",
+          priceLabel: "₹450",
+          dateLabel: "Tomorrow",
+          timeSlot: "Morning · 10:00 AM – 12:00 PM",
+          address: "My Home Bhooja · Tower B, Flat B-1204",
+          note: "Bring measuring tape & lining swatch",
+          paymentMode: "BOTH",
+          status: "ON_THE_WAY",
+          phoneMasked: "+91 98491 •••• 34 (Verified)",
+          createdAt: hoursAgo(1.2),
+        },
+      ] as ServiceBooking[];
+    }
+    return (state as any).serviceBookings;
+  };
+
+  if (path === "/service-bookings" && method === "GET") return ensureBookings() as T;
+  const sbMatch = path.match(/^\/service-bookings\/([^/]+)$/);
+  if (sbMatch && method === "GET") {
+    const b = ensureBookings().find((x) => x.id === sbMatch[1]);
+    if (!b) throw Object.assign(new Error("Booking not found"), { status: 404 });
+    return b as T;
+  }
+  const sbAdv = path.match(/^\/service-bookings\/([^/]+)\/advance$/);
+  if (sbAdv && method === "POST") {
+    const flow: ServiceBookingStatus[] = ["CONFIRMED", "ASSIGNED", "ON_THE_WAY", "COMPLETED"];
+    const b = ensureBookings().find((x) => x.id === sbAdv[1]);
+    if (!b) throw Object.assign(new Error("Booking not found"), { status: 404 });
+    const idx = flow.indexOf(b.status);
+    if (idx >= 0) b.status = flow[Math.min(flow.length - 1, idx + 1)];
+    return b as T;
+  }
+  const sbCancel = path.match(/^\/service-bookings\/([^/]+)\/cancel$/);
+  if (sbCancel && method === "POST") {
+    const b = ensureBookings().find((x) => x.id === sbCancel[1]);
+    if (!b) throw Object.assign(new Error("Booking not found"), { status: 404 });
+    b.status = "CANCELLED";
+    return b as T;
+  }
+  if (path === "/service-bookings" && method === "POST") {
+    const svc = state.services.find((x) => x.id === body.serviceId);
+    const b: ServiceBooking = {
+      id: `SB-${Math.floor(1000 + Math.random() * 9000)}`,
+      serviceId: String(body.serviceId),
+      serviceName: svc?.name ?? String(body.serviceName ?? "Sakhi Service"),
+      category: svc?.category ?? String(body.category ?? "SERVICE"),
+      packageName: String(body.packageName || svc?.servicesList?.[0]?.name || "Standard Visit"),
+      priceLabel: String(body.priceLabel || svc?.priceNote || "₹350"),
+      dateLabel: String(body.dateLabel || "Tomorrow"),
+      timeSlot: String(body.timeSlot || "Morning · 10:00 AM – 12:00 PM"),
+      address: String(body.address || `${getMe(authToken).community?.name ?? "My Home Bhooja"} · ${getMe(authToken).tower ?? "Tower B"}`),
+      note: body.note ? String(body.note) : undefined,
+      paymentMode: (body.paymentMode as PaymentMode) || "BOTH",
+      status: "CONFIRMED",
+      phoneMasked: svc?.contact?.phoneMasked ?? "+91 98490 •••• 00 (Verified)",
+      createdAt: new Date().toISOString(),
+    };
+    ensureBookings().unshift(b);
+    return b as T;
   }
   if (path === "/urgent" && method === "GET") return state.urgent as T;
   if (path === "/urgent" && method === "POST") {

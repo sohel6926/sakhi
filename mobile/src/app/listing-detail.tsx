@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Image, ScrollView, Share, Text, View } from "react-native";
 import { Avatar, Badge, Button, Card, GradientCard, H1, H2, Loading, Note, P, Row, Screen, Small } from "@/components/ui";
@@ -20,8 +20,10 @@ const CATEGORY_DEFAULT_MENU_TITLE: Record<string, string> = {
 export default function ListingDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: l, loading, reload } = useApi<Listing>(`/listings/${id}`);
+  const { data: wishlist, reload: reloadWishlist } = useApi<Listing[]>("/wishlist");
   const [selectedItem, setSelectedItem] = useState<StoreMenuItem | null>(null);
   const [ordering, setOrdering] = useState(false);
+  const inWishlist = Boolean(wishlist?.some((w) => w.id === l?.id));
 
   if (loading && !l) return <Screen><Loading /></Screen>;
   if (!l) return <Screen><P muted>Store listing not found.</P></Screen>;
@@ -241,10 +243,67 @@ export default function ListingDetail() {
 
       <Note tone="green">🛡️ 0% platform commission — you pay {l.seller.name?.split(" ")[0]} directly via UPI on delivery or pickup.</Note>
 
+      <Row gap={10}>
+        <Button
+          title={inWishlist ? "♥ Saved" : "♡ Wishlist"}
+          kind={inWishlist ? "secondary" : "ghost"}
+          onPress={async () => {
+            try {
+              await api("/wishlist/toggle", { method: "POST", body: { listingId: l.id } });
+              await reloadWishlist();
+            } catch (e) {
+              handleError(e);
+            }
+          }}
+          style={{ flex: 1 }}
+        />
+        <Button
+          title="🛒 Add to Cart"
+          kind="secondary"
+          onPress={async () => {
+            try {
+              await api("/cart/add", {
+                method: "POST",
+                body: {
+                  listingId: l.id,
+                  title: selectedItem ? `${l.title} · ${selectedItem.name}` : l.title,
+                  price: selectedItem ? selectedItem.price : l.price,
+                  unit: l.unit,
+                  qty: 1,
+                },
+              });
+              router.push("/cart");
+            } catch (e) {
+              handleError(e);
+            }
+          }}
+          style={{ flex: 1 }}
+        />
+      </Row>
+
       <Button
-        title={`Order ${selectedItem ? selectedItem.name : l.title} · ${rupees(selectedItem ? selectedItem.price : l.price)}`}
+        title={`Buy Now · ${rupees(selectedItem ? selectedItem.price : l.price)}`}
         loading={ordering}
-        onPress={() => placeOrder(selectedItem ?? undefined)}
+        onPress={async () => {
+          setOrdering(true);
+          try {
+            await api("/cart/add", {
+              method: "POST",
+              body: {
+                listingId: l.id,
+                title: selectedItem ? `${l.title} · ${selectedItem.name}` : l.title,
+                price: selectedItem ? selectedItem.price : l.price,
+                unit: l.unit,
+                qty: 1,
+              },
+            });
+            router.push("/checkout");
+          } catch (e) {
+            handleError(e);
+          } finally {
+            setOrdering(false);
+          }
+        }}
       />
     </Screen>
   );

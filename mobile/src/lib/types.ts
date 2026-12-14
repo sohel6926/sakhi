@@ -30,6 +30,57 @@ export type WalletTransaction = {
   createdAt: string;
 };
 
+export type CartItem = {
+  id: string;
+  listingId: string;
+  title: string;
+  price: number;
+  unit?: string | null;
+  qty: number;
+  sellerName: string;
+  sellerTower: string;
+  storeName?: string;
+  category: string;
+};
+
+export type OrderStatus = "PLACED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED";
+
+export type OrderRecord = {
+  id: string;
+  items: CartItem[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  paymentMode: PaymentMode;
+  address: string;
+  note?: string;
+  status: OrderStatus;
+  eta: string;
+  sellerName: string;
+  sellerTower: string;
+  phoneMasked: string;
+  createdAt: string;
+};
+
+export type ServiceBookingStatus = "CONFIRMED" | "ASSIGNED" | "ON_THE_WAY" | "COMPLETED" | "CANCELLED";
+
+export type ServiceBooking = {
+  id: string;
+  serviceId: string;
+  serviceName: string;
+  category: string;
+  packageName: string;
+  priceLabel: string;
+  dateLabel: string;
+  timeSlot: string;
+  address: string;
+  note?: string;
+  paymentMode: PaymentMode;
+  status: ServiceBookingStatus;
+  phoneMasked: string;
+  createdAt: string;
+};
+
 export type WalletSummary = {
   availableBalance: number;
   pendingWithdrawal: number;

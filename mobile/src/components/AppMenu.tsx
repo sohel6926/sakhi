@@ -44,6 +44,10 @@ const MENU_SECTIONS: {
     title: "Profile & Business",
     items: [
       { label: "My Profile", icon: "person", color: colors.pinkDark, bg: colors.pinkSoft, to: "/me" },
+      { label: "Wishlist", icon: "heart", color: "#DB2777", bg: "#FCE7F3", to: "/wishlist" },
+      { label: "Shopping Cart", icon: "bag-handle", color: "#9333EA", bg: "#F3E8FF", to: "/cart" },
+      { label: "Track Sample Order", icon: "cube", color: "#0284C7", bg: "#E0F2FE", to: "/order-tracking?id=ORD-1042" },
+      { label: "Track Service Booking", icon: "navigate", color: "#059669", bg: "#D1FAE5", to: "/service-tracking?id=SB-2081" },
       { label: "Register as Service Provider", icon: "briefcase", color: "#7C3AED", bg: "#F3E8FF", to: "/service-register" },
       { label: "Open / Edit Bazaar Store", icon: "storefront", color: "#D97706", bg: colors.amberSoft, to: "/create-store" },
       { label: "Virtual Wallet", icon: "wallet", color: colors.green, bg: colors.greenSoft, to: "/wallet" },

@@ -78,7 +78,8 @@ export default function Phone() {
             <View style={[s.infoBox, { backgroundColor: colors.pinkSoft }]}>
               <Ionicons name="person-add" size={18} color={colors.pinkDark} style={{ marginTop: 1 }} />
               <Text style={s.infoText}>
-                <Text style={{ fontWeight: "700", color: colors.pinkDark }}>Already registered?</Text> Verify your mobile number to log in immediately. New members will continue to add their details.
+                <Text style={{ fontWeight: "700", color: colors.pinkDark }}>Already registered?</Text> Verify your mobile number to log in immediately.{" "}
+                <Text style={{ fontWeight: "700", color: colors.purple }}>Test login: 9999999999</Text> (any 6-digit OTP).
               </Text>
             </View>
 

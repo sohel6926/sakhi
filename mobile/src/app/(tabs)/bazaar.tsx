@@ -7,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { HamburgerMenuButton } from "@/components/AppMenu";
 import { WavyTopBackdrop } from "@/components/AuthHeader";
 import { Avatar, Badge, Empty, Loading, Row, Small } from "@/components/ui";
+import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, formatTower, gradients, rupees } from "@/lib/theme";
 import type { Listing } from "@/lib/types";
@@ -62,10 +63,10 @@ export default function Bazaar() {
           <Text style={s.pageTitle}>Sakhi Bazaar 🛍️</Text>
         </Row>
         <Row gap={8}>
-          <Pressable onPress={() => router.push("/friends")} hitSlop={8}>
+          <Pressable onPress={() => router.push("/wishlist")} hitSlop={8}>
             <Ionicons name="heart-outline" size={21} color={colors.ink} />
           </Pressable>
-          <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
+          <Pressable onPress={() => router.push("/cart")} hitSlop={8}>
             <Ionicons name="bag-handle-outline" size={21} color={colors.ink} />
           </Pressable>
           <Pressable onPress={() => router.push("/new-listing")} hitSlop={8}>
@@ -236,9 +237,21 @@ export default function Bazaar() {
                     <Small>⭐ {l.rating.toFixed(1)}</Small>
                   </View>
 
-                  <LinearGradient colors={gradients.brand} style={s.cartCircleBtn}>
-                    <Ionicons name="cart-outline" size={16} color="#fff" />
-                  </LinearGradient>
+                  <Pressable
+                    onPress={async (e) => {
+                      e.stopPropagation?.();
+                      await api("/cart/add", {
+                        method: "POST",
+                        body: { listingId: l.id, title: l.title, price: l.price, unit: l.unit, qty: 1 },
+                      }).catch(() => {});
+                      router.push("/cart");
+                    }}
+                    hitSlop={6}
+                  >
+                    <LinearGradient colors={gradients.brand} style={s.cartCircleBtn}>
+                      <Ionicons name="cart-outline" size={16} color="#fff" />
+                    </LinearGradient>
+                  </Pressable>
                 </Row>
               </View>
             </Pressable>
