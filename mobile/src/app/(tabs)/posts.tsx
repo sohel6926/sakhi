@@ -126,14 +126,8 @@ export default function PostsTab() {
         </Pressable>
       </Row>
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 14, paddingTop: 6, gap: 12, paddingBottom: 105 }}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={feed.loading && !!feed.data} onRefresh={reloadAll} tintColor={colors.pink} />}
-      >
-
-        {/* Rounded Search Bar */}
+      {/* Sticky Search Bar */}
+      <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}>
         <View style={s.searchBox}>
           <Ionicons name="search" size={18} color="#7A7486" />
           <TextInput
@@ -151,6 +145,14 @@ export default function PostsTab() {
             <Ionicons name="options-outline" size={18} color={colors.pink} />
           )}
         </View>
+      </View>
+
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 14, paddingTop: 4, gap: 12, paddingBottom: 105 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={feed.loading && !!feed.data} onRefresh={reloadAll} tintColor={colors.pink} />}
+      >
 
         {/* Horizontal 5 Filter Pills */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>

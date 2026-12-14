@@ -143,9 +143,32 @@ export default function ServicesTab() {
         </Row>
       ) : null}
 
+      {/* Sticky Search Bar */}
+      {(!isApproved || view === "explore") ? (
+        <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+          <View style={s.searchBox}>
+            <Ionicons name="search" size={18} color="#7A7486" />
+            <TextInput
+              value={q}
+              onChangeText={setQ}
+              placeholder="Search maid, aya, beautician, tailor..."
+              placeholderTextColor="#9A93A5"
+              style={s.searchInput}
+            />
+            {q ? (
+              <Pressable onPress={() => setQ("")}>
+                <Ionicons name="close-circle" size={18} color={colors.muted} />
+              </Pressable>
+            ) : (
+              <Ionicons name="options-outline" size={18} color={colors.pink} />
+            )}
+          </View>
+        </View>
+      ) : null}
+
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 14, paddingBottom: 105 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={reload} tintColor={colors.pink} />}
       >
@@ -166,25 +189,6 @@ export default function ServicesTab() {
                 <Button title="Approve Now (Demo Admin Preview)" small kind="secondary" onPress={demoApprove} />
               </View>
             ) : null}
-
-            {/* Search Bar */}
-            <View style={s.searchBox}>
-              <Ionicons name="search" size={18} color="#7A7486" />
-              <TextInput
-                value={q}
-                onChangeText={setQ}
-                placeholder="Search maid, aya, beautician, tailor..."
-                placeholderTextColor="#9A93A5"
-                style={s.searchInput}
-              />
-              {q ? (
-                <Pressable onPress={() => setQ("")}>
-                  <Ionicons name="close-circle" size={18} color={colors.muted} />
-                </Pressable>
-              ) : (
-                <Ionicons name="options-outline" size={18} color={colors.pink} />
-              )}
-            </View>
 
             {/* 4-Column Trust Strip */}
             <View style={s.trustRow}>

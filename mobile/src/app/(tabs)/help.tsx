@@ -45,6 +45,7 @@ export default function Help() {
   const params = useLocalSearchParams<{ tab?: string }>();
   const tab = params.tab === "urgent" ? "urgent" : "services";
   const setTab = (t: "services" | "urgent") => router.setParams({ tab: t });
+  const [q, setQ] = useState("");
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top"]}>
@@ -68,7 +69,29 @@ export default function Help() {
         </Row>
       </Row>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }} showsVerticalScrollIndicator={false}>
+      {tab === "services" ? (
+        <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+          <View style={s.searchBox}>
+            <Ionicons name="search" size={18} color="#7A7486" />
+            <TextInput
+              value={q}
+              onChangeText={setQ}
+              placeholder="Search for tailor, cook, maid, tutor..."
+              placeholderTextColor="#9A93A5"
+              style={s.searchInput}
+            />
+            {q ? (
+              <Pressable onPress={() => setQ("")}>
+                <Ionicons name="close-circle" size={18} color={colors.muted} />
+              </Pressable>
+            ) : (
+              <Ionicons name="options-outline" size={18} color={colors.pink} />
+            )}
+          </View>
+        </View>
+      ) : null}
+
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 14, paddingBottom: 105 }} showsVerticalScrollIndicator={false}>
 
         {/* Clean Tab Switcher */}
         <Row gap={8}>
@@ -100,15 +123,14 @@ export default function Help() {
           </Pressable>
         </Row>
 
-        {tab === "services" ? <Services /> : <UrgentHelp />}
+        {tab === "services" ? <Services q={q} /> : <UrgentHelp />}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function Services() {
+function Services({ q }: { q: string }) {
   const [cat, setCat] = useState("");
-  const [q, setQ] = useState("");
   const { data } = useApi<Service[]>(`/services${cat ? `?category=${cat}` : ""}`);
   const filtered = data?.filter((item) => {
     if (!q.trim()) return true;
@@ -118,25 +140,6 @@ function Services() {
 
   return (
     <View style={{ gap: 14 }}>
-      {/* Search Bar */}
-      <View style={s.searchBox}>
-        <Ionicons name="search" size={18} color="#7A7486" />
-        <TextInput
-          value={q}
-          onChangeText={setQ}
-          placeholder="Search for tailor, cook, maid, tutor..."
-          placeholderTextColor="#9A93A5"
-          style={s.searchInput}
-        />
-        {q ? (
-          <Pressable onPress={() => setQ("")}>
-            <Ionicons name="close-circle" size={18} color={colors.muted} />
-          </Pressable>
-        ) : (
-          <Ionicons name="options-outline" size={18} color={colors.pink} />
-        )}
-      </View>
-
       {/* 4-column Trust Strip */}
       <View style={s.trustRow}>
         {TRUST_STRIP.map((t) => (

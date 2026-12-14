@@ -73,14 +73,8 @@ export default function Bazaar() {
         </Row>
       </Row>
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 14, paddingBottom: 105 }}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={reload} tintColor={colors.pink} />}
-      >
-
-        {/* Rounded Search Bar */}
+      {/* Sticky Search Bar */}
+      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
         <View style={s.searchBox}>
           <Ionicons name="search" size={18} color="#7A7486" />
           <TextInput
@@ -99,6 +93,14 @@ export default function Bazaar() {
             <Ionicons name="options-outline" size={18} color={colors.pink} />
           )}
         </View>
+      </View>
+
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 14, paddingBottom: 105 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={reload} tintColor={colors.pink} />}
+      >
 
         {/* 3 Scope Pills */}
         <Row gap={8}>

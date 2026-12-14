@@ -95,14 +95,8 @@ export default function MessagesTab() {
         </Row>
       </Row>
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 14, paddingTop: 6, gap: 12, paddingBottom: 105 }}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={friends.loading && !friends.data} onRefresh={() => (friends.reload(), activity.reload())} tintColor={colors.pink} />}
-      >
-
-        {/* Search */}
+      {/* Sticky Search */}
+      <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}>
         <View style={s.searchBox}>
           <Ionicons name="search" size={18} color="#7A7486" />
           <TextInput
@@ -113,6 +107,14 @@ export default function MessagesTab() {
             style={s.searchInput}
           />
         </View>
+      </View>
+
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 14, paddingTop: 4, gap: 12, paddingBottom: 105 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={friends.loading && !friends.data} onRefresh={() => (friends.reload(), activity.reload())} tintColor={colors.pink} />}
+      >
 
         {/* Filter Pills */}
         <Row gap={8}>
