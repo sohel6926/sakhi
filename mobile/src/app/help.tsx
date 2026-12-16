@@ -174,7 +174,7 @@ function Services({ q }: { q: string }) {
             <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>Post a Need →</Text>
           </Pressable>
         </View>
-        <Image source={require("../../../assets/services-helper.png")} style={s.heroHelperImg} resizeMode="contain" />
+        <Image source={require("../../assets/services-helper.png")} style={s.heroHelperImg} resizeMode="contain" />
       </LinearGradient>
 
       {/* Browse Services by Category Grid */}
@@ -254,7 +254,7 @@ function Services({ q }: { q: string }) {
             </LinearGradient>
           </Pressable>
         </View>
-        <Image source={require("../../../assets/provider-shop.png")} style={s.providerImg} resizeMode="contain" />
+        <Image source={require("../../assets/provider-shop.png")} style={s.providerImg} resizeMode="contain" />
       </LinearGradient>
     </View>
   );
@@ -378,7 +378,7 @@ function UrgentHelp() {
               </Row>
             ) : null}
             {u.status === "OPEN" ? (
-              <Image source={require("../../../assets/home-kettle.png")} style={{ position: "absolute", right: 10, bottom: 10, width: 52, height: 52 }} resizeMode="contain" />
+              <Image source={require("../../assets/home-kettle.png")} style={{ position: "absolute", right: 10, bottom: 10, width: 52, height: 52 }} resizeMode="contain" />
             ) : null}
           </View>
         );
