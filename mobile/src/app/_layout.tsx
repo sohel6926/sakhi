@@ -18,7 +18,7 @@ const FOOTER_TABS = [
   { key: "messages", title: "Messages", active: "chatbubble-ellipses" as const, inactive: "chatbubble-ellipses-outline" as const, to: "/messages" },
   { key: "bazaar", title: "Bazaar", active: "bag-handle" as const, inactive: "bag-handle-outline" as const, to: "/bazaar" },
   { key: "services", title: "Services", active: "construct" as const, inactive: "construct-outline" as const, to: "/services" },
-  { key: "ai", title: "AI", active: "sparkles" as const, inactive: "sparkles-outline" as const, to: "/ai" },
+  { key: "plans", title: "Plans", active: "diamond" as const, inactive: "diamond-outline" as const, to: "/plans" },
 ] as const;
 
 function activeFooterKey(pathname: string): string {
@@ -26,7 +26,7 @@ function activeFooterKey(pathname: string): string {
   if (pathname.startsWith("/friends") || pathname.startsWith("/member") || pathname.startsWith("/activity") || pathname.startsWith("/message")) return "messages";
   if (pathname.startsWith("/listing") || pathname.startsWith("/new-listing") || pathname.startsWith("/create-store")) return "bazaar";
   if (pathname.startsWith("/service")) return "services";
-  if (pathname.startsWith("/ai")) return "ai";
+  if (pathname.startsWith("/plan") || pathname.startsWith("/wallet")) return "plans";
   return "home";
 }
 
@@ -206,8 +206,7 @@ function Root() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="me" options={{ headerShown: false }} />
-        <Stack.Screen name="plans" options={{ presentation: "modal", headerShown: true, title: "Plans & Upgrades" }} />
-        <Stack.Screen name="leaderboard" options={{ headerShown: true, title: "Sakhi of the Week" }} />
+        <Stack.Screen name="leaderboard" options={{ headerShown: true, title: "SheZone of the Week" }} />
         <Stack.Screen name="new-post" options={{ presentation: "modal", headerShown: true, title: "New post" }} />
         <Stack.Screen name="new-listing" options={{ presentation: "modal", headerShown: true, title: "Sell something" }} />
         <Stack.Screen name="create-store" options={{ presentation: "modal", headerShown: true, title: "Create a Store" }} />
@@ -231,8 +230,11 @@ function Root() {
         <Stack.Screen name="service-register" options={{ presentation: "modal", headerShown: true, title: "Register as Service Provider" }} />
         <Stack.Screen name="post-detail" options={{ headerShown: true, title: "Post & comments" }} />
         <Stack.Screen name="friends" options={{ headerShown: true, title: "Friends Circle" }} />
-        <Stack.Screen name="member-detail" options={{ headerShown: true, title: "Sakhi Profile" }} />
+        <Stack.Screen name="member-detail" options={{ headerShown: true, title: "SheZone Profile" }} />
         <Stack.Screen name="activity" options={{ headerShown: true, title: "My Activity" }} />
+        <Stack.Screen name="my-posts" options={{ headerShown: true, title: "My Posts" }} />
+        <Stack.Screen name="my-products" options={{ headerShown: true, title: "My Products" }} />
+        <Stack.Screen name="my-services" options={{ headerShown: true, title: "My Services" }} />
         <Stack.Screen name="nearby" options={{ headerShown: true, title: "Nearby societies" }} />
         <Stack.Screen name="urgent-new" options={{ presentation: "modal", headerShown: true, title: "Ask for urgent help" }} />
         <Stack.Screen name="kitty" options={{ headerShown: true, title: "Kitty pot" }} />

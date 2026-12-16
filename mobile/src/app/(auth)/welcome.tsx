@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
+import { SheZoneHeartLogo } from "@/components/AuthHeader";
 import { colors } from "@/lib/theme";
 
 const POINTS = [
@@ -78,11 +79,10 @@ export default function Welcome() {
         <ScrollView contentContainerStyle={s.container} showsVerticalScrollIndicator={false}>
           <View style={s.heroRow}>
             <View style={{ flex: 1, gap: 4 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Text style={s.hindi}>सखी</Text>
-                <Ionicons name="heart" size={18} color="rgba(255,215,235,0.95)" />
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <SheZoneHeartLogo size={44} />
+                <Text style={s.brand}>SheZone</Text>
               </View>
-              <Text style={s.brand}>Sakhi</Text>
               <Text style={s.tag}>Your community. Your sisterhood.{"\n"}Your business.</Text>
               <View style={s.underline} />
             </View>
@@ -112,11 +112,11 @@ export default function Welcome() {
             </Pressable>
             <Text style={s.legal}>
               Women-only community. By continuing you agree to our{" "}
-              <Text style={{ textDecorationLine: "underline", fontWeight: "700" }} onPress={() => Linking.openURL("https://sakhi.in/terms")}>
+              <Text style={{ textDecorationLine: "underline", fontWeight: "700" }} onPress={() => Linking.openURL("https://shezone.in/terms")}>
                 Terms
               </Text>{" "}
               &{" "}
-              <Text style={{ textDecorationLine: "underline", fontWeight: "700" }} onPress={() => Linking.openURL("https://sakhi.in/privacy")}>
+              <Text style={{ textDecorationLine: "underline", fontWeight: "700" }} onPress={() => Linking.openURL("https://shezone.in/privacy")}>
                 Privacy Policy
               </Text>
               .

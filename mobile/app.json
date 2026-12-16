@@ -1,22 +1,22 @@
 {
   "expo": {
-    "name": "Sakhi",
-    "slug": "sakhi",
-    "scheme": "sakhi",
+    "name": "SheZone",
+    "slug": "shezone",
+    "scheme": "shezone",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FBF7FA",
     "primaryColor": "#E0407B",
-    "description": "Sakhi: your society, your sisterhood, your business. A women-only community and business app for gated communities.",
+    "description": "SheZone: your community, your sisterhood, your business. A women-only community and marketplace across India.",
     "ios": {
       "bundleIdentifier": "in.sakhi.app",
       "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "Sakhi uses the camera for the one-time face check that keeps the community women-only, and to photograph items you sell.",
+        "NSCameraUsageDescription": "SheZone uses the camera to photograph items you sell and share with the community.",
         "NSPhotoLibraryUsageDescription": "Choose photos of the items you want to sell in the Bazaar.",
         "NSLocationWhenInUseUsageDescription": "Your location helps us find the gated communities around you. It is never shown to other members."
       }

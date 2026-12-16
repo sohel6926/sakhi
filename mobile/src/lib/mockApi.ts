@@ -28,19 +28,19 @@ const hoursFromNow = (h: number) => new Date(NOW + h * 3600_000).toISOString();
 const hoursAgo = (h: number) => new Date(NOW - h * 3600_000).toISOString();
 
 const COMMUNITIES = [
-  { id: "c1", name: "My Home Bhooja", area: "Gachibowli", city: "Hyderabad", pin: "500032", rwaPartner: true, distanceKm: 0.3, sakhis: 148, openEvents: 1, shops: 8 },
-  { id: "c5", name: "Lakeview Residency", area: "Nanakramguda", city: "Hyderabad", pin: "500032", rwaPartner: true, distanceKm: 1.4, sakhis: 212, openEvents: 1, shops: 7 },
-  { id: "c6", name: "Palm Grove Apartments", area: "Kondapur", city: "Hyderabad", pin: "500084", rwaPartner: false, distanceKm: 2.6, sakhis: 96, openEvents: 1, shops: 4 },
-  { id: "c7", name: "Silver Oak Towers", area: "Financial District", city: "Hyderabad", pin: "500032", rwaPartner: true, distanceKm: 3.8, sakhis: 154, openEvents: 0, shops: 4 },
-  { id: "c2", name: "Aparna Sarovar Zenith", area: "Nallagandla", city: "Hyderabad", pin: "500019", rwaPartner: true, distanceKm: 4.9, sakhis: 112, openEvents: 0, shops: 3 },
-  { id: "c3", name: "Prestige Shantiniketan", area: "Whitefield", city: "Bengaluru", pin: "560048", rwaPartner: true, distanceKm: 12.0, sakhis: 204, openEvents: 0, shops: 5 },
-  { id: "c4", name: "Lodha Belmondo", area: "Gahunje", city: "Pune", pin: "412101", rwaPartner: false, distanceKm: 18.5, sakhis: 89, openEvents: 0, shops: 2 },
+  { id: "c1", name: "My Home Bhooja", area: "Gachibowli", city: "Hyderabad", pin: "500032", rwaPartner: true, distanceKm: 0.3, members: 148, openEvents: 1, shops: 8 },
+  { id: "c5", name: "Lakeview Residency", area: "Nanakramguda", city: "Hyderabad", pin: "500032", rwaPartner: true, distanceKm: 1.4, members: 212, openEvents: 1, shops: 7 },
+  { id: "c6", name: "Palm Grove Apartments", area: "Kondapur", city: "Hyderabad", pin: "500084", rwaPartner: false, distanceKm: 2.6, members: 96, openEvents: 1, shops: 4 },
+  { id: "c7", name: "Silver Oak Towers", area: "Financial District", city: "Hyderabad", pin: "500032", rwaPartner: true, distanceKm: 3.8, members: 154, openEvents: 0, shops: 4 },
+  { id: "c2", name: "Aparna Sarovar Zenith", area: "Nallagandla", city: "Hyderabad", pin: "500019", rwaPartner: true, distanceKm: 4.9, members: 112, openEvents: 0, shops: 3 },
+  { id: "c3", name: "Prestige Shantiniketan", area: "Whitefield", city: "Bengaluru", pin: "560048", rwaPartner: true, distanceKm: 12.0, members: 204, openEvents: 0, shops: 5 },
+  { id: "c4", name: "Lodha Belmondo", area: "Gahunje", city: "Pune", pin: "412101", rwaPartner: false, distanceKm: 18.5, members: 89, openEvents: 0, shops: 2 },
 ];
 
 const PLANS: Plan[] = [
   {
     tier: "FREE",
-    name: "Sakhi",
+    name: "SheZone",
     tagline: "Community is free forever",
     priceMonthly: 0,
     priceYearly: 0,
@@ -50,7 +50,7 @@ const PLANS: Plan[] = [
   },
   {
     tier: "PLUS",
-    name: "Sakhi Plus",
+    name: "SheZone Plus",
     tagline: "Grow your home business",
     priceMonthly: 99,
     priceYearly: 999,
@@ -60,7 +60,7 @@ const PLANS: Plan[] = [
   },
   {
     tier: "PRO",
-    name: "Sakhi Pro",
+    name: "SheZone Pro",
     tagline: "Unlimited seller power",
     priceMonthly: 199,
     priceYearly: 1999,
@@ -98,8 +98,8 @@ const PRIYA_TEMPLATE: Me = {
   holdReason: null,
   coins: 340,
   community: COMMUNITIES[0],
-  score: { score: 78, tier: { name: "Gold Sakhi", emoji: "🥇", min: 60 }, next: { name: "Diamond Sakhi", emoji: "💎", pointsAway: 22 } },
-  plan: { tier: "FREE", name: "Sakhi", period: null, status: "ACTIVE", expiresAt: null, aiUsed: 2, aiLimit: 10 },
+  score: { score: 78, tier: { name: "Gold SheZone", emoji: "🥇", min: 60 }, next: { name: "Diamond SheZone", emoji: "💎", pointsAway: 22 } },
+  plan: { tier: "FREE", name: "SheZone", period: null, status: "ACTIVE", expiresAt: null, aiUsed: 2, aiLimit: 10 },
   earningsThisMonth: { amount: 4850, orders: 11 },
 };
 
@@ -114,8 +114,8 @@ const NEW_USER_TEMPLATE: Me = {
   holdReason: null,
   coins: 50,
   community: null,
-  score: { score: 10, tier: { name: "Seedling", emoji: "🌱", min: 0 }, next: { name: "Bronze Sakhi", emoji: "🥉", pointsAway: 15 } },
-  plan: { tier: "FREE", name: "Sakhi", period: null, status: "ACTIVE", expiresAt: null, aiUsed: 0, aiLimit: 10 },
+  score: { score: 10, tier: { name: "Seedling", emoji: "🌱", min: 0 }, next: { name: "Bronze SheZone", emoji: "🥉", pointsAway: 15 } },
+  plan: { tier: "FREE", name: "SheZone", period: null, status: "ACTIVE", expiresAt: null, aiUsed: 0, aiLimit: 10 },
   earningsThisMonth: { amount: 0, orders: 0 },
 };
 
@@ -200,7 +200,7 @@ const state = {
         },
         {
           id: "c7",
-          text: "This is why Sakhi feels like family 🌸",
+          text: "This is why SheZone feels like family 🌸",
           createdAt: hoursAgo(6),
           author: { id: "u_divya", name: "Divya Menon", tower: "Tower A", occupation: "Yoga coach", verified: true },
         },
@@ -375,7 +375,7 @@ const state = {
       capacity: 10,
       pickupPoint: "Clubhouse Porch · 2:30 PM",
       description:
-        "Explore handloom weavers, Kalamkari stalls, terracotta jewellery, and regional street snacks with fellow sakhis. Perfect for festival gifting & saree hunting!",
+        "Explore handloom weavers, Kalamkari stalls, terracotta jewellery, and regional street snacks with fellow members. Perfect for festival gifting & saree hunting!",
       highlights: ["Air-conditioned pooled cabs from Clubhouse", "Curated handloom & Kalamkari stall map", "Chai & chaat break at the amphitheatre", "Entry ticket ₹60 included in estimate"],
       host: { id: "u_roshni", name: "Roshni Verma", tower: "Tower E", community: "My Home Bhooja", occupation: "Boutique owner", verified: true },
       attendees: [
@@ -618,7 +618,7 @@ const state = {
       ],
       contact: {
         phoneMasked: "+91 98491 •••• 34 (Verified by 18 residents)",
-        bookingNote: "Request home measurement pickup via Sakhi · number masked until accepted",
+        bookingNote: "Request home measurement pickup via SheZone · number masked until accepted",
         responseTime: "Replies within 15 mins",
       },
       reviewsList: [
@@ -712,7 +712,7 @@ const state = {
       ],
       contact: {
         phoneMasked: "+91 98494 •••• 12 (Verified by 26 residents)",
-        bookingNote: "Book a trial visit via Sakhi · number masked until confirmed",
+        bookingNote: "Book a trial visit via SheZone · number masked until confirmed",
         responseTime: "Replies within 15 mins",
       },
       reviewsList: [
@@ -1018,7 +1018,7 @@ const SEED_MEMBERS: Record<string, Me> = {
     tower: "Tower B",
     flat: "B-302",
     coins: 480,
-    score: { score: 112, tier: { name: "Diamond Sakhi", emoji: "💎", min: 100 }, next: null },
+    score: { score: 112, tier: { name: "Diamond SheZone", emoji: "💎", min: 100 }, next: null },
   },
   "9849011223": {
     ...structuredClone(PRIYA_TEMPLATE),
@@ -1028,7 +1028,7 @@ const SEED_MEMBERS: Record<string, Me> = {
     tower: "Tower A",
     flat: "A-704",
     coins: 290,
-    score: { score: 94, tier: { name: "Gold Sakhi", emoji: "🥇", min: 60 }, next: { name: "Diamond Sakhi", emoji: "💎", pointsAway: 6 } },
+    score: { score: 94, tier: { name: "Gold SheZone", emoji: "🥇", min: 60 }, next: { name: "Diamond SheZone", emoji: "💎", pointsAway: 6 } },
   },
   "9849044556": {
     ...structuredClone(PRIYA_TEMPLATE),
@@ -1038,7 +1038,7 @@ const SEED_MEMBERS: Record<string, Me> = {
     tower: "Tower D",
     flat: "D-502",
     coins: 210,
-    score: { score: 51, tier: { name: "Silver Sakhi", emoji: "🥈", min: 35 }, next: { name: "Gold Sakhi", emoji: "🥇", pointsAway: 9 } },
+    score: { score: 51, tier: { name: "Silver SheZone", emoji: "🥈", min: 35 }, next: { name: "Gold SheZone", emoji: "🥇", pointsAway: 9 } },
   },
   "9999999999": {
     ...structuredClone(PRIYA_TEMPLATE),
@@ -1191,7 +1191,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       ...c,
       nextEvent: NEXT_EVENTS[c.id] ?? null,
     }));
-    const notOnSakhi = [
+    const notOnSheZone = [
       { id: "ns_1", name: "Emerald Heights", area: "Gachibowli", distanceKm: 0.9 },
       { id: "ns_2", name: "Green Meadows", area: "Financial District", distanceKm: 4.7 },
       { id: "ns_3", name: "Sunrise Enclave", area: "Madhapur", distanceKm: 7.8 },
@@ -1199,7 +1199,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     return {
       radius,
       societies: nearbySocieties,
-      notOnSakhi,
+      notOnSheZone,
       totalSocieties: nearbySocieties.length,
       openEvents: state.events.filter((e) => e.scope === "NEARBY" || e.openToNearby).length + 2,
       shops: nearbySocieties.reduce((s, c) => s + c.shops, 0) + 8,
@@ -1208,6 +1208,10 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
 
   // Home / Feed
   if (path === "/feed" && method === "GET") return state.posts as T;
+  if (path === "/posts/mine" && method === "GET") {
+    const me = getMe();
+    return state.posts.filter((p) => p.author.id === me.id) as T;
+  }
   if (path === "/posts" && method === "POST") {
     const me = getMe();
     const post: Post = {
@@ -1220,10 +1224,26 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       createdAt: new Date().toISOString(),
       likes: 0,
       likedByMe: false,
-      author: { id: me.id, name: me.name ?? "Sakhi", tower: me.tower, occupation: me.occupation, verified: me.verification === "VERIFIED" },
+      author: { id: me.id, name: me.name ?? "SheZone", tower: me.tower, occupation: me.occupation, verified: me.verification === "VERIFIED" },
     };
     state.posts.unshift(post);
     return post as T;
+  }
+  const postEditMatch = path.match(/^\/posts\/([^/]+)$/);
+  if (postEditMatch && method === "PATCH") {
+    const me = getMe();
+    const p = state.posts.find((x) => x.id === postEditMatch[1]);
+    if (!p) throw Object.assign(new Error("Post not found"), { status: 404 });
+    if (p.author.id === me.id) {
+      if (typeof body?.text === "string") p.text = body.text;
+      if (typeof body?.kind === "string") p.kind = body.kind;
+    }
+    return p as T;
+  }
+  if (postEditMatch && method === "DELETE") {
+    const me = getMe();
+    state.posts = state.posts.filter((x) => !(x.id === postEditMatch[1] && x.author.id === me.id));
+    return { ok: true } as T;
   }
   const likeMatch = path.match(/^\/posts\/([^/]+)\/like$/);
   if (likeMatch && method === "POST") {
@@ -1253,7 +1273,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
         id: me.id,
         name: me.name ?? "Priya Sharma",
         tower: me.tower ?? "Tower B",
-        occupation: me.occupation ?? "Sakhi member",
+        occupation: me.occupation ?? "SheZone member",
         verified: me.verification === "VERIFIED",
       },
     };
@@ -1290,7 +1310,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       name: me.name ?? "Priya Sharma",
       tower: me.tower ?? "Tower B",
       community: me.community?.name ?? "My Home Bhooja",
-      occupation: me.occupation ?? "Sakhi member",
+      occupation: me.occupation ?? "SheZone member",
       verified: true,
     };
     const visibility = body?.category === "KITTY" ? "SOCIETY" : (body?.visibility ?? "SOCIETY");
@@ -1403,7 +1423,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       name: me.name ?? "Priya Sharma",
       tower: me.tower ?? "Tower B",
       community: me.community?.name ?? "My Home Bhooja",
-      occupation: me.occupation ?? "Sakhi member",
+      occupation: me.occupation ?? "SheZone member",
       verified: true,
     };
     const o: Outing = {
@@ -1538,7 +1558,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
         fulfillment: store.fulfillment,
         paymentMode: store.paymentMode,
         photos: store.photos,
-        seller: { id: me.id, name: me.name ?? "Sakhi", tower: me.tower, occupation: me.occupation, verified: true, pro: me.plan.tier === "PRO" },
+        seller: { id: me.id, name: me.name ?? "SheZone", tower: me.tower, occupation: me.occupation, verified: true, pro: me.plan.tier === "PRO" },
         storeName: store.storeName,
         aboutStore: store.aboutStore,
         hours: store.hours,
@@ -1625,7 +1645,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       id: `app_${Date.now()}`,
       serviceId,
       category: String(body.category || "TAILOR"),
-      businessName: String(body.businessName || `${me.name ?? "Sakhi"}'s Service`),
+      businessName: String(body.businessName || `${me.name ?? "SheZone"}'s Service`),
       serviceCharge: String(body.serviceCharge || "₹350 / visit"),
       about: String(body.about || "Trusted neighbour service inside your gate."),
       availableDays: Array.isArray(body.availableDays) ? body.availableDays : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -1657,7 +1677,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       priceNote: sp.serviceCharge,
       verifiedBy: 1,
       availableNow: sp.availableNow,
-      review: "Newly approved Sakhi neighbour service provider!",
+      review: "Newly approved SheZone neighbour service provider!",
       about: sp.about,
       hours: `${sp.availableDays.join(", ")} · ${sp.hours}`,
       availableDays: sp.availableDays,
@@ -1667,7 +1687,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       servicesList: [{ name: sp.businessName, price: sp.serviceCharge, detail: sp.about }],
       contact: {
         phoneMasked: "+91 98490 •••• 00 (Verified Resident)",
-        bookingNote: "Request slot via Sakhi · your phone number stays masked",
+        bookingNote: "Request slot via SheZone · your phone number stays masked",
         responseTime: "Replies within 15 mins",
       },
     };
@@ -1762,7 +1782,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
         price,
         unit: body.unit ?? listing?.unit ?? null,
         qty,
-        sellerName: listing?.seller.name ?? "Sakhi Seller",
+        sellerName: listing?.seller.name ?? "SheZone Seller",
         sellerTower: listing?.seller.tower ?? "Tower B",
         storeName: listing?.storeName ?? listing?.seller.name ?? undefined,
         category: listing?.category ?? "FOOD",
@@ -1853,7 +1873,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
       note: body.note ? String(body.note) : undefined,
       status: "PLACED",
       eta: "25–35 mins",
-      sellerName: first?.sellerName ?? "Sakhi Seller",
+      sellerName: first?.sellerName ?? "SheZone Seller",
       sellerTower: first?.sellerTower ?? "Tower B",
       phoneMasked: "+91 98490 •••• 21 (Verified)",
       createdAt: new Date().toISOString(),
@@ -1915,7 +1935,7 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     const b: ServiceBooking = {
       id: `SB-${Math.floor(1000 + Math.random() * 9000)}`,
       serviceId: String(body.serviceId),
-      serviceName: svc?.name ?? String(body.serviceName ?? "Sakhi Service"),
+      serviceName: svc?.name ?? String(body.serviceName ?? "SheZone Service"),
       category: svc?.category ?? String(body.category ?? "SERVICE"),
       packageName: String(body.packageName || svc?.servicesList?.[0]?.name || "Standard Visit"),
       priceLabel: String(body.priceLabel || svc?.priceNote || "₹350"),
@@ -2016,6 +2036,24 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
   // Plans & Billing
   if (path === "/plans" && method === "GET") return { plans: PLANS } as T;
   if (path === "/subscription" && method === "GET") return { activeTier: getMe().plan.tier } as T;
+  if (path === "/subscriptions/subscribe" && method === "POST") {
+    const me = getMe();
+    const subType = body?.type === "service" ? "service" : "seller";
+    if (subType === "service") me.serviceSubscribed = true;
+    else me.sellerSubscribed = true;
+    saveActiveMe();
+    logActivity({
+      category: subType === "service" ? "SERVICE" : "ORDER",
+      title: subType === "service" ? "Subscribed to Service Provider Plan (₹10/mo)" : "Subscribed to Bazaar Seller Plan (₹10/mo)",
+      subtitle: "Monthly registration active",
+      route: subType === "service" ? "/service-register" : "/new-listing",
+    });
+    return { ok: true, sellerSubscribed: !!me.sellerSubscribed, serviceSubscribed: !!me.serviceSubscribed } as T;
+  }
+  if (path === "/services/mine" && method === "GET") {
+    const me = getMe();
+    return state.services.filter((s) => s.id === me.serviceProvider?.serviceId || (me.name && s.name.toLowerCase().includes(me.name.split(" ")[0].toLowerCase()))) as T;
+  }
   if (path === "/subscription/mock-purchase" && method === "POST") {
     const me = getMe();
     const productId = String(body?.productId ?? "");

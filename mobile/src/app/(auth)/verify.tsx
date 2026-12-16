@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BlendedArt, SakhiTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
+import { BlendedArt, SheZoneTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
@@ -31,14 +31,14 @@ export default function Verify() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
       <WavyTopBackdrop height={210} />
-      <SakhiTopBar />
+      <SheZoneTopBar />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 16 }}>
           <View style={{ paddingHorizontal: 18, gap: 10 }}>
             <View style={s.heroRow}>
               <View style={{ flex: 1, gap: 6 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                  <Text style={s.h1}>Keep Sakhi{"\n"}women-only</Text>
+                  <Text style={s.h1}>Keep SheZone{"\n"}women-only</Text>
                   <LinearGradient colors={["#F472B6", "#7B3FA0"]} style={s.lockBadge}>
                     <Ionicons name="lock-closed" size={16} color="#fff" />
                   </LinearGradient>
@@ -49,7 +49,7 @@ export default function Verify() {
             </View>
 
             <Text style={s.sub}>
-              Instant verification via Aadhaar API keeps Sakhi safe and trusted for every woman across India.
+              Instant verification via Aadhaar API keeps SheZone safe and trusted for every woman across India.
             </Text>
           </View>
 

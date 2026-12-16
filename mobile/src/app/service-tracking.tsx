@@ -11,7 +11,7 @@ const STEPS: { key: ServiceBookingStatus; title: string; sub: string; icon: keyo
   { key: "CONFIRMED", title: "Booking Confirmed", sub: "Provider accepted your slot", icon: "checkmark-circle" },
   { key: "ASSIGNED", title: "Helper Ready", sub: "Gate pass approved for your tower", icon: "person-circle" },
   { key: "ON_THE_WAY", title: "On the Way", sub: "Heading to your flat now", icon: "walk" },
-  { key: "COMPLETED", title: "Service Completed", sub: "Thank you for supporting local Sakhis", icon: "sparkles" },
+  { key: "COMPLETED", title: "Service Completed", sub: "Thank you for supporting local SheZones", icon: "sparkles" },
 ];
 
 export default function ServiceTrackingScreen() {

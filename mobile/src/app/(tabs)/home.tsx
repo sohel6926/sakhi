@@ -14,7 +14,7 @@ import { colors, eventDate, formatTower, gradients, rupees, timeAgo } from "@/li
 import type { EventItem, FriendsOverview, MemberProfile, Post, Urgent } from "@/lib/types";
 import { handleError, useApi } from "@/lib/useApi";
 
-type TileKey = "events" | "weekend" | "bazaar" | "services" | "urgent" | "ai" | "leaderboard" | "plans";
+type TileKey = "events" | "weekend" | "bazaar" | "services" | "urgent" | "ai";
 
 const QUICK: { key: TileKey; label: string; to: string }[] = [
   { key: "events", label: "Kitty & Events", to: "/events" },
@@ -23,8 +23,6 @@ const QUICK: { key: TileKey; label: string; to: string }[] = [
   { key: "services", label: "Services", to: "/services" },
   { key: "urgent", label: "Urgent", to: "/help?tab=urgent" },
   { key: "ai", label: "AI Studio", to: "/ai" },
-  { key: "leaderboard", label: "Leaderboard", to: "/leaderboard" },
-  { key: "plans", label: "Plans", to: "/plans" },
 ];
 
 const QUICK_TILE_PHOTOS: Record<TileKey, any> = {
@@ -34,8 +32,6 @@ const QUICK_TILE_PHOTOS: Record<TileKey, any> = {
   services: require("../../../assets/cat-maid.jpg"),
   urgent: require("../../../assets/tile-urgent.jpg"),
   ai: require("../../../assets/tile-ai.jpg"),
-  leaderboard: require("../../../assets/tile-leaderboard.jpg"),
-  plans: require("../../../assets/bazaar-earrings.jpg"),
 };
 
 function QuickTileIcon({ k }: { k: TileKey }) {
@@ -205,12 +201,6 @@ export default function Home() {
         </View>
 
         <Row gap={6}>
-          <Pressable onPress={() => router.push("/new-post")} style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
-            <LinearGradient colors={["#F43F85", "#D82B7D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.postPill}>
-              <Ionicons name="add" size={16} color="#fff" />
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13 }}>Post</Text>
-            </LinearGradient>
-          </Pressable>
           <HamburgerMenuButton />
         </Row>
       </View>
@@ -222,7 +212,7 @@ export default function Home() {
           <TextInput
             value={friendQ}
             onChangeText={setFriendQ}
-            placeholder="Search Sakhis & add friends by name..."
+            placeholder="Search members & add friends by name..."
             placeholderTextColor="#9A93A5"
             style={s.searchInput}
           />
@@ -255,7 +245,7 @@ export default function Home() {
               </Pressable>
             </Row>
             {matchedPeople.length === 0 ? (
-              <Small>No Sakhi members found with that name.</Small>
+              <Small>No SheZone members found with that name.</Small>
             ) : (
               matchedPeople.map((m) => {
                 const fst = friendStatusFor(m.id);
@@ -308,7 +298,7 @@ export default function Home() {
         <View style={s.locPill}>
           <Ionicons name="location" size={16} color={colors.pink} />
           <Text style={s.locText} numberOfLines={1}>
-            {me?.community?.name}, {me?.community?.area} · {me?.community?.sakhis} sakhis
+            {me?.community?.name}, {me?.community?.area} · {me?.community?.members} members
           </Text>
         </View>
 
@@ -316,29 +306,29 @@ export default function Home() {
           <Note tone="amber">⏳ Verification in progress. Selling, hosting and urgent help unlock when it's done.</Note>
         ) : null}
 
-        {/* Around you · within 5 km */}
-        <Pressable onPress={() => router.push("/nearby")} style={s.aroundCard}>
-          <Row style={{ justifyContent: "space-between", marginBottom: 8 }}>
-            <Row gap={6}>
-              <Ionicons name="home" size={16} color={colors.pinkDark} />
-              <Text style={{ fontWeight: "800", fontSize: 14, color: colors.ink }}>Around you · within 5 km</Text>
-            </Row>
-            <Text style={{ color: colors.pinkDark, fontWeight: "700", fontSize: 12.5 }}>See all ›</Text>
-          </Row>
-          <Row gap={8}>
-            <View style={s.statTile}>
-              <Text style={s.statNum}>{nearbyData.data?.totalSocieties ?? 4}</Text>
-              <Small style={{ fontSize: 11.5 }}>societies</Small>
+        {/* Subscription Promo Banners (Sell Products & Register Services at ₹10/month) */}
+        <Pressable onPress={() => router.push({ pathname: "/plans", params: { type: "seller" } })}>
+          <LinearGradient colors={["#DB2777", "#9333EA"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.subBanner}>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={s.subBannerTitle}>🛍️ Start selling your products at just ₹10/month</Text>
+              <Text style={s.subBannerSub}>Subscribe & list your products on SheZone Bazaar with 0% commission.</Text>
             </View>
-            <View style={s.statTile}>
-              <Text style={s.statNum}>{nearbyData.data?.openEvents ?? 4}</Text>
-              <Small style={{ fontSize: 11.5 }}>open events</Small>
+            <View style={s.subBannerCta}>
+              <Text style={s.subBannerCtaTxt}>{me?.sellerSubscribed ? "Sell Now →" : "Subscribe →"}</Text>
             </View>
-            <View style={s.statTile}>
-              <Text style={s.statNum}>{nearbyData.data?.shops ?? 26}</Text>
-              <Small style={{ fontSize: 11.5 }}>shops</Small>
+          </LinearGradient>
+        </Pressable>
+
+        <Pressable onPress={() => router.push({ pathname: "/plans", params: { type: "service" } })}>
+          <LinearGradient colors={["#4338CA", "#7C3AED"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.subBanner}>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={s.subBannerTitle}>🛠️ Start listing your services at just ₹10/month</Text>
+              <Text style={s.subBannerSub}>₹10/month service registration fee to showcase your profile on Services.</Text>
             </View>
-          </Row>
+            <View style={s.subBannerCta}>
+              <Text style={s.subBannerCtaTxt}>{me?.serviceSubscribed ? "Manage →" : "Register →"}</Text>
+            </View>
+          </LinearGradient>
         </Pressable>
 
         {/* 8-Tile Quick Actions Grid (standalone rounded photo + label below, matching Bazaar) */}
@@ -454,7 +444,7 @@ export default function Home() {
             </GradientCard>
           ) : (
             <GradientCard colors={gradients.warm} onPress={() => router.push("/plans")}>
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Grow with Sakhi Plus & Pro 💎</Text>
+              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Grow with SheZone Plus & Pro 💎</Text>
               <Text style={{ color: "#fff" }}>Unlock 15–unlimited Bazaar listings, monthly boosts, and AI marketing studio.</Text>
               <Row style={{ justifyContent: "center", marginTop: 4 }} gap={6}>
                 {[0, 1, 2].map((i) => (
@@ -526,7 +516,7 @@ export default function Home() {
                     </View>
                   ) : null}
                 </Row>
-                <Pressable onPress={() => Share.share({ message: `${p.author.name} on Sakhi: ${p.text}` })} hitSlop={8}>
+                <Pressable onPress={() => Share.share({ message: `${p.author.name} on SheZone: ${p.text}` })} hitSlop={8}>
                   <Row gap={4}>
                     <Ionicons name="share-social-outline" size={15} color={colors.muted} />
                     <Small>Share</Small>
@@ -578,6 +568,17 @@ const s = StyleSheet.create({
   },
   statTile: { flex: 1, backgroundColor: "#fff", borderRadius: 14, paddingVertical: 8, alignItems: "center" },
   statNum: { fontWeight: "900", fontSize: 17, color: colors.purple },
+  subBanner: {
+    borderRadius: 18,
+    padding: 13,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  subBannerTitle: { color: "#fff", fontWeight: "900", fontSize: 13.5, lineHeight: 18 },
+  subBannerSub: { color: "rgba(255,255,255,0.9)", fontSize: 11.5, lineHeight: 15 },
+  subBannerCta: { backgroundColor: "#fff", borderRadius: 999, paddingHorizontal: 11, paddingVertical: 7 },
+  subBannerCtaTxt: { color: colors.pinkDark, fontWeight: "900", fontSize: 11.5 },
   quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   quickTile: {
     width: "23.2%",

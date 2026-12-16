@@ -62,7 +62,7 @@ export default function VirtualWalletScreen() {
       </GradientCard>
 
       <Note tone="green">
-        ⏱️ Withdrawals are reviewed and paid by Sakhi Admin within 24 hours. Your UPI / bank details are visible only to you and Admin.
+        ⏱️ Withdrawals are reviewed and paid by SheZone Admin within 24 hours. Your UPI / bank details are visible only to you and Admin.
       </Note>
 
       <Card>

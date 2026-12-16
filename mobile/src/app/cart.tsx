@@ -34,8 +34,8 @@ export default function CartScreen() {
       {loading && !data ? <Loading /> : null}
       {items.length === 0 ? (
         <>
-          <Empty emoji="🛒" text="Your cart is empty. Browse Sakhi Bazaar to add homemade food, crafts & fashion!" />
-          <Button title="Browse Sakhi Bazaar" onPress={() => router.replace("/bazaar")} />
+          <Empty emoji="🛒" text="Your cart is empty. Browse SheZone Bazaar to add homemade food, crafts & fashion!" />
+          <Button title="Browse SheZone Bazaar" onPress={() => router.replace("/bazaar")} />
         </>
       ) : (
         <>

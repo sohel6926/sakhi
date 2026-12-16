@@ -10,12 +10,12 @@ import { useApi } from "@/lib/useApi";
 const RADII = [1, 3, 5, 10] as const;
 
 type NearbyItem = NearbySociety & { nextEvent?: string | null };
-type NotOnSakhi = { id: string; name: string; area: string; distanceKm: number };
+type NotOnSheZone = { id: string; name: string; area: string; distanceKm: number };
 
 type NearbyRes = {
   radius: number;
   societies: NearbyItem[];
-  notOnSakhi: NotOnSakhi[];
+  notOnSheZone: NotOnSheZone[];
   totalSocieties: number;
   openEvents: number;
   shops: number;
@@ -34,11 +34,11 @@ export default function NearbySocietiesScreen() {
   const { data, loading, reload } = useApi<NearbyRes>(`/nearby?radius=${radius}`);
 
   const societies = data?.societies ?? [];
-  const notOnSakhi = data?.notOnSakhi ?? [];
+  const notOnSheZone = data?.notOnSheZone ?? [];
 
   const mapPins = [
     ...societies.slice(0, 3).map((s) => ({ id: s.id, label: `${s.name.split(" ")[0]} · ${s.distanceKm.toFixed(1)} km`, active: true })),
-    ...notOnSakhi.slice(0, 1).map((s) => ({ id: s.id, label: `${s.name} · ${s.distanceKm.toFixed(1)} km`, active: false })),
+    ...notOnSheZone.slice(0, 1).map((s) => ({ id: s.id, label: `${s.name} · ${s.distanceKm.toFixed(1)} km`, active: false })),
   ];
 
   return (
@@ -128,7 +128,7 @@ export default function NearbySocietiesScreen() {
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={{ fontWeight: "800", fontSize: 15, color: colors.ink }}>{s.name}</Text>
               <Small>
-                📍 {s.distanceKm.toFixed(1)} km · {s.area} · {s.sakhis} sakhis
+                📍 {s.distanceKm.toFixed(1)} km · {s.area} · {s.members} members
               </Small>
             </View>
             {s.rwaPartner ? <Badge label="✔ RWA partner" tone="green" /> : null}
@@ -145,13 +145,13 @@ export default function NearbySocietiesScreen() {
         </Card>
       ))}
 
-      {notOnSakhi.map((s) => (
+      {notOnSheZone.map((s) => (
         <Card key={s.id}>
           <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Row gap={6}>
                 <Text style={{ fontWeight: "700", fontSize: 15, color: colors.ink }}>{s.name}</Text>
-                <Badge label="Not on Sakhi yet" tone="grey" />
+                <Badge label="Not on SheZone yet" tone="grey" />
               </Row>
               <Small>
                 📍 {s.distanceKm.toFixed(1)} km · {s.area}
@@ -163,7 +163,7 @@ export default function NearbySocietiesScreen() {
               kind="secondary"
               onPress={() =>
                 Share.share({
-                  message: `Join our neighbourhood women's circle on Sakhi 🌸 — connecting ${me?.community?.name ?? "our society"} with ${s.name}! https://sakhi.in/app`,
+                  message: `Join our neighbourhood women's circle on SheZone 🌸 — connecting ${me?.community?.name ?? "our society"} with ${s.name}! https://shezone.in/app`,
                 })
               }
             />

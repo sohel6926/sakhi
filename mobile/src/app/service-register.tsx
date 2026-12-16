@@ -43,6 +43,10 @@ export default function ServiceRegister() {
 
   async function submit() {
     if (businessName.trim().length < 2 || serviceCharge.trim().length < 2 || saving) return;
+    if (!me?.serviceSubscribed) {
+      router.push({ pathname: "/plans", params: { type: "service", redirect: "/service-register" } });
+      return;
+    }
     setSaving(true);
     try {
       await api("/service-applications", {
@@ -79,12 +83,12 @@ export default function ServiceRegister() {
       <Card style={{ backgroundColor: "#F6EFFA", borderColor: "#E5D5F2" }}>
         <Row style={{ justifyContent: "space-between" }}>
           <Small style={{ fontWeight: "800", color: colors.purple }}>YOUR PERSONAL DETAILS (PRE-FILLED)</Small>
-          <Badge label="✔ Verified Sakhi" tone="green" />
+          <Badge label="✔ Verified SheZone" tone="green" />
         </Row>
         <Row gap={12}>
           <Avatar name={me?.name} size={46} showPhoto />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontWeight: "800", fontSize: 15.5, color: colors.ink }}>{me?.name ?? "Sakhi Member"}</Text>
+            <Text style={{ fontWeight: "800", fontSize: 15.5, color: colors.ink }}>{me?.name ?? "SheZone Member"}</Text>
             <Small>
               {me?.tower ?? "Tower"} · {me?.community?.name ?? "Your Society"}
             </Small>
@@ -140,7 +144,7 @@ export default function ServiceRegister() {
       </Note>
 
       <Button
-        title="Submit for Admin Approval"
+        title={me?.serviceSubscribed ? "Submit for Admin Approval" : "Subscribe ₹10/month & Register →"}
         onPress={submit}
         disabled={businessName.trim().length < 2 || serviceCharge.trim().length < 2}
         loading={saving}

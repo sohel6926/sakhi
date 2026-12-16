@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BlendedArt, SakhiTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
+import { BlendedArt, SheZoneTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
@@ -18,7 +18,7 @@ type Community = {
   pin: string;
   rwaPartner: boolean;
   distanceKm?: number;
-  sakhis: number;
+  members: number;
 };
 
 export default function CommunityScreen() {
@@ -82,7 +82,7 @@ export default function CommunityScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
         <WavyTopBackdrop height={210} />
-        <SakhiTopBar onBack={() => setPicked(null)} />
+        <SheZoneTopBar onBack={() => setPicked(null)} />
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={{ gap: 14 }}>
 
@@ -104,7 +104,7 @@ export default function CommunityScreen() {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                   <Ionicons name="location" size={14} color={colors.pink} />
                   <Text style={s.socMeta}>
-                    {picked.area}, {picked.city} · {picked.sakhis} sakhis
+                    {picked.area}, {picked.city} · {picked.members} members
                   </Text>
                 </View>
                 <Pressable onPress={() => setPicked(null)} style={s.changeBtn}>
@@ -206,7 +206,7 @@ export default function CommunityScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
       <WavyTopBackdrop height={210} />
-      <SakhiTopBar />
+      <SheZoneTopBar />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={{ gap: 14 }}>
 
@@ -218,7 +218,7 @@ export default function CommunityScreen() {
               </View>
               <BlendedArt source={require("../../../assets/apartment-hero.png")} style={{ width: 118, height: 98 }} />
             </View>
-            <Text style={s.sub}>Sakhi works apartment by apartment. Search your gated community, area or PIN code.</Text>
+            <Text style={s.sub}>SheZone works apartment by apartment. Search your gated community, area or PIN code.</Text>
 
             <Pressable onPress={useMyLocation} disabled={locating} style={({ pressed }) => [{ opacity: locating ? 0.65 : pressed ? 0.9 : 1 }]}>
               <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaBtn}>
@@ -273,7 +273,7 @@ export default function CommunityScreen() {
                       <Ionicons name="location" size={13} color={colors.pink} />
                       <Text style={s.socCardMeta} numberOfLines={1}>
                         {c.distanceKm != null ? `${c.distanceKm.toFixed(1)} km · ` : ""}
-                        {c.area} · {c.sakhis} sakhis
+                        {c.area} · {c.members} members
                       </Text>
                     </View>
                   </View>
@@ -285,7 +285,7 @@ export default function CommunityScreen() {
             <View style={s.helpCard}>
               <Text style={{ fontWeight: "700", color: colors.ink, fontSize: 13.5 }}>Can't find yours?</Text>
               <Text style={{ color: colors.muted, fontSize: 12.5, lineHeight: 17 }}>
-                Write to hello@sakhi.in with your community name. We onboard new RWAs in about a day.
+                Write to hello@shezone.in with your community name. We onboard new RWAs in about a day.
               </Text>
             </View>
           </View>

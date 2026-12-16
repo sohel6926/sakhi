@@ -96,7 +96,7 @@ export default function PostDetail() {
           </Pressable>
           <Text style={{ fontWeight: "600", color: colors.pink }}>💬 {comments.length || p.comments} comments</Text>
           {p.price ? <Text style={{ color: colors.pink, fontWeight: "700" }}>🛍️ {rupees(p.price)}</Text> : null}
-          <Pressable onPress={() => Share.share({ message: `${p.author.name} on Sakhi: ${p.text}` })} hitSlop={8} style={{ marginLeft: "auto" }}>
+          <Pressable onPress={() => Share.share({ message: `${p.author.name} on SheZone: ${p.text}` })} hitSlop={8} style={{ marginLeft: "auto" }}>
             <Text>↗ Share</Text>
           </Pressable>
         </Row>

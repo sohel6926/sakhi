@@ -23,7 +23,7 @@ export default function Leaderboard() {
       <GradientCard colors={gradients.gold}>
         <Text style={{ color: "#fff", fontWeight: "700", fontSize: 12 }}>🏆 SAKHI OF THE WEEK · {data?.city?.toUpperCase()}</Text>
         <Text style={{ color: "#fff", fontWeight: "800", fontSize: 18 }}>₹5,000 cash · featured city-wide · 💎 badge</Text>
-        <Text style={{ color: "#fff" }}>Next winner announced Monday, 8 PM. Plus 🌱 Rising Sakhi, ₹1,000 for women in their first 30 days.</Text>
+        <Text style={{ color: "#fff" }}>Next winner announced Monday, 8 PM. Plus 🌱 Rising SheZone, ₹1,000 for women in their first 30 days.</Text>
       </GradientCard>
       <Row>
         <Chip label="🏙️ My city" active={scope === "city"} onPress={() => setScope("city")} />
@@ -52,7 +52,7 @@ export default function Leaderboard() {
         </Note>
       ) : null}
       <Note>
-        📜 How the winner is picked: 80% weekly Sakhi Score, 20% peer nominations. Every top-10 entry is checked by a person. Points only count when the woman you helped confirms it. A winner can't win again for 8 weeks. Paid to her UPI within 48 hours. No purchase, no entry fee, ever.
+        📜 How the winner is picked: 80% weekly SheZone Score, 20% peer nominations. Every top-10 entry is checked by a person. Points only count when the woman you helped confirms it. A winner can't win again for 8 weeks. Paid to her UPI within 48 hours. No purchase, no entry fee, ever.
       </Note>
     </Screen>
   );

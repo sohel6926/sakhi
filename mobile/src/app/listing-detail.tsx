@@ -292,7 +292,7 @@ export default function ListingDetail() {
                 <Text style={{ fontWeight: "700", fontSize: 15 }}>{l.seller.name}</Text>
                 {l.seller.verified ? <Badge label="✔ Verified" tone="green" /> : null}
               </Row>
-              <Small>{l.seller.occupation ?? "Sakhi Entrepreneur"}</Small>
+              <Small>{l.seller.occupation ?? "SheZone Entrepreneur"}</Small>
             </View>
           </Row>
           <View style={{ gap: 4, marginTop: 4 }}>
@@ -324,7 +324,7 @@ export default function ListingDetail() {
               title="Share"
               small
               kind="ghost"
-              onPress={() => Share.share({ message: `Check out ${l.title} on Sakhi Bazaar! ${rupees(l.price)}.` })}
+              onPress={() => Share.share({ message: `Check out ${l.title} on SheZone Bazaar! ${rupees(l.price)}.` })}
             />
           </Row>
         </Card>

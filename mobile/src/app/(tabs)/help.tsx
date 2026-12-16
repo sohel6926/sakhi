@@ -65,7 +65,7 @@ export default function Help() {
           <Pressable onPress={() => router.push("/me")} hitSlop={8}>
             <Avatar name={me?.name} size={38} />
           </Pressable>
-          <Text style={s.pageTitle}>{tab === "services" ? "Sakhi Services 🛠️" : "Urgent Help 🆘"}</Text>
+          <Text style={s.pageTitle}>{tab === "services" ? "SheZone Services 🛠️" : "Urgent Help 🆘"}</Text>
         </Row>
         <Row gap={8}>
           <Pressable onPress={() => router.push("/activity")} hitSlop={8}>
@@ -228,7 +228,7 @@ function Services({ q }: { q: string }) {
           </Row>
           <Row style={{ justifyContent: "space-between", marginTop: 4 }}>
             <Pressable
-              onPress={() => Alert.alert("Request sent", `${srv.name.split(" ")[0]} will get your request through Sakhi. Your number stays masked.`)}
+              onPress={() => Alert.alert("Request sent", `${srv.name.split(" ")[0]} will get your request through SheZone. Your number stays masked.`)}
               style={s.bookPill}
             >
               <Text style={{ color: colors.pinkDark, fontWeight: "800", fontSize: 12.5 }}>Ask / book</Text>
@@ -292,7 +292,7 @@ function UrgentHelp() {
   async function resolve(u: Urgent) {
     try {
       const helpers = await api<PublicUser[]>(`/urgent/${u.id}/responders`);
-      Alert.alert("Who helped you?", "Confirming gives her +50 Sakhi points.", [
+      Alert.alert("Who helped you?", "Confirming gives her +50 SheZone points.", [
         ...helpers.slice(0, 3).map((h) => ({
           text: `${h.name} (T${h.tower})`,
           onPress: async () => {
@@ -301,7 +301,7 @@ function UrgentHelp() {
           },
         })),
         {
-          text: "Sorted, no one from Sakhi",
+          text: "Sorted, no one from SheZone",
           onPress: async () => {
             await api(`/urgent/${u.id}/resolve`, { body: {} });
             list.reload();

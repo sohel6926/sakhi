@@ -149,12 +149,12 @@ export default function Settings() {
       <Note>
         🛡️ Women only, everyone verified · your phone number is never shown · urgent help stays inside your own community · one-tap block and report on every profile.
       </Note>
-      <Button title="Privacy policy" kind="ghost" onPress={() => Linking.openURL("https://sakhi.in/privacy")} />
-      <Button title="Contact support" kind="ghost" onPress={() => Linking.openURL("mailto:hello@sakhi.in")} />
+      <Button title="Privacy policy" kind="ghost" onPress={() => Linking.openURL("https://shezone.in/privacy")} />
+      <Button title="Contact support" kind="ghost" onPress={() => Linking.openURL("mailto:hello@shezone.in")} />
       <Button title="Sign out" kind="secondary" onPress={logout} />
       <Button title="Delete my account" kind="danger" onPress={deleteAccount} />
       <Small style={{ textAlign: "center" }}>
-        Sakhi v{Constants.expoConfig?.version} · {API_URL}
+        SheZone v{Constants.expoConfig?.version} · {API_URL}
       </Small>
     </Screen>
   );

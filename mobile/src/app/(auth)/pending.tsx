@@ -3,7 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BlendedArt, SakhiTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
+import { BlendedArt, SheZoneTopBar, WavyFooter, WavyTopBackdrop } from "@/components/AuthHeader";
 import { Button, Card, H1, Note, P, Small } from "@/components/ui";
 import { useSession } from "@/lib/session";
 import { colors, gradients } from "@/lib/theme";
@@ -22,7 +22,7 @@ export default function Pending() {
   if (v === "HOLD") {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
-        <SakhiTopBar showBack={false} />
+        <SheZoneTopBar showBack={false} />
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} showsVerticalScrollIndicator={false}>
           <View style={{ gap: 14 }}>
             <View style={{ paddingHorizontal: 18, gap: 14 }}>
@@ -48,7 +48,7 @@ export default function Pending() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "bottom"]}>
       <WavyTopBackdrop height={210} />
-      <SakhiTopBar showBack={false} />
+      <SheZoneTopBar showBack={false} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", paddingTop: 6 }} showsVerticalScrollIndicator={false}>
         <View style={{ gap: 12 }}>
 
@@ -57,7 +57,7 @@ export default function Pending() {
 
             <View style={{ alignItems: "center", gap: 6 }}>
               <Text style={s.title}>
-                {isVerified ? "You're Verified! 🎉" : `Welcome, ${me?.name?.split(" ")[0] ?? "Sakhi"}! 🌸`}
+                {isVerified ? "You're Verified! 🎉" : `Welcome, ${me?.name?.split(" ")[0] ?? "SheZone"}! 🌸`}
               </Text>
               <View style={s.pinkLine} />
             </View>

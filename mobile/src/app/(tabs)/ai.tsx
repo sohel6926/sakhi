@@ -51,7 +51,7 @@ export default function AiStudio() {
           {[
             { key: "caption" as const, icon: "create" as const, label: "Captions" },
             { key: "price" as const, icon: "calculator" as const, label: "Pricing" },
-            { key: "ask" as const, icon: "chatbubbles" as const, label: "Ask Sakhi" },
+            { key: "ask" as const, icon: "chatbubbles" as const, label: "Ask SheZone" },
           ].map((item) => {
             const active = tool === item.key;
             return (

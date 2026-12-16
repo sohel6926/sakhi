@@ -73,7 +73,7 @@ export default function ServiceDetail() {
       <Card>
         <H2>Contact & Booking</H2>
         <Small style={{ color: colors.ink }}>📞 Phone: {s.contact?.phoneMasked ?? "+91 98490 •••• 00 (Verified)"}</Small>
-        <Small style={{ color: colors.ink }}>💬 {s.contact?.bookingNote ?? "Request via Sakhi — your phone number stays masked until confirmed."}</Small>
+        <Small style={{ color: colors.ink }}>💬 {s.contact?.bookingNote ?? "Request via SheZone — your phone number stays masked until confirmed."}</Small>
         <Small style={{ color: colors.green }}>⚡ {s.contact?.responseTime ?? "Usually replies within 20 mins"}</Small>
       </Card>
 
@@ -108,7 +108,7 @@ export default function ServiceDetail() {
         <Button
           title="Share"
           kind="ghost"
-          onPress={() => Share.share({ message: `Recommended on Sakhi: ${s.name} (${s.location}) · Verified by ${s.verifiedBy} neighbours.` })}
+          onPress={() => Share.share({ message: `Recommended on SheZone: ${s.name} (${s.location}) · Verified by ${s.verifiedBy} neighbours.` })}
         />
       </Row>
     </Screen>

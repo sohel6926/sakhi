@@ -106,7 +106,7 @@ export default function CreateStoreScreen() {
         existing ? "Store Updated 🎉" : "Your Store is Live 🎉",
         existing
           ? `${storeName.trim()} details have been updated.`
-          : `${storeName.trim()} is now live in Sakhi Bazaar with 0% commission!`,
+          : `${storeName.trim()} is now live in SheZone Bazaar with 0% commission!`,
         [{ text: "View in Bazaar", onPress: () => router.replace("/bazaar") }, { text: "Done", onPress: () => router.back() }]
       );
     } catch (e) {

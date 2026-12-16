@@ -18,8 +18,8 @@ const MENU_SECTIONS: {
       { label: "Home", icon: "home", color: colors.pinkDark, bg: colors.pinkSoft, to: "/home" },
       { label: "Posts Feed", icon: "newspaper", color: colors.purple, bg: colors.purpleSoft, to: "/posts" },
       { label: "Messages", icon: "chatbubble-ellipses", color: "#0284C7", bg: "#E0F2FE", to: "/messages" },
-      { label: "Sakhi Bazaar", icon: "bag-handle", color: "#D97706", bg: colors.amberSoft, to: "/bazaar" },
-      { label: "Sakhi Services", icon: "construct", color: "#7C3AED", bg: "#F3E8FF", to: "/services" },
+      { label: "SheZone Bazaar", icon: "bag-handle", color: "#D97706", bg: colors.amberSoft, to: "/bazaar" },
+      { label: "SheZone Services", icon: "construct", color: "#7C3AED", bg: "#F3E8FF", to: "/services" },
       { label: "AI Studio", icon: "sparkles", color: "#4F46E5", bg: "#E0E7FF", to: "/ai" },
     ],
   },
@@ -44,6 +44,9 @@ const MENU_SECTIONS: {
     title: "Profile & Business",
     items: [
       { label: "My Profile", icon: "person", color: colors.pinkDark, bg: colors.pinkSoft, to: "/me" },
+      { label: "My Posts", icon: "newspaper", color: "#EC4899", bg: "#FCE7F3", to: "/my-posts" },
+      { label: "My Products", icon: "pricetag", color: "#D97706", bg: "#FEF3C7", to: "/my-products" },
+      { label: "My Services", icon: "construct", color: "#7C3AED", bg: "#F3E8FF", to: "/my-services" },
       { label: "Wishlist", icon: "heart", color: "#DB2777", bg: "#FCE7F3", to: "/wishlist" },
       { label: "Shopping Cart", icon: "bag-handle", color: "#9333EA", bg: "#F3E8FF", to: "/cart" },
       { label: "Track Sample Order", icon: "cube", color: "#0284C7", bg: "#E0F2FE", to: "/order-tracking?id=ORD-1042" },
@@ -88,7 +91,7 @@ export function HamburgerMenuButton() {
                   <Avatar name={me?.name} size={46} />
                   <View style={{ flex: 1 }}>
                     <Text style={s.drawerName} numberOfLines={1}>
-                      {me?.name ?? "Sakhi Member"}
+                      {me?.name ?? "SheZone Member"}
                     </Text>
                     <Text style={s.drawerSub} numberOfLines={1}>
                       {me?.community?.name ?? "Your Society"} · View Profile ›

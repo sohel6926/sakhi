@@ -138,9 +138,11 @@ export type Me = {
   verification: "PROVISIONAL" | "PENDING" | "VERIFIED" | "HOLD";
   holdReason: string | null;
   coins: number;
-  community: { id: string; name: string; area: string; city: string; sakhis: number } | null;
+  community: { id: string; name: string; area: string; city: string; members: number } | null;
   score: { score: number; tier: { name: string; emoji: string; min: number }; next: { name: string; emoji: string; pointsAway: number } | null };
   plan: { tier: Tier; name: string; period: "MONTHLY" | "YEARLY" | null; status: string; expiresAt: string | null; aiUsed: number; aiLimit: number | null };
+  sellerSubscribed?: boolean;
+  serviceSubscribed?: boolean;
   earningsThisMonth: { amount: number; orders: number };
 };
 
@@ -294,7 +296,7 @@ export type NearbySociety = {
   area: string;
   city: string;
   distanceKm: number;
-  sakhis: number;
+  members: number;
   openEvents: number;
   shops: number;
   rwaPartner: boolean;

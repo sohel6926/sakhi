@@ -86,7 +86,7 @@ export default function ServicesTab() {
           <Pressable onPress={() => router.push("/me")} hitSlop={8}>
             <Avatar name={me?.name} size={40} />
           </Pressable>
-          <Text style={s.pageTitle} numberOfLines={1}>Sakhi Services 🛠️</Text>
+          <Text style={s.pageTitle} numberOfLines={1}>SheZone Services 🛠️</Text>
         </Row>
 
         <Row gap={6}>
@@ -435,7 +435,7 @@ function ProviderDashboard({ onSaved }: { onSaved: () => void }) {
 
       <View style={s.card}>
         <Text style={{ fontWeight: "800", fontSize: 15.5, color: colors.ink }}>Post Updates & Engage</Text>
-        <Small>Share festive offers, open slots, or community updates just like any Sakhi member.</Small>
+        <Small>Share festive offers, open slots, or community updates just like any SheZone member.</Small>
         <Row gap={8}>
           <Button title="📝 Post to Feed" small style={{ flex: 1 }} onPress={() => router.push("/new-post")} />
           <Button

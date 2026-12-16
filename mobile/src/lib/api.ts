@@ -16,7 +16,7 @@ export const IS_DEMO_MODE =
 
 /**
  * API base URL.
- * - Production: set EXPO_PUBLIC_API_URL in eas.json (e.g. https://api.sakhi.in).
+ * - Production: set EXPO_PUBLIC_API_URL in eas.json (e.g. https://api.shezone.in).
  * - Development: falls back to the machine running `expo start`, port 4000.
  */
 function resolveBaseUrl() {
@@ -58,7 +58,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
-    throw new ApiError(0, "Can't reach Sakhi right now. Check your internet connection.");
+    throw new ApiError(0, "Can't reach SheZone right now. Check your internet connection.");
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, data.error ?? "Something went wrong", data.code);

@@ -70,7 +70,7 @@ export default function MeTab() {
   }
 
   function handleLogout() {
-    showAlert("Log out of Sakhi?", "You can sign back in anytime using your mobile number.", [
+    showAlert("Log out of SheZone?", "You can sign back in anytime using your mobile number.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Log out",
@@ -390,9 +390,12 @@ export default function MeTab() {
       </Card>
 
       {[
+        { label: "📝 My Posts (View, Edit & Track)", onPress: () => router.push("/my-posts") },
+        { label: "🛍️ My Products (Bazaar Listings & Boosts)", onPress: () => router.push("/my-products") },
+        { label: "🛠️ My Services (Profile & Bookings)", onPress: () => router.push("/my-services") },
         { label: "👯‍♀️ My Friends Circle, Common Friends & Requests", onPress: () => router.push("/friends") },
         { label: "📋 My Activity (Events, Contacts & History)", onPress: () => router.push("/activity") },
-        { label: "💬 Invite a neighbour · earn 40 pts", onPress: () => Share.share({ message: "Join me on Sakhi, the women-only app for our society 🌸 https://sakhi.in/app" }) },
+        { label: "💬 Invite a neighbour · earn 40 pts", onPress: () => Share.share({ message: "Join me on SheZone, the women-only app for our society 🌸 https://shezone.in/app" }) },
         { label: "🛡️ Account, privacy & safety", onPress: () => router.push("/settings") },
       ].map((i) => (
         <Pressable key={i.label} onPress={i.onPress}>

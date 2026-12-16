@@ -197,14 +197,14 @@ export default function PostsTab() {
           <View style={s.postCard}>
             <Row style={{ justifyContent: "space-between" }}>
               <Text style={{ fontWeight: "800", fontSize: 15, color: colors.ink }}>
-                People & Sakhis ({matchedPeople.length})
+                People & SheZones ({matchedPeople.length})
               </Text>
               <Pressable onPress={() => router.push("/friends")}>
                 <Small style={{ color: colors.pinkDark, fontWeight: "700" }}>Friends Circle ›</Small>
               </Pressable>
             </Row>
             {matchedPeople.length === 0 ? (
-              <Small>No Sakhi members match "{q.trim()}".</Small>
+              <Small>No SheZone members match "{q.trim()}".</Small>
             ) : (
               matchedPeople.map((m) => {
                 const fst = friendStatusFor(m.id);

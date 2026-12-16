@@ -13,28 +13,25 @@ export function BlendedArt({ source, style }: { source: ImageSourcePropType; sty
   return <Image source={source} style={style} resizeMode="contain" />;
 }
 
-/** Brand heart with two women silhouettes matching Sakhi reference logo */
-export function SakhiHeartLogo({ size = 34 }: { size?: number }) {
-  const gradId = useSvgId("heartGrad");
+/** SheZone brand mark (clean white squircle + wavy purple Z ribbon, no purple bg) */
+export function SheZoneHeartLogo({ size = 34 }: { size?: number }) {
+  const gradId = useSvgId("sheZoneGrad");
   return (
-    <Svg width={size} height={size * 0.92} viewBox="0 0 44 40" fill="none">
+    <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
       <Defs>
-        <SvgGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0%" stopColor="#FF5A8A" />
-          <Stop offset="50%" stopColor="#E0407B" />
-          <Stop offset="100%" stopColor="#8B2D9B" />
+        <SvgGradient id={gradId} x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+          <Stop offset="0%" stopColor="#6B1080" />
+          <Stop offset="55%" stopColor="#9B1B88" />
+          <Stop offset="100%" stopColor="#D61F8B" />
         </SvgGradient>
       </Defs>
-      <Path
-        d="M22 37C22 37 4 25.5 4 13.5C4 7.8 8.5 3.5 14 3.5C17.6 3.5 20.6 5.4 22 8.1C23.4 5.4 26.4 3.5 30 3.5C35.5 3.5 40 7.8 40 13.5C40 25.5 22 37 22 37Z"
-        stroke={`url(#${gradId})`}
-        strokeWidth="3.5"
-        fill="rgba(253,220,235,0.75)"
-      />
-      <Circle cx="16.5" cy="14" r="2.7" fill="#E0407B" />
-      <Path d="M12.3 25C12.3 20.7 14.2 18.2 16.5 18.2C18.8 18.2 20.7 20.7 20.7 25" fill="#E0407B" />
-      <Circle cx="26.5" cy="14.5" r="2.5" fill="#8B2D9B" />
-      <Path d="M22.6 25C22.6 21 24.3 18.7 26.5 18.7C28.7 18.7 30.4 21 30.4 25" fill="#8B2D9B" />
+      <Rect x="2" y="2" width="60" height="60" rx="18" fill="#FFFFFF" stroke="#F3E8F6" strokeWidth="1.5" />
+      <Path d="M16 20 C24 10, 40 10, 48 19 C49 20, 48 22, 46 23" stroke={`url(#${gradId})`} strokeWidth="3.6" strokeLinecap="round" fill="none" />
+      <Path d="M19 24 C26 16, 38 16, 44 22" stroke={`url(#${gradId})`} strokeWidth="3.2" strokeLinecap="round" fill="none" />
+      <Path d="M22 28 C27 22, 36 22, 41 26 L21 41" stroke={`url(#${gradId})`} strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d="M21 41 C28 45, 38 44, 44 37" stroke={`url(#${gradId})`} strokeWidth="3.4" strokeLinecap="round" fill="none" />
+      <Path d="M20 46 C29 50, 40 48, 47 41" stroke={`url(#${gradId})`} strokeWidth="3.2" strokeLinecap="round" fill="none" />
+      <Path d="M21 51 C31 54, 42 52, 49 46" stroke={`url(#${gradId})`} strokeWidth="3" strokeLinecap="round" fill="none" />
     </Svg>
   );
 }
@@ -76,10 +73,9 @@ export function AuthHeader() {
 
       <View style={s.row}>
         <View style={{ flex: 1, gap: 2, paddingBottom: 14 }}>
-          <Text style={s.hindi}>सखी</Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text style={s.brand}>Sakhi</Text>
-            <SakhiHeartLogo size={34} />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <SheZoneHeartLogo size={38} />
+            <Text style={s.brand}>SheZone</Text>
           </View>
           <Text style={s.tag}>Your community. Your sisterhood.{"\n"}Your business.</Text>
           <View style={s.underlineBar} />
@@ -91,7 +87,7 @@ export function AuthHeader() {
   );
 }
 
-export function SakhiTopBar({ showBack = true, onBack }: { showBack?: boolean; onBack?: () => void }) {
+export function SheZoneTopBar({ showBack = true, onBack }: { showBack?: boolean; onBack?: () => void }) {
   return (
     <View style={s.topBarWrap}>
       <View style={s.topBarRow}>
@@ -108,8 +104,8 @@ export function SakhiTopBar({ showBack = true, onBack }: { showBack?: boolean; o
         )}
 
         <View style={s.centerLogo}>
-          <Text style={s.centerBrand}>Sakhi</Text>
-          <SakhiHeartLogo size={26} />
+          <SheZoneHeartLogo size={28} />
+          <Text style={s.centerBrand}>SheZone</Text>
         </View>
 
         <View style={{ width: 36 }} />

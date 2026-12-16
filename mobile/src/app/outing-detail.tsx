@@ -63,7 +63,7 @@ export default function OutingDetail() {
           <View style={{ width: `${fillPct}%`, height: "100%", backgroundColor: colors.pink, borderRadius: 4 }} />
         </View>
         <Row style={{ justifyContent: "space-between" }}>
-          <Small>🙋‍♀️ {o.going} sakhis going</Small>
+          <Small>🙋‍♀️ {o.going} members going</Small>
           <Small>🎟️ {slotsLeft} spots remaining out of {totalSlots}</Small>
         </Row>
       </Card>
@@ -152,7 +152,7 @@ export default function OutingDetail() {
         <Button
           title="Share"
           kind="ghost"
-          onPress={() => Share.share({ message: `Come along for ${o.title} (${o.place}) on Sakhi! ${slotsLeft} spots left.` })}
+          onPress={() => Share.share({ message: `Come along for ${o.title} (${o.place}) on SheZone! ${slotsLeft} spots left.` })}
         />
       </Row>
     </Screen>

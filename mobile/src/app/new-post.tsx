@@ -1,15 +1,16 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { PhotoPicker } from "@/components/PhotoPicker";
-import { Button, Chip, Input, Note, Row, Screen, Small } from "@/components/ui";
+import { Badge, Button, Card, Chip, H2, Input, Note, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { PaymentMode, StorePhoto } from "@/lib/types";
-import { handleError } from "@/lib/useApi";
+import { colors, timeAgo } from "@/lib/theme";
+import type { PaymentMode, Post as PostType, StorePhoto } from "@/lib/types";
+import { handleError, useApi } from "@/lib/useApi";
 
 const EVENT_CATS = ["KITTY", "WORKSHOP", "FESTIVAL", "NETWORKING", "KIDS"] as const;
 
-/** Post to the society feed, or (mode=event) host a kitty / event. */
+/** Post to the community feed, or (mode=event) host a kitty / event. */
 export default function NewPost() {
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   return mode === "event" ? <NewEvent /> : <Post />;
@@ -18,27 +19,106 @@ export default function NewPost() {
 function Post() {
   const [text, setText] = useState("");
   const [kind, setKind] = useState<"GENERAL" | "GROUP">("GENERAL");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const myPosts = useApi<PostType[]>("/posts/mine");
+
   async function go() {
     setLoading(true);
     try {
-      await api("/posts", { body: { text: text.trim(), kind } });
-      router.back();
+      if (editingId) {
+        await api(`/posts/${editingId}`, { method: "PATCH", body: { text: text.trim(), kind } });
+        setEditingId(null);
+        setText("");
+        await myPosts.reload();
+      } else {
+        await api("/posts", { body: { text: text.trim(), kind } });
+        setText("");
+        await myPosts.reload();
+        router.back();
+      }
     } catch (e) {
       handleError(e);
     } finally {
       setLoading(false);
     }
   }
+
+  async function removePost(id: string) {
+    try {
+      await api(`/posts/${id}`, { method: "DELETE" });
+      if (editingId === id) {
+        setEditingId(null);
+        setText("");
+      }
+      await myPosts.reload();
+    } catch (e) {
+      handleError(e);
+    }
+  }
+
+  const prev = myPosts.data ?? [];
+
   return (
-    <Screen edges={["bottom"]}>
+    <Screen edges={["bottom"]} onRefresh={myPosts.reload} refreshing={myPosts.loading}>
       <Row>
         <Chip label="💬 Post" active={kind === "GENERAL"} onPress={() => setKind("GENERAL")} />
         <Chip label="🤝 Start a group" active={kind === "GROUP"} onPress={() => setKind("GROUP")} />
       </Row>
-      <Input value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Need a tailor for fall & pico on 4 sarees, urgent, function on Sunday 🙏" autoFocus />
-      <Small>Only verified women in your community see this.</Small>
-      <Button title="Post to my society" onPress={go} loading={loading} disabled={text.trim().length < 2} />
+      <Input value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Share an update, ask for recommendations, or connect with women across SheZone 🌸" autoFocus />
+      <Small>Only verified women on SheZone see this.</Small>
+      <Row gap={8}>
+        <Button
+          title={editingId ? "Save Changes" : "Post to SheZone"}
+          onPress={go}
+          loading={loading}
+          disabled={text.trim().length < 2}
+          style={{ flex: 1 }}
+        />
+        {editingId ? (
+          <Button
+            title="Cancel"
+            kind="ghost"
+            onPress={() => {
+              setEditingId(null);
+              setText("");
+            }}
+          />
+        ) : null}
+      </Row>
+
+      <H2 style={{ marginTop: 8 }}>My Previous Posts ({prev.length})</H2>
+      {prev.length === 0 ? (
+        <Small>You haven't posted yet. Your previous posts will appear here so you can view or edit them anytime.</Small>
+      ) : (
+        prev.map((p) => (
+          <Card key={p.id}>
+            <Row style={{ justifyContent: "space-between" }}>
+              <Badge label={p.kind} tone="purple" />
+              <Small>{timeAgo(p.createdAt)}</Small>
+            </Row>
+            <Text style={{ color: colors.ink, lineHeight: 20 }}>{p.text}</Text>
+            <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
+              <Small>❤️ {p.likes} · 💬 {p.comments}</Small>
+              <Row gap={8}>
+                <Button
+                  title="✏️ Edit"
+                  small
+                  kind="secondary"
+                  onPress={() => {
+                    setEditingId(p.id);
+                    setText(p.text);
+                    setKind(p.kind === "GROUP" ? "GROUP" : "GENERAL");
+                  }}
+                />
+                <Pressable onPress={() => removePost(p.id)} hitSlop={6}>
+                  <Small style={{ color: colors.red, fontWeight: "700" }}>Delete</Small>
+                </Pressable>
+              </Row>
+            </Row>
+          </Card>
+        ))
+      )}
     </Screen>
   );
 }
@@ -128,7 +208,7 @@ function NewEvent() {
         </Row>
       </View>
       <PhotoPicker photos={photos} onChange={setPhotos} label="Upload Event / Party Photos (optional)" emojiFallback="🎉" />
-      <Note>Hosting needs a verified account. Hosting an event that actually happens earns +40 Sakhi points.</Note>
+      <Note>Hosting needs a verified account. Hosting an event that actually happens earns +40 SheZone points.</Note>
       <Button title="Create event" onPress={go} loading={loading} disabled={title.trim().length < 3 || venue.trim().length < 2} />
     </Screen>
   );

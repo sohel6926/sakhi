@@ -14,7 +14,7 @@ const VISIBLE_TABS: Record<
   messages: { active: "chatbubble-ellipses", inactive: "chatbubble-ellipses-outline", label: "Messages", dot: true },
   bazaar: { active: "bag-handle", inactive: "bag-handle-outline", label: "Bazaar" },
   services: { active: "construct", inactive: "construct-outline", label: "Services" },
-  ai: { active: "sparkles", inactive: "sparkles-outline", label: "AI" },
+  plans: { active: "diamond", inactive: "diamond-outline", label: "Plans" },
 };
 
 function FloatingDockTabBar({
@@ -128,7 +128,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="messages" options={{ title: "Messages" }} />
       <Tabs.Screen name="bazaar" options={{ title: "Bazaar" }} />
       <Tabs.Screen name="services" options={{ title: "Services" }} />
-      <Tabs.Screen name="ai" options={{ title: "AI" }} />
+      <Tabs.Screen name="plans" options={{ title: "Plans" }} />
+      <Tabs.Screen name="ai" options={{ href: null }} />
       <Tabs.Screen name="events" options={{ href: null }} />
       <Tabs.Screen name="help" options={{ href: null }} />
     </Tabs>

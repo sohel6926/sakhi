@@ -58,7 +58,7 @@ export default function ServiceCheckoutScreen() {
     <Screen edges={["bottom"]}>
       <Card>
         <H2>Booking Summary</H2>
-        <Text style={{ fontWeight: "800", fontSize: 16, color: colors.ink }}>{svc?.name ?? "Sakhi Service"}</Text>
+        <Text style={{ fontWeight: "800", fontSize: 16, color: colors.ink }}>{svc?.name ?? "SheZone Service"}</Text>
         <Small style={{ color: colors.purple, fontWeight: "700" }}>{params.packageName ?? svc?.name}</Small>
         <Row style={{ justifyContent: "space-between", marginTop: 4 }}>
           <Small>

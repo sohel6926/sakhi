@@ -49,6 +49,10 @@ export default function NewListing() {
   }
 
   async function save() {
+    if (!me?.sellerSubscribed) {
+      router.push({ pathname: "/plans", params: { type: "seller", redirect: "/new-listing" } });
+      return;
+    }
     setLoading(true);
     try {
       const mainItem: StoreMenuItem = {
@@ -161,7 +165,12 @@ export default function NewListing() {
         <Button title="＋ Add Item to Menu" small kind="secondary" onPress={addExtraItem} disabled={extraName.trim().length < 2 || !Number(extraPrice)} style={{ alignSelf: "flex-start" }} />
       </Card>
 
-      <Button title="Put it in the Bazaar" onPress={save} loading={loading} disabled={title.trim().length < 3 || !Number(price)} />
+      <Button
+        title={me?.sellerSubscribed ? "Put it in the Bazaar" : "Subscribe ₹10/month to Post →"}
+        onPress={save}
+        loading={loading}
+        disabled={title.trim().length < 3 || !Number(price)}
+      />
 
       {mine.data?.listings.length ? <H2>My shop</H2> : null}
       {mine.data?.listings.map((l) => (

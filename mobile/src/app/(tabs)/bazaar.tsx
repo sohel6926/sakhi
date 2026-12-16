@@ -61,7 +61,7 @@ export default function Bazaar() {
           <Pressable onPress={() => router.push("/me")} hitSlop={8}>
             <Avatar name={me?.name} size={40} />
           </Pressable>
-          <Text style={s.pageTitle}>Sakhi Bazaar 🛍️</Text>
+          <Text style={s.pageTitle}>SheZone Bazaar 🛍️</Text>
         </Row>
         <Row gap={8}>
           <Pressable onPress={() => router.push("/wishlist")} hitSlop={8}>
@@ -69,9 +69,6 @@ export default function Bazaar() {
           </Pressable>
           <Pressable onPress={() => router.push("/cart")} hitSlop={8}>
             <Ionicons name="bag-handle-outline" size={21} color={colors.ink} />
-          </Pressable>
-          <Pressable onPress={() => router.push("/new-listing")} hitSlop={8}>
-            <Ionicons name="add-circle-outline" size={22} color={colors.pinkDark} />
           </Pressable>
           <HamburgerMenuButton />
         </Row>
@@ -257,12 +254,39 @@ export default function Bazaar() {
           ))}
         </View>
       </ScrollView>
+
+      {/* Floating + Sell Button (matching Posts page floating Post button) */}
+      <Pressable onPress={() => router.push("/new-listing")} style={s.fabWrap}>
+        <LinearGradient colors={["#F43F85", "#9B2D9B"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.fab}>
+          <Ionicons name="add" size={18} color="#fff" />
+          <Text style={s.fabText}>Sell</Text>
+        </LinearGradient>
+      </Pressable>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
   pageTitle: { fontSize: 21, fontWeight: "900", color: colors.ink, letterSpacing: -0.4 },
+  fabWrap: {
+    position: "absolute",
+    right: 16,
+    bottom: 90,
+    shadowColor: colors.pink,
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
+  },
+  fab: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  fabText: { color: "#fff", fontWeight: "900", fontSize: 14 },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",

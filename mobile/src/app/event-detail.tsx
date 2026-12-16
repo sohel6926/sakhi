@@ -151,7 +151,7 @@ export default function EventDetail() {
         <Button
           title="Share"
           kind="ghost"
-          onPress={() => Share.share({ message: `Join me at ${ev.title} (${ev.venue}) on Sakhi! ${ev.seatsLeft} slots left.` })}
+          onPress={() => Share.share({ message: `Join me at ${ev.title} (${ev.venue}) on SheZone! ${ev.seatsLeft} slots left.` })}
         />
       </Row>
     </Screen>
