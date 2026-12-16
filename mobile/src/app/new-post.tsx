@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { AiAssistBar } from "@/components/AiAssistBar";
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { Badge, Button, Card, Chip, H2, Input, Note, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -66,6 +67,7 @@ function Post() {
         <Chip label="🤝 Start a group" active={kind === "GROUP"} onPress={() => setKind("GROUP")} />
       </Row>
       <Input value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Share an update, ask for recommendations, or connect with women across SheZone 🌸" autoFocus />
+      <AiAssistBar mode="post" draft={text} onApply={setText} />
       <Small>Only verified women on SheZone see this.</Small>
       <Row gap={8}>
         <Button

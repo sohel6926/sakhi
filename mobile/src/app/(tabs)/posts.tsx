@@ -449,7 +449,12 @@ export default function PostsTab() {
                     <Text style={[s.headline, { color: p.kind === "GRATITUDE" ? colors.pinkDark : "#D97706" }]}>
                       {p.kind === "GRATITUDE" ? "Sisterhood Shoutout 🌸" : p.emoji === "🍪" ? "Homemade Cookies Available 🍪" : "Neighbour Update ✨"}
                     </Text>
-                    <Text style={s.bodyText}>{p.text}</Text>
+                    <Text style={s.bodyText} numberOfLines={4}>{p.text}</Text>
+                    {(p.text.length > 130 || p.text.split("\n").length > 3) ? (
+                      <Pressable onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })} hitSlop={6}>
+                        <Text style={{ color: colors.pinkDark, fontWeight: "800", fontSize: 12 }}>Read more ›</Text>
+                      </Pressable>
+                    ) : null}
                   </View>
                   <Image source={postThumb(p.text, p.emoji)} style={s.sideThumb} resizeMode="cover" />
                 </View>

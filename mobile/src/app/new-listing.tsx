@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
+import { AiAssistBar } from "@/components/AiAssistBar";
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { Button, Card, Chip, H2, Input, Note, Row, Screen, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
@@ -122,6 +123,12 @@ export default function NewListing() {
       </Row>
       <Input label="What are you selling?" value={title} onChangeText={setTitle} placeholder="Ragi laddus (box of 12)" />
       <Input label="Description (optional)" value={description} onChangeText={setDescription} multiline placeholder="Sugar-free option, made fresh every morning" />
+      <AiAssistBar
+        mode="product"
+        draft={description}
+        context={{ title, category: cat.key, price, unit }}
+        onApply={setDescription}
+      />
       <Row gap={10}>
         <View style={{ flex: 1 }}>
           <Input label="Price (₹)" value={price} onChangeText={(t) => setPrice(t.replace(/\D/g, ""))} keyboardType="number-pad" placeholder="350" />

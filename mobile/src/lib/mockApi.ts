@@ -2029,8 +2029,63 @@ export async function mockApi<T>(rawPath: string, method: string, body: any, aut
     const me = getMe();
     me.plan.aiUsed += 1;
     return {
-      text: `Great question! For ${me.community?.name ?? "your society"}, try posting a 2-line story with a clear price & pickup tower between 6–8 PM. Offering a small ₹99 trial pack is the fastest way to get your first 5 repeat neighbours! 🌸`,
+      text: `Great question! For ${me.community?.name ?? "your community"}, try posting a 2-line story with a clear price & pickup time. Offering a small ₹99 trial pack is the fastest way to get your first 5 repeat customers! 🌸`,
     } as T;
+  }
+  if (path === "/ai/assist" && method === "POST") {
+    const me = getMe();
+    me.plan.aiUsed += 1;
+    const mode = String(body?.mode ?? "post");
+    const prompt = String(body?.prompt ?? "").toLowerCase();
+    const draft = String(body?.draft ?? "").trim();
+    const ctx = (body?.context ?? {}) as Record<string, any>;
+
+    if (mode === "comment") {
+      if (prompt.includes("detail")) {
+        return { text: "Looks lovely! Could you please share the timing and pickup/delivery details? 🌸" } as T;
+      }
+      if (prompt.includes("appreciation")) {
+        return { text: "Thank you so much for sharing this with our SheZone sisterhood! Truly appreciate your help 💖" } as T;
+      }
+      return { text: "Count me in! Happy to help — please message me whenever you're ready 😊✨" } as T;
+    }
+
+    if (mode === "product") {
+      const title = String(ctx.title ?? "Homemade Special").trim() || "Homemade Special";
+      const price = ctx.price ? `₹${ctx.price}${ctx.unit ? ` ${ctx.unit}` : ""}` : "affordable pricing";
+      if (prompt.includes("pricing")) {
+        return { text: `Freshly crafted ${title} available now at ${price}. Hygienic home preparation with quick delivery or easy pickup. DM or order directly on SheZone Bazaar! 🛍️` } as T;
+      }
+      if (draft) {
+        return { text: `${draft} — Freshly made in small batches with zero preservatives. Available at ${price} on SheZone Bazaar ✨` } as T;
+      }
+      return { text: `Authentic, homestyle ${title} made with love and clean ingredients. Perfect for families and gatherings — order yours at ${price}! 🌸` } as T;
+    }
+
+    if (mode === "service") {
+      const biz = String(ctx.businessName ?? "Trusted Home Service").trim() || "Trusted Home Service";
+      const cat = String(ctx.category ?? "Home Care").toLowerCase();
+      const charge = String(ctx.serviceCharge ?? "").trim();
+      if (draft) {
+        return { text: `${draft} Punctual, reliable ${cat} service${charge ? ` starting at ${charge}` : ""} — trusted by women across SheZone. 🌸` } as T;
+      }
+      return { text: `${biz} offers reliable, hygienic & punctual ${cat} services${charge ? ` starting at ${charge}` : ""}. Verified by community members with flexible slots and transparent pricing. ✨` } as T;
+    }
+
+    // mode === "post"
+    if (prompt.includes("meetup")) {
+      return { text: "Hey ladies! 🌸 Planning a relaxed evening chai & snacks meetup this Saturday at 5 PM. Who would love to join and catch up? Drop a comment below! ☕✨" } as T;
+    }
+    if (prompt.includes("tailor")) {
+      return { text: "Hi everyone! Looking for a trusted tailor for saree fall/pico and blouse stitching before this weekend. Any recommendations on SheZone? 🙏💐" } as T;
+    }
+    if (prompt.includes("greeting")) {
+      return { text: "Wishing all my wonderful SheZone sisters a joyful, bright week ahead! Grateful to be part of such a supportive women's community 💖🌸" } as T;
+    }
+    if (draft) {
+      return { text: `${draft} 🌸 Would love to hear your thoughts and recommendations, sisters! ✨` } as T;
+    }
+    return { text: "Hello SheZone! ✨ Sharing a quick update — excited to connect with more wonderful women here for weekend plans, hobbies, and local finds! 💕" } as T;
   }
 
   // Plans & Billing

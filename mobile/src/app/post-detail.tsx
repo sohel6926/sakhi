@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Image, Pressable, Share, Text, View } from "react-native";
+import { AiAssistBar } from "@/components/AiAssistBar";
 import { Avatar, Badge, Button, Card, H2, Input, Loading, P, Row, Screen, Small } from "@/components/ui";
 import { api } from "@/lib/api";
 import { colors, rupees, timeAgo } from "@/lib/theme";
@@ -128,6 +129,7 @@ export default function PostDetail() {
         )}
 
         <View style={{ gap: 8, marginTop: 6 }}>
+          <AiAssistBar mode="comment" draft={commentText} onApply={setCommentText} />
           <Input
             label="Add a comment"
             value={commentText}

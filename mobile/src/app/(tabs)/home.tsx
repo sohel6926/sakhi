@@ -490,7 +490,16 @@ export default function Home() {
                 ) : null}
               </Row>
 
-              <P>{p.text}</P>
+              <View style={{ gap: 3 }}>
+                <Text style={{ fontSize: 14, color: colors.ink, lineHeight: 20 }} numberOfLines={4}>
+                  {p.text}
+                </Text>
+                {(p.text.length > 130 || p.text.split("\n").length > 3) ? (
+                  <Pressable onPress={() => router.push({ pathname: "/post-detail", params: { id: p.id } })} hitSlop={6}>
+                    <Text style={{ color: colors.pinkDark, fontWeight: "800", fontSize: 12.5 }}>Read more ›</Text>
+                  </Pressable>
+                ) : null}
+              </View>
 
               {(p.emoji || p.kind === "GRATITUDE" || p.kind === "SELL") ? (
                 <Image

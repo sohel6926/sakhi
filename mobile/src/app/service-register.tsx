@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
+import { AiAssistBar } from "@/components/AiAssistBar";
 import { Avatar, Badge, Button, Card, Chip, H2, Input, Note, Row, Screen, Small } from "@/components/ui";
 import { showAlert } from "@/lib/alert";
 import { api } from "@/lib/api";
@@ -110,6 +111,12 @@ export default function ServiceRegister() {
         <Input label="Service / Display Title *" value={businessName} onChangeText={setBusinessName} placeholder="e.g. Priya Tailoring & Blouse Studio" />
         <Input label="Service Charge / Starting Rate *" value={serviceCharge} onChangeText={setServiceCharge} placeholder="e.g. ₹450 / visit or ₹3,500 / month" />
         <Input label="Experience & What You Offer" value={about} onChangeText={setAbout} placeholder="Describe your skills, specialties & what's included…" multiline />
+        <AiAssistBar
+          mode="service"
+          draft={about}
+          context={{ businessName, category, serviceCharge }}
+          onApply={setAbout}
+        />
       </Card>
 
       <Card>
