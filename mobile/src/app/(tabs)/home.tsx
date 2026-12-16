@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, Image, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGrad, Path, Rect, Stop, Text as SvgText } from "react-native-svg";
@@ -103,6 +103,13 @@ export default function Home() {
   const [friendQ, setFriendQ] = useState("");
   const live = urgent.data?.find((u) => u.status === "OPEN" && !u.mine);
   const nextEvent = events.data?.[0];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setPromoIdx((p) => (p === 0 ? 1 : 0));
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -306,32 +313,7 @@ export default function Home() {
           <Note tone="amber">⏳ Verification in progress. Selling, hosting and urgent help unlock when it's done.</Note>
         ) : null}
 
-        {/* Subscription Promo Banners (Sell Products & Register Services at ₹10/month) */}
-        <Pressable onPress={() => router.push({ pathname: "/plans", params: { type: "seller" } })}>
-          <LinearGradient colors={["#DB2777", "#9333EA"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.subBanner}>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={s.subBannerTitle}>🛍️ Start selling your products at just ₹10/month</Text>
-              <Text style={s.subBannerSub}>Subscribe & list your products on SheZone Bazaar with 0% commission.</Text>
-            </View>
-            <View style={s.subBannerCta}>
-              <Text style={s.subBannerCtaTxt}>{me?.sellerSubscribed ? "Sell Now →" : "Subscribe →"}</Text>
-            </View>
-          </LinearGradient>
-        </Pressable>
-
-        <Pressable onPress={() => router.push({ pathname: "/plans", params: { type: "service" } })}>
-          <LinearGradient colors={["#4338CA", "#7C3AED"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.subBanner}>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={s.subBannerTitle}>🛠️ Start listing your services at just ₹10/month</Text>
-              <Text style={s.subBannerSub}>₹10/month service registration fee to showcase your profile on Services.</Text>
-            </View>
-            <View style={s.subBannerCta}>
-              <Text style={s.subBannerCtaTxt}>{me?.serviceSubscribed ? "Manage →" : "Register →"}</Text>
-            </View>
-          </LinearGradient>
-        </Pressable>
-
-        {/* 8-Tile Quick Actions Grid (standalone rounded photo + label below, matching Bazaar) */}
+        {/* 6-Tile Quick Actions Grid */}
         <View style={s.quickGrid}>
           {QUICK.map((q) => (
             <Pressable key={q.label} onPress={() => router.push(q.to as any)} style={({ pressed }) => [s.quickTile, pressed && { opacity: 0.8 }]}>
@@ -412,52 +394,73 @@ export default function Home() {
           </Pressable>
         ) : null}
 
-        {/* Promo Carousel */}
+        {/* Image-Backed Subscription Carousel above Community Highlights */}
         <View style={{ gap: 8 }}>
-          {promoIdx === 0 ? (
-            <GradientCard colors={gradients.gold} onPress={() => router.push("/leaderboard")}>
-              <Text style={{ color: "#fff", fontWeight: "700", fontSize: 12 }}>🏆 SAKHI OF THE WEEK · {me?.community?.city?.toUpperCase()}</Text>
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>₹5,000 to the most helpful woman in your city</Text>
-              <Text style={{ color: "#fff" }}>
-                Your score: {me?.score.score} · {me?.score.tier.emoji} {me?.score.tier.name}. See the leaderboard ›
-              </Text>
-              <Row style={{ justifyContent: "center", marginTop: 4 }} gap={6}>
-                {[0, 1, 2].map((i) => (
-                  <Pressable key={i} onPress={() => setPromoIdx(i)} hitSlop={8}>
-                    <View style={{ width: promoIdx === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: promoIdx === i ? "#fff" : "rgba(255,255,255,0.45)" }} />
-                  </Pressable>
-                ))}
-              </Row>
-            </GradientCard>
-          ) : promoIdx === 1 ? (
-            <GradientCard onPress={() => router.push("/bazaar")}>
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Your first ₹10,000 from home 💰</Text>
-              <Text style={{ color: "#fff" }}>AI writes your catalogue and posts. Find your first customers in your own society.</Text>
-              <Button title="Open my shop →" kind="white" small style={{ alignSelf: "flex-start" }} onPress={() => router.push("/new-listing")} />
-              <Row style={{ justifyContent: "center", marginTop: 4 }} gap={6}>
-                {[0, 1, 2].map((i) => (
-                  <Pressable key={i} onPress={() => setPromoIdx(i)} hitSlop={8}>
-                    <View style={{ width: promoIdx === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: promoIdx === i ? "#fff" : "rgba(255,255,255,0.45)" }} />
-                  </Pressable>
-                ))}
-              </Row>
-            </GradientCard>
-          ) : (
-            <GradientCard colors={gradients.warm} onPress={() => router.push("/plans")}>
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Grow with SheZone Plus & Pro 💎</Text>
-              <Text style={{ color: "#fff" }}>Unlock 15–unlimited Bazaar listings, monthly boosts, and AI marketing studio.</Text>
-              <Row style={{ justifyContent: "center", marginTop: 4 }} gap={6}>
-                {[0, 1, 2].map((i) => (
-                  <Pressable key={i} onPress={() => setPromoIdx(i)} hitSlop={8}>
-                    <View style={{ width: promoIdx === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: promoIdx === i ? "#fff" : "rgba(255,255,255,0.45)" }} />
-                  </Pressable>
-                ))}
-              </Row>
-            </GradientCard>
-          )}
+          <Pressable
+            onPress={() =>
+              router.push(
+                promoIdx === 0
+                  ? { pathname: "/plans", params: { type: "seller", redirect: "/new-listing" } }
+                  : { pathname: "/plans", params: { type: "service", redirect: "/service-register" } }
+              )
+            }
+            style={s.imgBannerCard}
+          >
+            <Image
+              source={promoIdx === 0 ? require("../../../assets/cat-fashion.jpg") : require("../../../assets/cat-beautician.jpg")}
+              style={s.imgBannerPhoto}
+              resizeMode="cover"
+            />
+            <LinearGradient
+              colors={["rgba(15,10,25,0.22)", "rgba(15,10,25,0.78)"]}
+              style={s.imgBannerOverlay}
+            >
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text style={s.imgBannerTitle}>
+                  {promoIdx === 0 ? "Sell your products at ₹10/month" : "List your services at ₹10/month"}
+                </Text>
+                <Text style={s.imgBannerSub}>
+                  {promoIdx === 0
+                    ? "Reach women across SheZone Bazaar with 0% commission"
+                    : "Monthly registration to showcase your service profile"}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() =>
+                  router.push(
+                    promoIdx === 0
+                      ? me?.sellerSubscribed
+                        ? "/new-listing"
+                        : { pathname: "/plans", params: { type: "seller", redirect: "/new-listing" } }
+                      : me?.serviceSubscribed
+                        ? "/service-register"
+                        : { pathname: "/plans", params: { type: "service", redirect: "/service-register" } }
+                  )
+                }
+                style={s.imgBannerBtn}
+              >
+                <Text style={s.imgBannerBtnTxt}>{promoIdx === 0 ? "Sell Now →" : "Register →"}</Text>
+              </Pressable>
+            </LinearGradient>
+          </Pressable>
+
+          <Row style={{ justifyContent: "center" }} gap={6}>
+            {[0, 1].map((i) => (
+              <Pressable key={i} onPress={() => setPromoIdx(i)} hitSlop={8}>
+                <View
+                  style={{
+                    width: promoIdx === i ? 20 : 7,
+                    height: 7,
+                    borderRadius: 4,
+                    backgroundColor: promoIdx === i ? colors.pinkDark : "#E2D5EA",
+                  }}
+                />
+              </Pressable>
+            ))}
+          </Row>
         </View>
 
-        <SectionHeader title="From your neighbours" />
+        <SectionHeader title="Community Highlights" />
         {feed.data?.map((p) => {
           const fst = p.author.id !== me?.id ? friendStatusFor(p.author.id) : null;
           return (
@@ -577,17 +580,36 @@ const s = StyleSheet.create({
   },
   statTile: { flex: 1, backgroundColor: "#fff", borderRadius: 14, paddingVertical: 8, alignItems: "center" },
   statNum: { fontWeight: "900", fontSize: 17, color: colors.purple },
-  subBanner: {
-    borderRadius: 18,
-    padding: 13,
+  imgBannerCard: {
+    width: "100%",
+    height: 148,
+    borderRadius: 20,
+    overflow: "hidden",
+    position: "relative",
+    backgroundColor: "#F9F5FC",
+  },
+  imgBannerPhoto: { width: "100%", height: "100%" },
+  imgBannerOverlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    padding: 14,
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
     gap: 10,
   },
-  subBannerTitle: { color: "#fff", fontWeight: "900", fontSize: 13.5, lineHeight: 18 },
-  subBannerSub: { color: "rgba(255,255,255,0.9)", fontSize: 11.5, lineHeight: 15 },
-  subBannerCta: { backgroundColor: "#fff", borderRadius: 999, paddingHorizontal: 11, paddingVertical: 7 },
-  subBannerCtaTxt: { color: colors.pinkDark, fontWeight: "900", fontSize: 11.5 },
+  imgBannerTitle: { color: "#fff", fontWeight: "900", fontSize: 16, lineHeight: 20 },
+  imgBannerSub: { color: "rgba(255,255,255,0.9)", fontSize: 11.5, lineHeight: 15 },
+  imgBannerBtn: {
+    backgroundColor: "#fff",
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  imgBannerBtnTxt: { color: colors.pinkDark, fontWeight: "900", fontSize: 12.5 },
   quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   quickTile: {
     width: "23.2%",
